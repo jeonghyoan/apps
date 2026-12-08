@@ -1,7 +1,7 @@
 {
   "name": "audio note",
   "short_name": "audio note",
-  "description": "Groq Whisper로 여러 녹음을 한 번에 받아쓰고 정리합니다",
+  "description": "Groq Whisper로 여러 녹음·영상을 한 번에 받아쓰고 정리합니다",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

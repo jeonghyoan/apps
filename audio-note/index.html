@@ -3,6 +3,7 @@
   오디오 녹음 정리기 (audio-note)
   - Groq API 키는 이 브라우저의 localStorage에만 저장되고 api.groq.com으로만 나갑니다.
   - 대용량용 ffmpeg 번들은 ./ffmpeg/ 아래에 두고 http(s)로 서빙할 때만 씁니다(GitHub Pages 기준).
+  - 영상 파일은 올린 그대로 보내지 않고 ffmpeg로 오디오만 뽑아(가능하면 재인코딩 없이 복사) 받아쓰기합니다.
     이 파일을 index.html로 직접 열면(file://) 워커/서비스워커 로딩이 막히므로
     앱이 자동으로 기존 브라우저 디코딩 경로로 폴백합니다.
 -->
@@ -823,7 +824,7 @@
           <span class="chip" id="fileCountChip">0개 선택</span>
         </div>
 
-        <div class="drop" id="drop" role="button" tabindex="0" aria-label="오디오 파일 여러 개 선택">
+        <div class="drop" id="drop" role="button" tabindex="0" aria-label="오디오 또는 영상 파일 여러 개 선택">
           <span class="drop-ic">
             <svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 16.5V5.5"></path>
@@ -831,10 +832,10 @@
               <path d="M4.5 18.5h15"></path>
             </svg>
           </span>
-          <span class="drop-title">오디오 파일 선택</span>
-          <span class="drop-meta">m4a · mp3 · wav · ogg · webm · flac</span>
+          <span class="drop-title">오디오 · 영상 파일 선택</span>
+          <span class="drop-meta">m4a · mp3 · wav · ogg · flac · mp4 · mov · webm · mkv</span>
         </div>
-        <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+        <input type="file" id="fileInput" accept="audio/*,video/*,.mkv,.m4v,.mov,.mp4,.webm,.mts,.m2ts" multiple hidden />
 
         <ul class="file-list" id="fileList"></ul>
         <div class="file-tools" id="fileTools" hidden>
@@ -947,7 +948,7 @@
       <p>선택한 모델이 한도(429)에 걸리면 파일마다 다른 모델로 자동 전환해 이어서 받아쓰고, 해당 카드에 표시합니다.</p>
     </div>
     <div data-info-body="route" data-title="대용량 처리 방식">
-      <p id="routeNote">25MB를 넘으면 통째로 디코딩하지 않고 10분 조각으로 잘라 조각만 메모리에 올립니다. 첫 파일에서 ffmpeg(약 32MB)를 한 번만 내려받습니다.</p>
+      <p id="routeNote">25MB를 넘으면 통째로 디코딩하지 않고 10분 조각으로 잘라 조각만 메모리에 올립니다. 영상 파일은 오디오만 뽑아서 처리합니다. 첫 파일에서 ffmpeg(약 32MB)를 한 번만 내려받습니다.</p>
     </div>
     <div data-info-body="chat" data-title="정리 모델">
       <p>전사가 길면(3,500자 초과) 3,200자 안팎으로 나눠 구간별로 정리한 뒤, 다시 압축하지 않고 순서대로 이어 붙입니다. 카드에 "정리 중 (2/4)"처럼 진행이 표시됩니다.</p>
@@ -957,10 +958,11 @@
     <div data-info-body="custom" data-title="정리 지침">
       <p id="customNote">프리셋에 더해 정리 지침으로 전달되고, 이 기기에 자동 저장됩니다.</p>
     </div>
-    <div data-info-body="files" data-title="녹음 파일">
+    <div data-info-body="files" data-title="녹음 · 영상 파일">
       <p>여러 개를 한 번에 고르거나 끌어다 놓아도 됩니다.</p>
+      <p>영상(mp4·mov·webm·mkv 등)을 넣으면 오디오만 뽑아서 받아쓰기·정리합니다.</p>
       <p>3시간이 넘는 긴 녹음도 자동으로 잘라 처리합니다.</p>
-      <p>지원 형식: m4a, mp3, wav, ogg, webm, flac.</p>
+      <p>지원 형식: m4a, mp3, wav, ogg, webm, flac / 영상 mp4, mov, m4v, webm, mkv, avi 등.</p>
     </div>
     <div data-info-body="privacy" data-title="저장·전송 안내">
       <p>오디오와 API 키는 Groq로만 전송되며, 이 페이지는 어떤 서버에도 저장하지 않습니다.</p>
@@ -1009,6 +1011,8 @@
         mp3: 'mp3', aac: 'adts', flac: 'flac', wav: 'wav',
         ogg: 'ogg', oga: 'ogg', opus: 'ogg', webm: 'webm'
       };
+      /* 영상 컨테이너: 원본을 올리지 않고 오디오 트랙만 뽑아 받아쓰기한다. */
+      var VIDEO_EXT = ['mp4', 'm4v', 'mov', 'webm', 'mkv', 'avi', 'wmv', 'flv', 'ogv', 'ts', 'mts', 'm2ts', '3gp', 'mpg', 'mpeg'];
       var DEFAULT_COOL_SEC = 15;
       var LS = {
         key: 'audio_note_api_key',
@@ -1625,7 +1629,7 @@
         var url = '';
         try { url = URL.createObjectURL(it.file); } catch (e) { return; }
         it.probing = true;
-        var a = document.createElement('audio');
+        var a = document.createElement(it.video ? 'video' : 'audio');
         var settled = false;
         function done(sec) {
           if (settled) return;
@@ -1652,6 +1656,7 @@
           size: file.size,
           base: baseName(file.name),
           big: file.size > MAX_BYTES,
+          video: isVideoFile(file),
           splitTotal: 0,
           splitIndex: 0,
           status: 'pending',
@@ -1688,7 +1693,7 @@
           if (it.splitTotal > 1) {
             return '분할 전사 (' + Math.min(it.partsDone || 0, it.splitTotal) + '/' + it.splitTotal + ' 완료)';
           }
-          return it.big ? '분할 준비 중' : '전사 중';
+          return (it.big || (it.video && it.route !== 'direct')) ? '분할 준비 중' : '전사 중';
         }
         if (it.status === 'summarizing') {
           if (it.chatPart && it.chatPartTotal > 1) return '정리 중 (' + it.chatPart + '/' + it.chatPartTotal + ')';
@@ -1778,14 +1783,16 @@
           li.innerHTML =
             '<svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l9-2v12"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="15.5" cy="16" r="2.5"></circle></svg>' +
             '<span class="fname" title="' + escapeHtml(it.name) + '">' + escapeHtml(it.name) + '</span>' +
-            '<span class="fsize">' + humanSize(it.size) + (it.big ? ' · 25MB 초과 · 자동 분할' : '') + '</span>' +
+            '<span class="fsize">' + humanSize(it.size) + (it.video ? ' · 영상 · 오디오만 추출' : it.big ? ' · 25MB 초과 · 자동 분할' : '') + '</span>' +
             '<button class="icon-btn sm" type="button" data-remove="' + it.id + '" aria-label="' + escapeHtml(it.name) + ' 목록에서 빼기">' +
             '<svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>';
           fileList.appendChild(li);
         });
         fileTools.hidden = items.length === 0;
         var bigCount = items.filter(function (it) { return it.big; }).length;
-        fileCountChip.textContent = items.length + '개 선택' + (bigCount ? ' · 25MB 초과 ' + bigCount + '개 자동 분할' : '');
+        var vidCount = items.filter(function (it) { return it.video; }).length;
+        fileCountChip.textContent = items.length + '개 선택' + (vidCount ? ' · 영상 ' + vidCount + '개 오디오 추출' : '') +
+          (bigCount ? ' · 25MB 초과 ' + bigCount + '개 자동 분할' : '');
       }
 
       /* ---------- buttons / status ---------- */
@@ -2171,6 +2178,16 @@
         return m ? m[1].toLowerCase() : '';
       }
       function copyMux(name) { return COPY_MUX[extOf(name)] || ''; }
+      /* 영상 판정: MIME이 video/* 이거나 확장자가 영상 컨테이너면 영상으로 본다.
+         (갤러리·공유 시트에서 온 파일은 type이 비어 있을 때가 있어 확장자도 같이 본다.
+          audio/* 로 온 webm·mp4는 소리만 든 파일이므로 영상으로 보지 않는다.) */
+      function isVideoFile(f) {
+        if (!f) return false;
+        var type = String(f.type || '');
+        if (/^audio\//i.test(type)) return false;
+        if (/^video\//i.test(type)) return true;
+        return VIDEO_EXT.indexOf(extOf(f.name)) !== -1;
+      }
       function mimeOf(ext) {
         if (ext === 'wav') return 'audio/wav';
         if (ext === 'mp3') return 'audio/mpeg';
@@ -2180,10 +2197,16 @@
         if (ext === 'aac') return 'audio/aac';
         return 'audio/mp4';
       }
-      /* 경로 판정: 원본 그대로 / ffmpeg 로 자르기 / 브라우저 디코딩 */
+      /* 경로 판정: 원본 그대로 / ffmpeg 로 자르기 / 브라우저 디코딩
+         영상은 크기와 상관없이 원본을 올리지 않고 오디오만 뽑아서 처리한다. */
       function chooseRoute(it) {
+        var ffOk = ffmpegSupported() && !ffState.failed;
+        if (it.video) {
+          if (!ffOk) return 'decode';
+          return copyMux(it.name) ? 'copy' : 'reencode';
+        }
         if (it.size <= MAX_BYTES) return 'direct';
-        if (!ffmpegSupported() || ffState.failed) return 'decode';
+        if (!ffOk) return 'decode';
         if (copyMux(it.name)) return 'copy';
         return 'reencode';
       }
@@ -2198,9 +2221,9 @@
         } else if (ffState.failed) {
           routeNote.textContent = 'ffmpeg를 내려받지 못해 브라우저 디코딩으로 처리합니다. 네트워크를 확인한 뒤 새로고침하면 다시 시도합니다.';
         } else if (ffState.loadMs) {
-          routeNote.textContent = 'ffmpeg 준비됨(' + (Math.round(ffState.loadMs / 100) / 10) + '초 로딩). 25MB를 넘는 파일은 조각만 메모리에 올립니다.';
+          routeNote.textContent = 'ffmpeg 준비됨(' + (Math.round(ffState.loadMs / 100) / 10) + '초 로딩). 25MB를 넘는 파일은 조각만 메모리에 올리고, 영상은 오디오만 뽑습니다.';
         } else {
-          routeNote.textContent = '25MB를 넘으면 통째로 디코딩하지 않고 10분 조각으로 잘라 조각만 메모리에 올립니다. 첫 파일에서 ffmpeg(약 32MB)를 한 번만 내려받습니다.';
+          routeNote.textContent = '25MB를 넘으면 통째로 디코딩하지 않고 10분 조각으로 잘라 조각만 메모리에 올립니다. 영상은 오디오만 뽑아서 처리합니다. 첫 파일에서 ffmpeg(약 32MB)를 한 번만 내려받습니다.';
         }
       }
 
@@ -2606,12 +2629,17 @@
           var dur = it.duration || 0;
           if (route === 'copy') {
             var sec = SPLIT_SECONDS;
-            if (dur > 0) {
+            var ext = extOf(it.name) || 'm4a';
+            if (it.video) {
+              /* 영상은 파일 크기에 영상 트랙이 섞여 있어 비트레이트로 조각 길이를 못 정한다.
+                 오디오만 복사하면 10분에 24MB를 넘지 않으므로 10분 고정으로 자른다. */
+              ext = copyMux(it.name) === 'webm' ? 'webm' : 'm4a';
+            } else if (dur > 0) {
               var bps = it.size / dur;
               sec = Math.floor((SPLIT_MAX_BYTES * 0.78) / bps);
               if (sec > SPLIT_SECONDS) sec = SPLIT_SECONDS;
             }
-            return { route: route, sec: sec, ext: extOf(it.name) || 'm4a', mux: copyMux(it.name), dur: dur };
+            return { route: route, sec: sec, ext: ext, mux: copyMux(it.name), dur: dur };
           }
           return { route: route, sec: SPLIT_SECONDS, ext: 'wav', mux: 'wav', dur: dur };
         }
@@ -3154,8 +3182,8 @@
 
         var badge = '<span class="badge ' + statusClass(it) + '"><span class="dot"></span>' + statusTextOf(it) + '</span>';
         var metaParts = [humanSize(it.size)];
-        if (it.splitMethod === 'copy') metaParts.push('미리 자르기');
-        else if (it.splitMethod === 'reencode') metaParts.push('16kHz 재인코딩');
+        if (it.splitMethod === 'copy') metaParts.push(it.video ? '영상에서 오디오만 추출' : '미리 자르기');
+        else if (it.splitMethod === 'reencode') metaParts.push(it.video ? '영상 → 16kHz 오디오' : '16kHz 재인코딩');
         if (it.routeNote) metaParts.push(it.routeNote);
         if (it.splitTotal > 1) metaParts.push('분할 ' + it.splitTotal + '개');
         if (it.duration > 0) metaParts.push(fmtDur(it.duration));
