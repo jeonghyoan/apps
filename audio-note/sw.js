@@ -1,4 +1,4 @@
-const CACHE = 'audio-note-v11';
+const CACHE = 'audio-note-v12';
 const ASSETS = [
   './',
   './index.html',

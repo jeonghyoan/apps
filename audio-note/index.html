@@ -339,6 +339,53 @@
     .file-row.big .fsize { color: var(--warn); }
     .file-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; }
 
+    /* ---------- 영상 배속 내보내기 ---------- */
+    .speed-box {
+      display: grid; gap: 8px; margin-top: 10px; padding: 10px 11px 11px;
+      border: 1px solid var(--line); border-radius: 13px; background: var(--surface-2);
+    }
+    body.dark .speed-box { background: var(--bg); }
+    .speed-box[hidden] { display: none; }
+    .speed-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .speed-title { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 650; }
+    .speed-title .info-btn { width: 20px; height: 20px; }
+    .speed-num {
+      display: inline-flex; align-items: center; gap: 1px; height: 32px; padding: 0 9px; flex: none;
+      border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface);
+      font-family: var(--mono); font-size: 12.5px; font-weight: 620; color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .speed-num:focus-within { border-color: var(--accent); }
+    .speed-num input {
+      width: 42px; border: 0; background: transparent; color: inherit; font: inherit;
+      text-align: right; padding: 0; -moz-appearance: textfield;
+    }
+    .speed-num input::-webkit-outer-spin-button, .speed-num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .speed-num input:focus-visible { outline: none; }
+    .speed-num input:disabled { color: var(--muted); }
+    .speed-num span { color: var(--muted); }
+    .speed-box .range { height: 24px; }
+    .speed-box .range:disabled { opacity: 0.45; }
+    .speed-seg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .speed-seg .seg-btn { min-height: 32px; padding: 5px 4px; font-size: 12px; }
+    .speed-seg .seg-btn:disabled { opacity: 0.45; cursor: default; }
+    .speed-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-export {
+      flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px; padding: 8px 14px;
+      border: 1px solid var(--accent-line); border-radius: 11px;
+      background: var(--accent-soft); color: var(--accent-ink);
+      font-family: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-export:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-export:disabled { opacity: 0.45; cursor: default; }
+    .speed-cancel { flex: none; }
+    .speed-cancel[hidden] { display: none; }
+    .speed-progress { margin-top: 0; }
+    .speed-progress .progress-top { margin-bottom: 5px; }
+    .speed-progress .progress-count { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
     /* ---------- control bar ---------- */
     .controls { display: grid; gap: 9px; margin-top: 13px; }
     @media (min-width: 620px) { .controls { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
@@ -843,6 +890,46 @@
           <span class="chip" id="sizeHint">25MB 초과는 미리 잘라서 처리</span>
         </div>
 
+        <div class="speed-box" id="videoSpeedBox" hidden>
+          <div class="speed-head">
+            <span class="speed-title">
+              영상 배속 내보내기
+              <button class="info-btn" type="button" data-info="speed" aria-label="영상 배속 내보내기 안내" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+              </button>
+            </span>
+            <label class="speed-num" for="speedNum">
+              <input type="number" id="speedNum" min="0.5" max="4" step="0.05" value="1.5" inputmode="decimal" aria-label="배속 직접 입력">
+              <span>x</span>
+            </label>
+          </div>
+          <input class="range" type="range" id="speedRange" min="0.5" max="4" step="0.05" value="1.5" aria-label="배속 슬라이더">
+          <div class="seg speed-seg" id="speedSeg" role="group" aria-label="배속 프리셋">
+            <button class="seg-btn" type="button" data-speed="0.75" aria-pressed="false">0.75x</button>
+            <button class="seg-btn" type="button" data-speed="1.25" aria-pressed="false">1.25x</button>
+            <button class="seg-btn" type="button" data-speed="1.5" aria-pressed="false">1.5x</button>
+            <button class="seg-btn" type="button" data-speed="2" aria-pressed="false">2x</button>
+          </div>
+          <div class="speed-actions">
+            <button class="btn-export" id="exportBtn" type="button">
+              <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v11"></path>
+                <path d="M7.5 10.5L12 15l4.5-4.5"></path>
+                <path d="M5 19.5h14"></path>
+              </svg>
+              <span id="exportLabel">배속 영상 내보내기</span>
+            </button>
+            <button class="link-btn speed-cancel" id="exportCancelBtn" type="button" hidden>취소</button>
+          </div>
+          <div class="progress speed-progress" id="exportProgress" hidden>
+            <div class="progress-top">
+              <span class="progress-count" id="exportText">배속 내보내는 중</span>
+              <span class="progress-pct" id="exportPct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="exportFill"></div></div>
+          </div>
+        </div>
+
         <div class="controls">
           <div class="seg seg-4" id="presetSeg" role="group" aria-label="정리 스타일">
             <button class="seg-btn active" type="button" data-mode="general" aria-pressed="true" title="핵심 요약 · 할 일">일반</button>
@@ -961,8 +1048,13 @@
     <div data-info-body="files" data-title="녹음 · 영상 파일">
       <p>여러 개를 한 번에 고르거나 끌어다 놓아도 됩니다.</p>
       <p>영상(mp4·mov·webm·mkv 등)을 넣으면 오디오만 뽑아서 받아쓰기·정리합니다.</p>
+      <p>영상은 배속을 바꿔 mp4로 내보낼 수도 있습니다(API 키 필요 없음).</p>
       <p>3시간이 넘는 긴 녹음도 자동으로 잘라 처리합니다.</p>
       <p>지원 형식: m4a, mp3, wav, ogg, webm, flac / 영상 mp4, mov, m4v, webm, mkv, avi 등.</p>
+    </div>
+    <div data-info-body="speed" data-title="영상 배속 내보내기">
+      <p>영상 파일을 넣으면 배속을 0.5x~4x로 맞춰 mp4로 내려받습니다. API 키 없이 바로 됩니다.</p>
+      <p>이 기기에서 다시 인코딩하므로 영상이 길수록 시간이 걸리고, 내보내는 동안에는 파일 추가·삭제나 받아쓰기를 할 수 없습니다.</p>
     </div>
     <div data-info-body="privacy" data-title="저장·전송 안내">
       <p>오디오와 API 키는 Groq로만 전송되며, 이 페이지는 어떤 서버에도 저장하지 않습니다.</p>
@@ -1028,7 +1120,8 @@
         settings: 'audio_note_settings_open',
         quota: 'audio_note_quota',
         usage: 'audio_note_usage',
-        stamps: 'audio_note_show_stamps'
+        stamps: 'audio_note_show_stamps',
+        vspeed: 'audio_note_video_speed'
       };
 
       var $ = function (id) { return document.getElementById(id); };
@@ -1053,6 +1146,10 @@
       var sttProg = $('sttProg'), chatProg = $('chatProg');
       var quotaChip = $('quotaChip');
       var toastEl = $('toast'), toastText = $('toastText');
+      var videoSpeedBox = $('videoSpeedBox'), speedSeg = $('speedSeg'), speedRange = $('speedRange'), speedNum = $('speedNum');
+      var exportBtn = $('exportBtn'), exportLabel = $('exportLabel'), exportCancelBtn = $('exportCancelBtn');
+      var exportProgress = $('exportProgress'), exportProgText = $('exportText'), exportProgPct = $('exportPct'), exportProgFill = $('exportFill');
+      var exportSpeed = 1.5, exportBusy = false, exportCancelled = false;
 
       var items = [];
       var seq = 0;
@@ -1712,6 +1809,7 @@
       }
 
       function addFiles(list) {
+        if (exportBusy) return;
         var added = 0;
         Array.prototype.forEach.call(list, function (f) {
           if (!f) return;
@@ -1733,9 +1831,9 @@
         updateRunButton();
       }
 
-      drop.addEventListener('click', function () { if (!busy) fileInput.click(); });
+      drop.addEventListener('click', function () { if (!busy && !exportBusy) fileInput.click(); });
       drop.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!busy) fileInput.click(); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!busy && !exportBusy) fileInput.click(); }
       });
       fileInput.addEventListener('change', function (e) {
         addFiles(e.target.files);
@@ -1750,14 +1848,14 @@
       drop.addEventListener('drop', function (e) {
         e.preventDefault();
         drop.classList.remove('over');
-        if (busy) return;
+        if (busy || exportBusy) return;
         if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
       });
       window.addEventListener('dragover', function (e) { e.preventDefault(); });
       window.addEventListener('drop', function (e) { e.preventDefault(); });
 
       clearFilesBtn.addEventListener('click', function () {
-        if (busy) return;
+        if (busy || exportBusy) return;
         if (doneItems().length && !window.confirm('완료된 결과도 함께 지워집니다. 계속할까요?')) return;
         items = [];
         renderFileList();
@@ -1767,7 +1865,7 @@
       });
       fileList.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('[data-remove]') : null;
-        if (!btn || busy) return;
+        if (!btn || busy || exportBusy) return;
         var id = btn.getAttribute('data-remove');
         items = items.filter(function (it) { return it.id !== id; });
         renderFileList();
@@ -1793,6 +1891,7 @@
         var vidCount = items.filter(function (it) { return it.video; }).length;
         fileCountChip.textContent = items.length + '개 선택' + (vidCount ? ' · 영상 ' + vidCount + '개 오디오 추출' : '') +
           (bigCount ? ' · 25MB 초과 ' + bigCount + '개 자동 분할' : '');
+        updateVideoSpeedUI();
       }
 
       /* ---------- buttons / status ---------- */
@@ -1804,7 +1903,7 @@
       }
       function updateRunButton() {
         var n = pendingItems().length;
-        runBtn.disabled = busy || n === 0 || keys.length === 0;
+        runBtn.disabled = busy || exportBusy || n === 0 || keys.length === 0;
         if (busy) {
           runLabel.textContent = '처리 중...';
         } else if (items.length && n === 0) {
@@ -1821,6 +1920,7 @@
         saveAllMdBtn.disabled = !has;
         toggleAllBtn.disabled = items.length === 0;
         resultCountChip.textContent = items.length + '개';
+        updateVideoSpeedUI();
         renderQuotaChip();
       }
       function setStatus(msg, isBusy, isError) {
@@ -2172,6 +2272,273 @@
           return !/Invalid data|Error while decoding|moov atom not found|could not find codec|no decoder/i.test(tail);
         }, function () { return false; });
       }
+
+      /* ---------- 영상 배속 내보내기 ---------- */
+      /* atempo 는 한 번에 0.5~2.0 만 받는다. 2.5x 같은 값은 체인으로 쪼갠다(2.5 → atempo=2,atempo=1.25). */
+      function atempoNum(v) { return String(Math.round(Number(v) * 1000) / 1000); }
+      function buildAtempoFilter(speed) {
+        var s = Number(speed) || 1, parts = [];
+        while (s > 2.0001) { parts.push('atempo=2'); s = s / 2; }
+        while (s < 0.4999) { parts.push('atempo=0.5'); s = s / 0.5; }
+        parts.push('atempo=' + atempoNum(s));
+        return parts.join(',');
+      }
+      function clampSpeed(v) {
+        var n = Number(v);
+        if (!isFinite(n) || n <= 0) n = 1.5;
+        n = Math.round(n * 100) / 100;
+        return n < 0.5 ? 0.5 : n > 4 ? 4 : n;
+      }
+      function fmtSpeed(v) { return (Math.round(Number(v) * 100) / 100).toFixed(2); }
+      function videoItems() {
+        return items.filter(function (it) { return it.video; });
+      }
+      /* 슬라이더·숫자·프리셋을 한 값으로 맞춘다. src 는 지금 조작 중인 칸(그 칸은 다시 쓰지 않는다). */
+      function applySpeed(v, src) {
+        exportSpeed = clampSpeed(v);
+        write(LS.vspeed, String(exportSpeed));
+        if (speedRange && src !== 'range') speedRange.value = String(exportSpeed);
+        if (speedNum && src !== 'num') speedNum.value = fmtSpeed(exportSpeed);
+        if (!speedSeg) return;
+        Array.prototype.forEach.call(speedSeg.querySelectorAll('[data-speed]'), function (b) {
+          var on = Math.abs(Number(b.getAttribute('data-speed')) - exportSpeed) < 0.001;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+      function updateVideoSpeedUI() {
+        var vids = videoItems();
+        if (videoSpeedBox) videoSpeedBox.hidden = vids.length === 0;
+        if (exportLabel) {
+          exportLabel.textContent = exportBusy ? '내보내는 중...'
+            : vids.length > 1 ? '영상 ' + vids.length + '개 배속 내보내기' : '배속 영상 내보내기';
+        }
+        if (exportBtn) exportBtn.disabled = exportBusy || busy || vids.length === 0;
+        if (exportCancelBtn) exportCancelBtn.hidden = !exportBusy;
+        if (speedRange) speedRange.disabled = exportBusy;
+        if (speedNum) speedNum.disabled = exportBusy;
+        if (speedSeg) {
+          Array.prototype.forEach.call(speedSeg.querySelectorAll('button'), function (b) { b.disabled = exportBusy; });
+        }
+        if (drop) drop.setAttribute('aria-disabled', exportBusy ? 'true' : 'false');
+      }
+      function setExportProgress(pct, name, idx, total) {
+        if (!exportProgress) return;
+        exportProgress.hidden = false;
+        var v = Math.max(0, Math.min(100, Math.round(pct || 0)));
+        exportProgFill.style.width = v + '%';
+        exportProgPct.textContent = v + '%';
+        var head = total > 1 ? (idx + 1) + '/' + total + ' 배속 내보내는 중' : '배속 내보내는 중';
+        exportProgText.textContent = name ? head + ' · ' + shortName(name) : head;
+      }
+      function hideExportProgress() {
+        if (!exportProgress) return;
+        exportProgress.hidden = true;
+        exportProgFill.style.width = '0%';
+        exportProgPct.textContent = '0%';
+      }
+      function cancelledError() {
+        var e = new Error('내보내기를 취소했습니다.');
+        e.cancelled = true;
+        return e;
+      }
+      function speedArgs(hasAudio, inPath, outPath, speed) {
+        var sp = atempoNum(speed);
+        var head = ['-hide_banner', '-nostdin', '-i', inPath];
+        if (!hasAudio) {
+          return head.concat(['-vf', 'setpts=PTS/' + sp, '-an',
+            '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '26', '-pix_fmt', 'yuv420p',
+            '-movflags', '+faststart', '-y', outPath]);
+        }
+        return head.concat([
+          '-filter_complex', '[0:v]setpts=PTS/' + sp + '[v];[0:a]' + buildAtempoFilter(speed) + '[a]',
+          '-map', '[v]', '-map', '[a]',
+          '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '26', '-pix_fmt', 'yuv420p',
+          '-c:a', 'aac', '-b:a', '128k',
+          '-movflags', '+faststart', '-y', outPath
+        ]);
+      }
+      /* 오디오 트랙이 있는지: -i 만 돌려 로그의 Stream 줄을 본다(출력이 없어 1로 끝나는 게 정상). */
+      function probeHasAudio(inst, path) {
+        var mark = ffState.logs.length;
+        return inst.exec(['-hide_banner', '-i', path]).then(function () { return true; }, function () { return true; }).then(function () {
+          var tail = ffState.logs.slice(mark).join('\n');
+          if (!/Stream #/.test(tail)) return null;
+          return /Audio:/.test(tail);
+        });
+      }
+      function saveBlobFile(blob, name) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 4000);
+      }
+      /* 영상 1개 → 배속 mp4. 마운트~실행~읽기 전체를 ffSerialTask 안에서 처리한다. */
+      function exportVideoFile(it, speed) {
+        return loadFFmpeg().then(function (inst) {
+          var inPath = '/input/' + (it.file.name || ('in-' + it.id));
+          var outPath = '/speed-' + it.id + '.mp4';
+          var target = it.duration > 0 ? it.duration / speed : 0;
+          var data = null;
+          function onProg(e) {
+            if (!exportBusy) return;
+            var pct = 0;
+            if (target > 0 && e && typeof e.time === 'number') pct = (e.time / 1e6) / target * 100;
+            else if (e && typeof e.progress === 'number') pct = e.progress * speed * 100;
+            if (pct > 0) {
+              var v = Math.min(99, Math.round(pct));
+              exportProgFill.style.width = v + '%';
+              exportProgPct.textContent = v + '%';
+            }
+          }
+          function stopProg() { try { inst.off('progress', onProg); } catch (e) { /* ignore */ } }
+          function cleanup() {
+            stopProg();
+            return inst.deleteFile(outPath).catch(function () {}).then(function () {
+              return unmountInput(inst);
+            });
+          }
+          function run(hasAudio) {
+            inst.on('progress', onProg);
+            return inst.exec(speedArgs(hasAudio, inPath, outPath, speed)).then(function (ret) {
+              stopProg();
+              return ret;
+            }, function (err) {
+              stopProg();
+              throw err;
+            });
+          }
+          return ffSerialTask(function () {
+            return mountInput(inst, it.file).then(function () {
+              return probeHasAudio(inst, inPath);
+            }).then(function (audio) {
+              var hasAudio = audio === null ? true : audio;
+              return run(hasAudio).then(function (ret) {
+                if (ret === 0) return true;
+                if (!hasAudio) return false;
+                /* 오디오가 있는 줄 알았는데 ffmpeg가 실패하면 무음으로 한 번 더 */
+                return run(false).then(function (r2) { return r2 === 0; });
+              });
+            }).then(function (ok) {
+              if (!ok) throw new Error('ffmpeg 실행 실패');
+              if (exportCancelled) throw cancelledError();
+              return inst.readFile(outPath, 'binary');
+            }).then(function (d) {
+              data = d;
+              return cleanup();
+            }, function (err) {
+              return cleanup().then(function () { throw err; });
+            });
+          }).then(function () {
+            if (!data || !data.length) throw new Error('출력 파일이 비어 있습니다.');
+            saveBlobFile(new Blob([data], { type: 'video/mp4' }), it.base + '_' + atempoNum(speed) + 'x.mp4');
+            return data.length;
+          });
+        });
+      }
+      /* 취소: 돌고 있는 ffmpeg 워커를 끝내고 상태를 비워, 다음 작업이 새 인스턴스로 시작하게 한다. */
+      function cancelExport() {
+        if (!exportBusy) return;
+        exportCancelled = true;
+        var inst = ffState.inst;
+        ffState.inst = null;
+        ffState.pending = null;
+        if (inst) { try { inst.terminate(); } catch (e) { /* ignore */ } }
+      }
+      function runExport() {
+        if (exportBusy || busy) return;
+        var vids = videoItems();
+        if (!vids.length) return;
+        if (!ffmpegSupported()) {
+          showNotice('이 브라우저에서는 영상 배속 내보내기를 쓸 수 없습니다.');
+          return;
+        }
+        var speed = exportSpeed;
+        exportBusy = true;
+        exportCancelled = false;
+        hideNotice();
+        requestWakeLock();
+        setExportProgress(0, vids[0].name, 0, vids.length);
+        setStatus('배속 내보내기 준비 중 · ffmpeg 로딩', true, false);
+        updateVideoSpeedUI();
+        updateRunButton();
+
+        var ok = 0, failed = 0;
+        var chain = Promise.resolve();
+        vids.forEach(function (it, i) {
+          chain = chain.then(function () {
+            if (exportCancelled) return;
+            setExportProgress(0, it.name, i, vids.length);
+            setStatus((vids.length > 1 ? (i + 1) + '/' + vids.length + ' · ' : '') + fmtSpeed(speed) + 'x로 내보내는 중 · ' + it.name, true, false);
+            return exportVideoFile(it, speed).then(function () {
+              ok += 1;
+            }, function (err) {
+              if (err && err.cancelled) return;
+              failed += 1;
+              var msg = err && err.message ? err.message : String(err);
+              addNotice(it.name + ' 내보내기 실패 — ' + msg);
+            });
+          });
+        });
+        function finish() {
+          exportBusy = false;
+          releaseWakeLock();
+          updateVideoSpeedUI();
+          updateRunButton();
+        }
+        chain.then(function () {
+          finish();
+          if (exportCancelled) {
+            hideExportProgress();
+            setStatus('내보내기를 취소했습니다.', false, false);
+            return;
+          }
+          if (ok) {
+            exportProgFill.style.width = '100%';
+            exportProgPct.textContent = '100%';
+            exportProgText.textContent = '배속 내보내기 완료 · ' + ok + '개';
+            showToast(ok + '개 영상 배속 내보내기 완료');
+          } else {
+            hideExportProgress();
+          }
+          var parts = [];
+          if (ok) parts.push(ok + '개 완료');
+          if (failed) parts.push(failed + '개 실패');
+          setStatus(parts.join(' · ') || '내보낼 영상이 없습니다.', false, failed > 0);
+        }, function (err) {
+          finish();
+          hideExportProgress();
+          setStatus('배속 내보내기 실패: ' + (err && err.message ? err.message : '알 수 없는 오류'), false, true);
+        });
+      }
+      if (speedRange) {
+        speedRange.addEventListener('input', function () { applySpeed(speedRange.value, 'range'); });
+        speedRange.addEventListener('change', function () { applySpeed(speedRange.value); });
+      }
+      if (speedNum) {
+        speedNum.addEventListener('input', function () {
+          var n = Number(speedNum.value);
+          if (isFinite(n) && n >= 0.5 && n <= 4) applySpeed(n, 'num');
+        });
+        speedNum.addEventListener('change', function () { applySpeed(speedNum.value); });
+      }
+      if (speedSeg) {
+        speedSeg.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('[data-speed]') : null;
+          if (!b || exportBusy) return;
+          applySpeed(b.getAttribute('data-speed'));
+        });
+      }
+      if (exportBtn) exportBtn.addEventListener('click', runExport);
+      if (exportCancelBtn) exportCancelBtn.addEventListener('click', cancelExport);
 
       function extOf(name) {
         var m = /\.([a-z0-9]+)$/i.exec(String(name || ''));
@@ -3837,6 +4204,8 @@
       renderKeys();
       renderRouteState();
       renderFileList();
+      var savedSpeed = read(LS.vspeed);
+      applySpeed(savedSpeed === null ? 1.5 : savedSpeed);
       renderResults();
       updateRunButton();
       updateProgressBar();
