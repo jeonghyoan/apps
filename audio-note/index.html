@@ -281,7 +281,12 @@
     }
     .link-btn:hover { color: var(--text); }
     .custom-area { min-height: 84px; line-height: 1.6; resize: vertical; font-size: 13px; }
-    .hint-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+    .custom-box { margin-top: 14px; padding: 12px 13px 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); transition: opacity 0.15s ease; }
+    body.dark .custom-box { background: rgba(255, 255, 255, 0.03); }
+    .custom-box .label-row { margin-bottom: 8px; }
+    .custom-box.is-off .custom-area { opacity: 0.55; cursor: not-allowed; }
+    .prompt-off { margin-right: auto; font-size: 11px; font-weight: 600; line-height: 1.35; color: var(--warn); }
+    .hint-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px 10px; margin-top: 8px; }
     .hint-row .chip { flex: none; font-family: var(--mono); font-size: 10.5px; }
 
     /* segmented control */
@@ -969,20 +974,6 @@
                   </div>
                 </div>
 
-                <div style="height:13px"></div>
-                <div class="label-row">
-                  <span class="label-line">
-                    <label class="field-label" for="customPrompt">정리 지침 (선택)</label>
-                    <button class="info-btn" type="button" data-info="custom" aria-label="정리 지침 설명" aria-expanded="false">
-                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
-                    </button>
-                  </span>
-                  <button class="link-btn" id="customClearBtn" type="button" hidden>초기화</button>
-                </div>
-                <textarea class="input custom-area" id="customPrompt" rows="3" maxlength="1000" placeholder="예: 코드와 명령어는 코드블록으로, 시험에 나올 부분은 굵게 강조" aria-describedby="customNote"></textarea>
-                <div class="hint-row">
-                  <span class="chip" id="customCount">0/1000</span>
-                </div>
               </div>
             </div>
           </div>
@@ -1080,6 +1071,23 @@
             </svg>
             <span id="runLabel">받아쓰기 · 정리 시작</span>
           </button>
+        </div>
+
+        <div class="custom-box" id="customBox">
+          <div class="label-row">
+            <span class="label-line">
+              <label class="field-label" for="customPrompt">정리 지침 (선택)</label>
+              <button class="info-btn" type="button" data-info="custom" aria-label="정리 지침 설명" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+              </button>
+            </span>
+            <button class="link-btn" id="customClearBtn" type="button" hidden>초기화</button>
+          </div>
+          <textarea class="input custom-area" id="customPrompt" rows="3" maxlength="1000" placeholder="예: 코드와 명령어는 코드블록으로, 시험에 나올 부분은 굵게 강조" aria-describedby="customNote"></textarea>
+          <div class="hint-row">
+            <span class="prompt-off" id="customRawNote" hidden>받아쓰기 모드에서는 요약을 하지 않아 정리 지침이 적용되지 않습니다.</span>
+            <span class="chip" id="customCount">0/1000</span>
+          </div>
         </div>
 
         <div class="progress" id="progress" hidden>
@@ -1180,7 +1188,7 @@
       <p>받아쓰기 카드의 <strong>시간</strong> 버튼으로 줄 앞 시각을 켜고 끌 수 있습니다. 복사·TXT·MD도 지금 상태 그대로 저장됩니다.</p>
     </div>
     <div data-info-body="custom" data-title="정리 지침">
-      <p id="customNote">프리셋에 더해 정리 지침으로 전달되고, 이 기기에 자동 저장됩니다.</p>
+      <p id="customNote">프리셋에 더해 정리 지침으로 전달되고, 이 기기에 자동 저장됩니다. 받아쓰기 모드에서는 요약을 하지 않으므로 적용되지 않습니다.</p>
     </div>
     <div data-info-body="files" data-title="녹음 · 영상 파일">
       <p>여러 개를 한 번에 고르거나 끌어다 놓아도 됩니다.</p>
@@ -1269,6 +1277,7 @@
       var clearFilesBtn = $('clearFilesBtn'), fileCountChip = $('fileCountChip');
       var langSelect = $('langSelect'), outLangSelect = $('outLangSelect');
       var presetSeg = $('presetSeg'), customPrompt = $('customPrompt'), customCount = $('customCount'), customClearBtn = $('customClearBtn');
+      var customBox = $('customBox'), customRawNote = $('customRawNote');
       var runBtn = $('runBtn'), runLabel = $('runLabel');
       var statusText = $('statusText'), statusMsg = $('statusMsg');
       var notice = $('notice'), noticeMsg = $('noticeMsg');
@@ -1777,7 +1786,17 @@
           btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         if (persist) write(LS.mode, modeChoice);
+        updateCustomModeState();
         updateRunButton();
+      }
+      function updateCustomModeState() {
+        var raw = modeChoice === 'raw';
+        if (customPrompt) {
+          customPrompt.disabled = raw;
+          customPrompt.setAttribute('aria-disabled', raw ? 'true' : 'false');
+        }
+        if (customBox) customBox.classList.toggle('is-off', raw);
+        if (customRawNote) customRawNote.hidden = !raw;
       }
       presetSeg.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('.seg-btn') : null;
@@ -1810,7 +1829,7 @@
         saveCustom();
         renderCustomMeta();
         setStatus('커스텀 지침을 지웠습니다.', false, false);
-        customPrompt.focus();
+        if (!customPrompt.disabled) customPrompt.focus();
       });
       customPrompt.value = read(LS.custom) || '';
       renderCustomMeta();
