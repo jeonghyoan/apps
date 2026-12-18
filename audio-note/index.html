@@ -3583,7 +3583,8 @@
             }
             return { route: route, sec: sec, ext: ext, mux: copyMux(it.name), dur: dur };
           }
-          return { route: route, sec: SPLIT_SECONDS, ext: 'wav', mux: 'wav', dur: dur };
+          /* 재인코딩 조각은 16kHz 모노 mp3 48kbps: 10분에 약 3.5MB(WAV는 19MB)라 업로드가 빠르다. */
+          return { route: route, sec: SPLIT_SECONDS, ext: 'mp3', mux: 'mp3', dur: dur };
         }
         function totalFor(p) {
           return p.dur > 0 ? Math.max(1, Math.ceil(p.dur / p.sec)) : 0;
@@ -3595,7 +3596,7 @@
           }
           return ['-hide_banner', '-nostdin', '-ss', String(index * p.sec), '-i', inPath,
             '-t', String(p.sec + SPLIT_OVERLAP), '-vn',
-            '-ac', '1', '-ar', String(SPLIT_RATE), '-c:a', 'pcm_s16le', '-f', 'wav', outPath];
+            '-ac', '1', '-ar', String(SPLIT_RATE), '-c:a', 'libmp3lame', '-b:a', '48k', '-f', 'mp3', outPath];
         }
         function extractRaw(index) {
           var p = plan;
