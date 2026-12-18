@@ -1,4 +1,4 @@
-const CACHE = 'audio-note-v17';
+const CACHE = 'audio-note-v18';
 // ffmpeg (~32 MB) lives in its own cache that is NOT tied to the app version, so an app
 // update no longer throws it away. Bump this only when the files in ./ffmpeg/ change.
 const FF_CACHE = 'audio-note-ffmpeg-v1';

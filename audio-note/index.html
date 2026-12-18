@@ -1924,6 +1924,8 @@
           file: file,
           name: file.name,
           size: file.size,
+          lm: file.lastModified || 0,
+          sttComplete: false,
           base: baseName(file.name),
           big: file.size > MAX_BYTES,
           video: isVideoFile(file),
@@ -1986,10 +1988,22 @@
         var added = 0;
         Array.prototype.forEach.call(list, function (f) {
           if (!f) return;
-          var dup = items.some(function (it) {
-            return it.name === f.name && it.size === f.size && it.file.lastModified === f.lastModified;
-          });
-          if (dup) return;
+          var same = items.filter(function (it) {
+            return it.name === f.name && it.size === f.size && it.lm === f.lastModified;
+          })[0];
+          if (same) {
+            /* 새로고침 뒤 복원된 항목(파일 없음)에 같은 파일을 다시 고르면 연결해서 이어 한다. */
+            if (!same.file) {
+              same.file = f;
+              same.video = isVideoFile(f);
+              same.big = f.size > MAX_BYTES;
+              if (same.status !== 'done') { same.status = 'pending'; same.error = ''; }
+              if (!same.duration) probeDuration(same);
+              updateCard(same);
+              added += 1;
+            }
+            return;
+          }
           var it1 = createItem(f);
           items.push(it1);
           probeDuration(it1);
@@ -2030,6 +2044,7 @@
       clearFilesBtn.addEventListener('click', function () {
         if (busy || exportBusy) return;
         if (doneItems().length && !window.confirm('완료된 결과도 함께 지워집니다. 계속할까요?')) return;
+        clearAllRecords();
         items = [];
         renderFileList();
         renderResults();
@@ -2040,6 +2055,7 @@
         var btn = e.target.closest ? e.target.closest('[data-remove]') : null;
         if (!btn || busy || exportBusy) return;
         var id = btn.getAttribute('data-remove');
+        items.forEach(function (it) { if (it.id === id) deleteRecord(it); });
         items = items.filter(function (it) { return it.id !== id; });
         renderFileList();
         renderResults();
@@ -2067,9 +2083,137 @@
         updateVideoSpeedUI();
       }
 
+      /* ---------- 결과 저장 (IndexedDB) ---------- */
+      /* 파일 자체는 저장하지 않고 글(받아쓰기·정리 노트·끝난 조각)만 저장한다. 키는 이름|크기|수정시각이라,
+         새로고침 뒤 같은 파일을 다시 고르면 끝난 조각부터 이어서 받아쓴다. */
+      var DB_NAME = 'audio-note', DB_STORE = 'items', DB_KEEP_MS = 30 * 24 * 3600 * 1000;
+      var SAVE_FIELDS = ['name', 'size', 'lm', 'base', 'big', 'video', 'status', 'error', 'transcript', 'note', 'tab',
+        'sttUsed', 'sttFallback', 'chatUsed', 'chatKeyNum', 'keyNum', 'keysUsed', 'duration', 'runMode', 'route',
+        'splitMethod', 'splitTotal', 'splitIndex', 'partsDone', 'partSilent', 'chatCache', 'sttComplete', 'runMs', 'sttMs'];
+      var dbPromise = null, saveQueue = {}, saveTimer = 0;
+      function openDb() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(function (resolve) {
+          try {
+            var req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function () { req.result.createObjectStore(DB_STORE, { keyPath: 'key' }); };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = req.onblocked = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+        return dbPromise;
+      }
+      function recordKey(it) { return it.name + '|' + it.size + '|' + it.lm; }
+      function hasProgress(it) {
+        return !!(it.transcript || it.note || (it.partsDone || 0) > 0);
+      }
+      function snapshot(it) {
+        var r = { key: recordKey(it), savedAt: Date.now() };
+        SAVE_FIELDS.forEach(function (f) { r[f] = it[f]; });
+        /* 중간에 빈 칸이 있는 배열은 null 로 채워 저장한다. */
+        var n = Math.max((it.partTexts || []).length, (it.partSegs || []).length, (it.partBounds || []).length);
+        r.partTexts = []; r.partSegs = []; r.partBounds = [];
+        for (var i = 0; i < n; i++) {
+          r.partTexts.push(it.partTexts && it.partTexts[i] != null ? it.partTexts[i] : null);
+          r.partSegs.push(it.partSegs && it.partSegs[i] ? it.partSegs[i] : null);
+          r.partBounds.push(it.partBounds && it.partBounds[i] != null ? it.partBounds[i] : 0);
+        }
+        return r;
+      }
+      function saveSoon(it) {
+        if (!it || !it.name) return;
+        saveQueue[it.id] = it;
+        if (!saveTimer) saveTimer = setTimeout(flushSave, 1200);
+      }
+      function flushSave() {
+        clearTimeout(saveTimer);
+        saveTimer = 0;
+        var list = Object.keys(saveQueue).map(function (k) { return saveQueue[k]; });
+        saveQueue = {};
+        if (!list.length) return;
+        openDb().then(function (db) {
+          if (!db) return;
+          try {
+            var st = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE);
+            list.forEach(function (it) {
+              if (hasProgress(it)) st.put(snapshot(it));
+              else st.delete(recordKey(it));
+            });
+          } catch (e) { /* 저장 실패는 조용히 무시 */ }
+        });
+      }
+      function deleteRecord(it) {
+        delete saveQueue[it.id];
+        openDb().then(function (db) {
+          if (!db) return;
+          try { db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).delete(recordKey(it)); } catch (e) { /* ignore */ }
+        });
+      }
+      function clearAllRecords() {
+        saveQueue = {};
+        openDb().then(function (db) {
+          if (!db) return;
+          try { db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).clear(); } catch (e) { /* ignore */ }
+        });
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushSave();
+      });
+      window.addEventListener('pagehide', flushSave);
+
+      /* 부팅 때 저장된 항목을 파일 없는 카드로 되살린다. 끝난 결과는 그대로 보이고,
+         받아쓰기만 끝난 항목은 파일 없이도 정리부터 이어 할 수 있다. */
+      function restoreSaved() {
+        return openDb().then(function (db) {
+          if (!db) return;
+          return new Promise(function (resolve) {
+            try {
+              var req = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).getAll();
+              req.onsuccess = function () { resolve(req.result || []); };
+              req.onerror = function () { resolve([]); };
+            } catch (e) { resolve([]); }
+          }).then(function (list) {
+            var now = Date.now();
+            list.sort(function (a, b) { return (a.savedAt || 0) - (b.savedAt || 0); });
+            list.forEach(function (r) {
+              if (!r || !r.name) return;
+              if (now - (r.savedAt || 0) > DB_KEEP_MS) {
+                try { db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).delete(r.key); } catch (e) { /* ignore */ }
+                return;
+              }
+              if (items.some(function (x) { return recordKey(x) === r.key; })) return;
+              var it = createItem({ name: r.name, size: r.size, lastModified: r.lm, type: '' });
+              SAVE_FIELDS.forEach(function (f) { if (r[f] !== undefined) it[f] = r[f]; });
+              it.partTexts = (r.partTexts || []).slice();
+              it.partSegs = (r.partSegs || []).slice();
+              it.partBounds = (r.partBounds || []).slice();
+              it.file = null;
+              it.open = false;
+              it.probing = false;
+              it.startedAt = 0;
+              it.chatPart = 0;
+              it.chatPartTotal = 0;
+              it.loadingFF = false;
+              if (it.status !== 'done') {
+                it.status = 'error';
+                if (it.sttComplete) it.error = '새로고침으로 중단됐어요. 시작을 누르면 받아쓴 글로 정리부터 이어서 합니다.';
+                else if (it.partsDone > 0) it.error = '새로고침으로 중단됐어요. 파일을 다시 고르면 ' + it.partsDone + '/' + (it.splitTotal || '?') + '개 구간 뒤부터 이어서 받아씁니다.';
+                else it.error = '새로고침으로 중단됐어요. 파일을 다시 고르면 처음부터 받아씁니다.';
+                if (it.transcript) it.tab = 'transcript';
+              }
+              items.push(it);
+            });
+          });
+        });
+      }
+
       /* ---------- buttons / status ---------- */
+      function canRun(it) { return !!(it.file || (it.sttComplete && it.transcript)); }
       function pendingItems() {
-        return items.filter(function (it) { return it.status === 'pending' || it.status === 'error'; });
+        return items.filter(function (it) { return (it.status === 'pending' || it.status === 'error') && canRun(it); });
+      }
+      function waitingForFile() {
+        return items.some(function (it) { return (it.status === 'pending' || it.status === 'error') && !canRun(it); });
       }
       function doneItems() {
         return items.filter(function (it) { return it.transcript || noteOf(it); });
@@ -2080,6 +2224,8 @@
         runBtn.classList.toggle('is-stop', busy);
         if (busy) {
           runLabel.textContent = WORK.stopped ? '중지하는 중...' : '중지';
+        } else if (items.length && n === 0 && waitingForFile()) {
+          runLabel.textContent = '파일을 다시 고르면 이어서 해요';
         } else if (items.length && n === 0) {
           runLabel.textContent = '모두 완료';
         } else if (modeChoice === 'raw') {
@@ -3263,6 +3409,12 @@
         }
         function extractNext() {
           var index = next;
+          /* 이어하기: 이미 받아쓴 조각은 다시 자르거나 올리지 않는다. */
+          if (texts[index] != null) {
+            next = index + 1;
+            it.splitIndex = Math.max(it.splitIndex || 0, next);
+            return Promise.resolve();
+          }
           return opts.extract(index).then(function (part) {
             if (!part) { eof = true; return; }
             next = index + 1;
@@ -3323,19 +3475,32 @@
         });
       }
 
+      /* 조각 구성이 달라졌을 때(분할 방식·개수가 다름) 끝난 조각을 버린다. 배열은 제자리에서 비운다. */
+      function clearParts(it) {
+        ['partTexts', 'partSegs', 'partBounds'].forEach(function (k) {
+          if (it[k]) it[k].length = 0; else it[k] = [];
+        });
+        it.partsDone = 0;
+        it.partSilent = 0;
+        it.splitIndex = 0;
+      }
+
       /* 25MB 초과(또는 ffmpeg 미지원): 브라우저 디코딩 → 16kHz 모노 WAV 10분 조각 → 조각 큐로 병렬 전사
          (ffmpeg를 못 쓰는 브라우저·실패 시의 마지막 경로) */
       function transcribeSplit(it, lang, w) {
         var cleanup = function () {};
         var audio = null;
+        var resuming = (it.partsDone || 0) > 0;
         it.status = 'transcribing';
-        it.splitIndex = 0;
-        it.splitTotal = 0;
-        it.partsDone = 0;
-        it.partTexts = [];
-        it.partSegs = [];
-        it.partBounds = [];
-        it.partSilent = 0;
+        if (!resuming) {
+          it.splitIndex = 0;
+          it.splitTotal = 0;
+          it.partsDone = 0;
+          it.partTexts = [];
+          it.partSegs = [];
+          it.partBounds = [];
+          it.partSilent = 0;
+        }
         setStatus('나누는 준비 중 · ' + it.name, true, false);
         updateCard(it);
 
@@ -3348,6 +3513,7 @@
           var perMax = Math.floor((SPLIT_MAX_BYTES - 44) / 2);
           var per = Math.min(SPLIT_SECONDS * SPLIT_RATE, perMax);
           var total = Math.max(1, Math.ceil(outLen / per));
+          if (resuming && it.splitTotal && it.splitTotal !== total) clearParts(it);
           it.splitTotal = total;
           updateCard(it);
           return driveSplit(w, it, lang, {
@@ -3494,11 +3660,17 @@
           if (ri >= list.length) throw ffFallbackError();
           plan = planFor(list[ri]);
           if (plan.route === 'copy' && plan.sec < 20) return startRoute(ri + 1);
+          var tot = totalFor(plan);
+          if ((it.partsDone || 0) > 0 && ((it.splitMethod && it.splitMethod !== plan.route) || (it.splitTotal && tot && it.splitTotal !== tot))) {
+            clearParts(it);
+          }
+          var resumed = (it.partsDone || 0) > 0 && texts[0] != null;
           it.splitMethod = plan.route;
-          it.splitTotal = totalFor(plan);
+          it.splitTotal = tot;
           updateCard(it);
-          return extractRaw(0).then(function (first) {
-            if (!first) {
+          return (resumed ? Promise.resolve(true) : extractRaw(0)).then(function (first) {
+            if (resumed) first = null;
+            else if (!first) {
               if (ri + 1 < list.length) return startRoute(ri + 1);
               throw new Error('음성을 인식하지 못했습니다. 이 파일에서 말소리를 찾지 못했으니 다른 녹음을 확인해 주세요.');
             }
@@ -3518,7 +3690,9 @@
           inst = ff;
           it.loadingFF = false;
           updateCard(it);
-          return startRoute(0);
+          var ri0 = 0;
+          if ((it.partsDone || 0) > 0 && it.splitMethod) ri0 = Math.max(0, routeList().indexOf(it.splitMethod));
+          return startRoute(ri0);
         }).then(function (res) {
           it.splitTotal = res.total;
           it.splitIndex = res.total;
@@ -4077,7 +4251,8 @@
       }
 
       function updateCard(it) {
-        var old = resultList.querySelector('.rcard[data-id="' + it.id + '"]');
+        saveSoon(it);
+        var old =resultList.querySelector('.rcard[data-id="' + it.id + '"]');
         if (!old) { renderResults(); return; }
         var fresh = cardElement(it);
         old.parentNode.replaceChild(fresh, old);
@@ -4287,6 +4462,7 @@
           it.partsDone = 0;
           it.partSilent = 0;
           it.transcript = '';
+          it.sttComplete = false;
           it.note = '';
           it.chatRetry = 0;
           it.open = true;
@@ -4324,6 +4500,7 @@
         var ki = keyInfoOf(w.key);
         return transcribeItem(it, ki, w).then(function (text) {
           it.transcript = text || '';
+          it.sttComplete = !!it.transcript;
           it.status = it.runMode === 'raw' ? 'done' : 'queued';
           WORK.sttDone += 1;
           WORK.phaseBytes += it.size || 0;
@@ -4512,7 +4689,7 @@
       function startPhase(phase) {
         var list = phase === 'chat'
           ? WORK.list.filter(function (it) { return it.runMode !== 'raw' && it.transcript; })
-          : WORK.list.slice();
+          : WORK.list.filter(function (it) { return !(it.sttComplete && it.transcript); });
         if (!list.length) {
           if (phase === 'stt') return startPhase('chat');
           return finishRun();
@@ -4561,6 +4738,7 @@
         runState = { total: 0, queue: [], startedMs: 0 };
         WORK.queue = [];
         updateProgressBar();
+        flushSave();
       }
 
       function runAll() {
@@ -4582,23 +4760,35 @@
         runState = { total: queue.length, queue: queue, startedMs: WORK.startedMs };
         var mode = modeChoice;
         queue.forEach(function (it) {
+          var modeChanged = !!it.runMode && it.runMode !== mode;
           it.runMs = 0;
           it.startedAt = 0;
           it.runMode = mode;
           it.open = true;
           it.error = '';
+          it.chatRetry = 0;
+          it.chatPart = 0;
+          it.chatPartTotal = 0;
+          /* 받아쓰기가 끝난 항목은 다시 받아쓰지 않고 정리부터(이미 끝난 정리 구간은 캐시로) 이어 한다. */
+          if (it.sttComplete && it.transcript) {
+            it.note = '';
+            if (modeChanged) it.chatCache = null;
+            if (mode === 'raw') { it.status = 'done'; it.tab = 'transcript'; }
+            else { it.status = 'queued'; it.tab = 'note'; }
+            return;
+          }
           it.status = 'pending';
+          it.sttComplete = false;
+          it.transcript = '';
+          it.note = '';
+          it.chatCache = null;
+          /* 중지·새로고침으로 멈춘 파일은 끝난 조각을 살려 둔다(조각마다 다시 자르지 않음). */
+          if (it.file && it.route && (it.partsDone || 0) > 0) return;
           it.route = '';
           it.partsDone = 0;
           it.partTexts = [];
           it.partSegs = [];
           it.partBounds = [];
-          it.transcript = '';
-          it.note = '';
-          it.chatCache = null;
-          it.chatRetry = 0;
-          it.chatPart = 0;
-          it.chatPartTotal = 0;
         });
         items.forEach(function (it) { if (queue.indexOf(it) !== -1) it.open = true; });
         renderResults();
@@ -4623,6 +4813,12 @@
       renderResults();
       updateRunButton();
       updateProgressBar();
+      restoreSaved().then(function () {
+        if (!items.length) return;
+        renderFileList();
+        renderResults();
+        updateRunButton();
+      }, function () { /* 복원 실패는 무시 */ });
     })();
   </script>
   <script>
