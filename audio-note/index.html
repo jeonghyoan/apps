@@ -489,6 +489,10 @@
       white-space: nowrap;
     }
     .btn-run:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn-run .ic-stop { display: none; }
+    .btn-run.is-stop .ic-play { display: none; }
+    .btn-run.is-stop .ic-stop { display: inline-block; }
+    .btn-run.is-stop:not(:disabled) { background: var(--surface); color: var(--text); border-color: var(--line-strong); box-shadow: none; }
     .btn-run:active:not(:disabled) { transform: translateY(1px); }
     .btn-run:disabled { background: var(--surface-2); border-color: var(--line); color: var(--faint); cursor: default; box-shadow: none; }
     body.dark .btn-run:disabled { background: var(--bg); }
@@ -1066,8 +1070,11 @@
             <button class="seg-btn" type="button" data-mode="raw" aria-pressed="false" title="요약 없이 원문만">받아쓰기</button>
           </div>
           <button class="btn-run" id="runBtn" type="button" disabled>
-            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6.5 4.5l12 7.5-12 7.5z"></path>
+            </svg>
+            <svg class="ic ic-stop" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6.5" y="6.5" width="11" height="11" rx="1.5"></rect>
             </svg>
             <span id="runLabel">받아쓰기 · 정리 시작</span>
           </button>
@@ -1238,6 +1245,9 @@
          16kHz x 1ch x 16bit = 32,000 bytes/s → 10분 = 19.2MB (항상 24MB 이하). */
       var SPLIT_RATE = 16000;
       var SPLIT_SECONDS = 600;
+      /* 조각 끝에 붙이는 겹침(초). 경계에서 잘린 문장을 앞 조각이 끝까지 듣게 하고,
+         합칠 때 타임스탬프로 겹친 부분의 중복 문장을 걷어낸다(mergeParts). */
+      var SPLIT_OVERLAP = 3;
       var SPLIT_MAX_BYTES = 24 * 1024 * 1024;
       /* 대용량: ffmpeg(single-thread core)는 ./ffmpeg/ 에서 서빙하고 첫 사용 때만 내려받는다.
          GitHub Pages는 COOP/COEP 헤더를 못 넣으므로 멀티스레드 core-mt는 쓸 수 없다. */
@@ -1251,6 +1261,10 @@
       /* 영상 컨테이너: 원본을 올리지 않고 오디오 트랙만 뽑아 받아쓰기한다. */
       var VIDEO_EXT = ['mp4', 'm4v', 'mov', 'webm', 'mkv', 'avi', 'wmv', 'flv', 'ogv', 'ts', 'mts', 'm2ts', '3gp', 'mpg', 'mpeg'];
       var DEFAULT_COOL_SEC = 15;
+      var COOL_MAX_SEC = 3600;
+      /* 분당 한도(429)가 이 초 안에 풀리면 모델을 바꾸지 않고 기다린다(요청당 최대 LIMIT_HOLDS 번). 받아쓰기·정리 공통. */
+      var LIMIT_HOLD_MAX_SEC = 65;
+      var LIMIT_HOLDS = 2;   /* 시간당 한도(ASH)는 retry-after 가 수십 분일 수 있어 300초로 자르면 안 된다 */
       var LS = {
         key: 'audio_note_api_key',
         keys: 'audio_note_keys',
@@ -1265,6 +1279,7 @@
         settings: 'audio_note_settings_open',
         quota: 'audio_note_quota',
         usage: 'audio_note_usage',
+        sttlog: 'audio_note_stt_log',
         stamps: 'audio_note_show_stamps',
         vspeed: 'audio_note_video_speed'
       };
@@ -1443,7 +1458,15 @@
         if (!all[day]) all[day] = {};
         var rec = all[day][id] || { req: 0, sec: 0 };
         rec.req += 1;
-        if (kind === 'stt' && seconds > 0) rec.sec += Math.round(seconds);
+        if (kind === 'stt' && seconds > 0) {
+          rec.sec += Math.round(seconds);
+          var log = [], now = Date.now();
+          try { log = JSON.parse(read(LS.sttlog) || '[]'); } catch (e) { log = []; }
+          if (!Array.isArray(log)) log = [];
+          log = log.filter(function (r) { return r && now - r[0] < 3600 * 1000; });
+          log.push([now, Math.round(seconds), id]);
+          write(LS.sttlog, JSON.stringify(log));
+        }
         all[day][id] = rec;
         var days = Object.keys(all).sort();
         while (days.length > 14) { delete all[days.shift()]; }
@@ -1454,7 +1477,7 @@
       function saveQuota() {
         var obj = {};
         keys.forEach(function (k) {
-          if (k.quota || k.quotas) obj[hashKey(k.value)] = { quota: k.quota || null, quotas: k.quotas || null };
+          if (k.quota || k.quotas || k.audioLim) obj[hashKey(k.value)] = { quota: k.quota || null, quotas: k.quotas || null, audioLim: k.audioLim || null };
         });
         write(LS.quota, JSON.stringify(obj));
       }
@@ -1467,7 +1490,16 @@
           if (!rec || typeof rec !== 'object') return;
           if (rec.quota && typeof rec.quota === 'object') k.quota = rec.quota;
           if (rec.quotas && typeof rec.quotas === 'object') k.quotas = rec.quotas;
+          if (rec.audioLim && typeof rec.audioLim === 'object') k.audioLim = rec.audioLim;
         });
+      }
+      /* 최근 1시간 동안 이 키로 받아쓴 오디오 길이(초). 헤더의 '남은 요청'과 달리 실제로 자주 걸리는 시간당 오디오 한도(ASH)용. */
+      function audioLastHour(keyValue) {
+        var log = [], id = hashKey(keyValue), now = Date.now(), sum = 0;
+        try { log = JSON.parse(read(LS.sttlog) || '[]'); } catch (e) { log = []; }
+        if (!Array.isArray(log)) return 0;
+        log.forEach(function (r) { if (r && r[2] === id && now - r[0] < 3600 * 1000) sum += r[1] || 0; });
+        return sum;
       }
       function quotaLine(k, compact) {
         var q = k && k.quota, now = Date.now(), head = '';
@@ -1480,6 +1512,11 @@
         }
         var u = usageToday(k ? k.value : '');
         var usageTxt = '오늘 사용 ' + u.req + '건' + (u.sec >= 30 ? ' · ' + Math.max(1, Math.round(u.sec / 60)) + '분' : '');
+        var hr = k ? audioLastHour(k.value) : 0;
+        if (hr >= 30) {
+          var al = k.audioLim && k.audioLim.ASH;
+          usageTxt += ' · 최근 1시간 오디오 ' + Math.round(hr / 60) + (al ? '/' + Math.round(al / 60) : '') + '분';
+        }
         if (head) return u.req > 0 ? head + (compact ? ' · 오늘 ' + u.req + '건' : ' · ' + usageTxt) : head;
         return usageTxt;
       }
@@ -2059,9 +2096,10 @@
       }
       function updateRunButton() {
         var n = pendingItems().length;
-        runBtn.disabled = busy || exportBusy || n === 0 || keys.length === 0;
+        runBtn.disabled = busy ? !!WORK.stopped : (exportBusy || n === 0 || keys.length === 0);
+        runBtn.classList.toggle('is-stop', busy);
         if (busy) {
-          runLabel.textContent = '처리 중...';
+          runLabel.textContent = WORK.stopped ? '중지하는 중...' : '중지';
         } else if (items.length && n === 0) {
           runLabel.textContent = '모두 완료';
         } else if (modeChoice === 'raw') {
@@ -2106,6 +2144,51 @@
         var d = Date.parse(raw);
         return isNaN(d) ? 0 : Math.max(0, (d - Date.now()) / 1000);
       }
+      /* "1h2m3.5s" / "250ms" 같은 Groq 대기 문구를 초로 바꾼다. */
+      function parseDur(t) {
+        var s = String(t || ''), sec = 0, m;
+        if ((m = s.match(/([\d.]+)\s*h/))) sec += parseFloat(m[1]) * 3600;
+        if ((m = s.match(/([\d.]+)\s*m(?!s)/))) sec += parseFloat(m[1]) * 60;
+        if ((m = s.match(/([\d.]+)\s*s/))) sec += parseFloat(m[1]);
+        if ((m = s.match(/([\d.]+)\s*ms/))) sec += parseFloat(m[1]) / 1000;
+        return sec;
+      }
+      function fmtWait(sec) {
+        sec = Math.max(1, Math.ceil(sec));
+        if (sec < 90) return sec + '초';
+        var m = Math.round(sec / 60);
+        if (m < 90) return m + '분';
+        return Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '');
+      }
+      /* 429 본문을 읽어 "어떤 한도(분당/시간당/일일, 요청/오디오 시간)에 걸렸는지"를 알아낸다.
+         예: "...on seconds of audio per hour (ASH): Limit 7200, Used 7100, Requested 600. Please try again in 5m3s." */
+      var LIMIT_NAMES = {
+        ASH: '시간당 오디오 시간', ASD: '일일 오디오 시간', RPM: '분당 요청 수',
+        RPD: '일일 요청 수', TPM: '분당 토큰', TPD: '일일 토큰'
+      };
+      function parseLimit(body, res) {
+        var msg = String(body || ''), j, m;
+        try { j = JSON.parse(msg); if (j && j.error && j.error.message) msg = String(j.error.message); } catch (e) { /* not json */ }
+        var code = (msg.match(/\b(ASH|ASD|RPM|RPD|TPM|TPD)\b/) || [])[1] || '';
+        var scope = (code === 'ASD' || code === 'RPD' || code === 'TPD') ? 'day'
+          : code === 'ASH' ? 'hour'
+          : code ? 'minute'
+          : /per day/i.test(msg) ? 'day' : /per hour/i.test(msg) ? 'hour' : 'minute';
+        var info = { code: code, scope: scope, msg: msg.slice(0, 220), limit: 0, used: 0, requested: 0, wait: retryAfter(res) };
+        if ((m = msg.match(/Limit\s+(\d+),\s*Used\s+(\d+),\s*Requested\s+(\d+)/i))) {
+          info.limit = +m[1]; info.used = +m[2]; info.requested = +m[3];
+        }
+        if (!(info.wait > 0) && (m = msg.match(/try again in\s+([0-9hms.\s]+)/i))) info.wait = parseDur(m[1]);
+        return info;
+      }
+      function limitText(info) {
+        var name = LIMIT_NAMES[info.code] || (info.scope === 'day' ? '일일' : info.scope === 'hour' ? '시간당' : '분당');
+        var audio = info.code === 'ASH' || info.code === 'ASD';
+        var u = function (n) { return audio ? Math.max(1, Math.round(n / 60)) + '분' : fmtNum(n); };
+        var out = name + ' 한도';
+        if (info.limit) out += ' (한도 ' + u(info.limit) + ' · 사용 ' + u(info.used) + ' · 이번 요청 ' + u(info.requested) + ')';
+        return out;
+      }
       function errorDetail(res) {
         return res.text().then(function (body) {
           try {
@@ -2127,6 +2210,95 @@
           return what + ' 실패 (' + res.status + ')' + (detail ? ' — ' + detail : '');
         });
       }
+      /* ---------- 요청 타임아웃 · 중지 ---------- */
+      /* 모든 Groq 요청은 AbortController 를 단다. ① 응답이 timeoutSec 안에 안 오면 끊고(e.timeout)
+         ② 중지 버튼을 누르면 진행 중인 요청을 한꺼번에 끊는다(e.cancelled). 예전엔 네트워크가 멈추면 그 키의 워커가 영영 멈췄다. */
+      var LIVE_CTRL = [];
+      function cancelledRun() {
+        var e = new Error('중지했습니다.');
+        e.cancelled = true;
+        return e;
+      }
+      function apiFetch(url, init, timeoutSec) {
+        if (WORK.stopped) return Promise.reject(cancelledRun());
+        var ctrl = new AbortController(), timedOut = false;
+        var timer = setTimeout(function () { timedOut = true; ctrl.abort(); }, timeoutSec * 1000);
+        LIVE_CTRL.push(ctrl);
+        init.signal = ctrl.signal;
+        function done() {
+          clearTimeout(timer);
+          var i = LIVE_CTRL.indexOf(ctrl);
+          if (i !== -1) LIVE_CTRL.splice(i, 1);
+        }
+        return fetch(url, init).then(function (res) { done(); return res; }, function () {
+          done();
+          if (timedOut) {
+            var e = new Error('서버 응답이 ' + timeoutSec + '초 넘게 없어 요청을 끊었습니다. 네트워크를 확인해 주세요.');
+            e.timeout = true;
+            throw e;
+          }
+          if (WORK.stopped) throw cancelledRun();
+          var e2 = new Error('네트워크 오류로 요청하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+          e2.network = true;
+          throw e2;
+        });
+      }
+      function stopRun() {
+        if (!busy || WORK.stopped) return;
+        WORK.stopped = true;
+        LIVE_CTRL.slice().forEach(function (c) { try { c.abort(); } catch (e) { /* ignore */ } });
+        PART.tasks.splice(0).forEach(function (t) { t.reject(cancelledRun()); });
+        setStatus('중지하는 중... (진행 중인 조각 자르기가 끝나면 멈춥니다)', true, false);
+        updateRunButton();
+        wakeWorkers();
+      }
+
+      /* ---------- 사전 속도 조절 (키·모델별) ---------- */
+      /* 429를 맞고 나서 피하는 대신, 보내기 전에 미리 센다.
+         ① 분당 요청 수: Groq 무료 Whisper 기준 20회. 넘으면 남은 초만큼 기다렸다 보낸다.
+         ② 시간당 오디오 시간(ASH): 한 번이라도 429로 한도를 알게 된 모델이면, 이번 조각을 보내면 넘칠 때
+            보내지 않고 429와 같은 정보로 돌려준다(다른 모델 → 다른 키 → 쿨다운 흐름을 그대로 탄다). */
+      var STT_RPM = 20;
+      var PACE = {};
+      function paceSlot(ki, modelId) {
+        var id = hashKey(ki.value) + '|' + modelId;
+        return PACE[id] || (PACE[id] = { req: [], audio: [] });
+      }
+      function paceStt(ki, modelId, need, head) {
+        var slot = paceSlot(ki, modelId);
+        function check() {
+          if (WORK.stopped) throw cancelledRun();
+          var now = Date.now();
+          slot.req = slot.req.filter(function (t) { return now - t < 60000; });
+          slot.audio = slot.audio.filter(function (r) { return now - r[0] < 3600000; });
+          var tk = keys[ki.listIndex] || ki;
+          var ash = tk.audioLim && tk.audioLim[modelId + ':ASH'];
+          if (ash && need <= ash && slot.audio.length) {
+            var used = 0;
+            slot.audio.forEach(function (r) { used += r[1]; });
+            if (used + need > ash) {
+              var over = used + need - ash, wait = 0;
+              for (var i = 0; i < slot.audio.length; i++) {
+                over -= slot.audio[i][1];
+                if (over <= 0) { wait = (slot.audio[i][0] + 3600000 - now) / 1000; break; }
+              }
+              return { code: 'ASH', scope: 'hour', limit: ash, used: used, requested: need, wait: Math.max(1, wait), local: true };
+            }
+          }
+          if (slot.req.length >= STT_RPM) {
+            var ms = slot.req[0] + 60000 - now + 250;
+            setStatus(head + ' · 요청 속도 조절 (' + Math.ceil(ms / 1000) + '초)', true, false);
+            return sleep(ms).then(check);
+          }
+          slot.req.push(now);
+          return null;
+        }
+        return Promise.resolve().then(check);
+      }
+      function paceDone(ki, modelId, sec) {
+        paceSlot(ki, modelId).audio.push([Date.now(), sec]);
+      }
+
       /* 세그먼트 시각([MM:SS])을 받기 위해 verbose_json 을 요청한다. 모델이 이 형식을
          400으로 막으면 한 번만 json 으로 내려서 계속 진행한다(시각만 빠짐). */
       var sttVerbose = true;
@@ -2136,11 +2308,11 @@
         form.append('model', model);
         form.append('response_format', sttVerbose ? 'verbose_json' : 'json');
         if (lang) form.append('language', lang);
-        return fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+        return apiFetch('https://api.groq.com/openai/v1/audio/transcriptions', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + key },
           body: form
-        });
+        }, Math.round(90 + (file.size || 0) / 80000));
       }
 
       /* ---------- 타임스탬프 ---------- */
@@ -2154,6 +2326,20 @@
       }
       /* verbose_json 의 segments 를 "[MM:SS] 문장" 줄로 만든다. 조각이면 offset(초)을 더해 원본 기준 시각으로 맞춘다.
          segments 가 없으면 빈 문자열을 돌려주고 호출한 쪽이 기존 text 로 폴백한다. */
+      /* 세그먼트를 원본 기준 초로 바꾼 [{s,e,t}] (조각 합치기용). */
+      function absSegments(data, offset) {
+        var segs = data && data.segments, base = Number(offset) || 0, out = [];
+        if (!segs || !segs.length) return null;
+        for (var i = 0; i < segs.length; i++) {
+          var sg = segs[i];
+          if (!sg) continue;
+          var t = String(sg.text || '').replace(/\s+/g, ' ').trim();
+          if (!t) continue;
+          var st = (Number(sg.start) || 0) + base;
+          out.push({ s: st, e: Math.max(st, (Number(sg.end) || 0) + base), t: t });
+        }
+        return out;
+      }
       function stampSegments(data, offset) {
         var segs = data && data.segments;
         if (!segs || !segs.length) return '';
@@ -2177,11 +2363,11 @@
           ]
         };
         if (model.indexOf('gpt-oss') !== -1) payload.reasoning_effort = 'low';
-        return fetch('https://api.groq.com/openai/v1/chat/completions', {
+        return apiFetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
-        });
+        }, 150);
       }
 
       /* ---------- 25MB 초과: 디코딩 → 16kHz 모노 WAV 청크 ---------- */
@@ -2860,6 +3046,14 @@
         WORK.cool[keyIndex] = Date.now() + Math.max(1, sec) * 1000;
       }
 
+      /* 429로 키가 쉴 때 "무슨 한도인지 + 언제 풀리는지"를 알려 준다(예전엔 키가 1개면 아무 말도 없었다). */
+      function rateNotice(keyIdx, err, sec, tail) {
+        var info = err && err.limitInfo;
+        var who = keys.length > 1 ? (keyIdx + 1) + '번 키 · ' : '';
+        var what = info ? limitText(info) : '한도(429)';
+        return who + what + '에 걸렸습니다. 약 ' + fmtWait(sec) + ' 쉬고 다시 시도합니다. ' + tail + '.';
+      }
+
       /* ---------- 받아쓰기 요청 (조각 1개 = 요청 1개) ---------- */
       /* opts: { file, seconds, offset, label, allowEmpty } — 분할 조각은 조각 파일과 원본 기준 시작 초(offset)를 넘긴다. */
       function sttChunk(ki, it, lang, opts) {
@@ -2871,25 +3065,62 @@
         var offsetSec = Number(opts.offset) || 0;
         var label = opts.label || '받아쓰기';
         var models = sttChoice === 'turbo' ? ['turbo', 'large'] : ['large', 'turbo'];
-        var lastWait = 0;
+        var hits = [];   /* 모델별 429 정보. 한도는 모델마다 따로 센다. */
+        /* Groq은 요청당 최소 10초로 센다. */
+        var need = Math.max(10, Math.round(seconds || it.duration || it.size / 2000));
+        var timeouts = 0;
+        var holds = 0;   /* 분당 한도로 같은 모델을 기다린 횟수 */
 
         function attemptModel(mi) {
+          if (WORK.stopped) throw cancelledRun();
           if (mi >= models.length) {
+            /* 모든 모델이 막힘: 가장 빨리 풀리는 한도 기준으로 기다린다. 전부 일일 한도면 기다려도 안 풀린다. */
+            var live = hits.filter(function (h) { return h.scope !== 'day'; });
+            var first = (live.length ? live : hits).slice().sort(function (a, b) { return (a.wait || 1e9) - (b.wait || 1e9); })[0] || {};
+            if (!live.length && keys.length < 2) {
+              throw new Error('받아쓰기 실패: ' + limitText(first) + '을 모두 썼습니다. 한도가 풀리는 약 ' + (first.wait ? fmtWait(first.wait) : '내일') + ' 뒤에 다시 시도하거나 다른 Groq 키를 추가해 주세요.');
+            }
             var e = new Error('rate limited');
             e.rateLimited = true;
-            e.waitSec = lastWait;
+            e.waitSec = first.wait || 0;
+            e.limitInfo = first;
             e.keyNum = ki.num;
             throw e;
           }
           var model = STT[models[mi]];
           it.status = 'transcribing';
           it.error = '';
-          setStatus(label + ' 중 · ' + it.name + ' · ' + model.name + (keys.length > 1 ? ' · ' + ki.num + '번 키' : ''), true, false);
+          var head = label + ' 중 · ' + it.name + ' · ' + model.name + (keys.length > 1 ? ' · ' + ki.num + '번 키' : '');
+          setStatus(head, true, false);
+          return paceStt(ki, model.id, need, head).then(function (gate) {
+            if (gate) { hits.push(gate); return attemptModel(mi + 1); }
+            return sendModel(mi, model);
+          });
+        }
+        function sendModel(mi, model) {
           return sttRequest(ki.value, upload, model.id, lang).then(function (res) {
             noteRateLimit(ki, res, model.name);
             if (res.status === 429) {
-              lastWait = retryAfter(res);
-              return attemptModel(mi + 1);
+              return res.text().then(function (body) {
+                var info = parseLimit(body, res);
+                /* 분당 한도가 곧 풀리면 품질(선택 모델)을 지키려고 모델을 바꾸지 않고 잠깐 기다린다(정리 쪽과 같은 규칙). */
+                if (mi === 0 && info.scope === 'minute' && info.wait > 0 && info.wait <= LIMIT_HOLD_MAX_SEC && holds < LIMIT_HOLDS) {
+                  holds += 1;
+                  addNotice(model.name + ' 모델 ' + limitText(info) + '에 걸려 ' + fmtWait(info.wait) + ' 기다린 뒤 같은 모델로 다시 보냅니다.');
+                  return holdFor(info.wait, label).then(function () { return attemptModel(mi); });
+                }
+                hits.push(info);
+                if (info.code === 'ASH' || info.code === 'ASD') {
+                  var tk = keys[ki.listIndex];
+                  if (tk && info.limit) {
+                    tk.audioLim = tk.audioLim || {};
+                    tk.audioLim[info.code] = info.limit;
+                    tk.audioLim[model.id + ':' + info.code] = info.limit;
+                    saveQuota();
+                  }
+                }
+                return attemptModel(mi + 1);
+              });
             }
             if (!res.ok) {
               return res.text().then(function (body) {
@@ -2906,6 +3137,9 @@
               var text = (data && data.text ? data.text : '').trim();
               var stamped = stampSegments(data, offsetSec);
               if (stamped) text = stamped;
+              if (opts.segsOut) opts.segsOut.segs = absSegments(data, offsetSec);
+              /* verbose_json 의 duration 이 Groq 가 실제로 센 길이다. 없으면 예상값. */
+              var billed = data && Number(data.duration) > 0 ? Number(data.duration) : (seconds || it.duration || it.size / 2000);
               if (!text && !opts.allowEmpty) {
                 throw new Error('음성을 인식하지 못했습니다. 이 파일을 건너뛰고 다른 녹음을 확인해 주세요.');
               }
@@ -2914,13 +3148,22 @@
               it.keyNum = ki.num;
               if (!it.keysUsed) it.keysUsed = [];
               if (it.keysUsed.indexOf(ki.num) === -1) it.keysUsed.push(ki.num);
-              recordUsage(ki.value, 'stt', seconds || it.duration || it.size / 2000);
+              recordUsage(ki.value, 'stt', Math.max(10, billed));
+              paceDone(ki, model.id, Math.max(10, Math.round(billed)));
               renderQuotaChip();
               if (mi > 0) {
                 addNotice("'" + model.name + "' 모델(" + model.id + ')로 자동 전환해 받아쓰기했습니다. 앞선 모델이 한도(429)에 걸렸습니다.');
               }
               return text;
             });
+          }, function (err) {
+            /* 응답 지연은 한 번만 같은 모델로 다시 보낸다(조각 하나 때문에 파일 전체가 실패하지 않게). */
+            if (err && err.timeout && timeouts < 1 && !WORK.stopped) {
+              timeouts += 1;
+              addNotice(it.name + ': 서버 응답이 늦어 같은 조각을 한 번 더 보냅니다.');
+              return attemptModel(mi);
+            }
+            throw err;
           });
         }
         return attemptModel(0);
@@ -2943,18 +3186,17 @@
           seconds: task.seconds,
           offset: task.offset,
           label: task.label,
+          segsOut: task.segsOut,
           allowEmpty: true
         }).then(function (text) {
           task.resolve(text);
           return true;
         }, function (err) {
           if (err && err.rateLimited) {
-            var sec = err.waitSec > 0 ? Math.min(Math.max(err.waitSec, 1), 300) : DEFAULT_COOL_SEC;
+            var sec = err.waitSec > 0 ? Math.min(Math.max(err.waitSec, 1), COOL_MAX_SEC) : DEFAULT_COOL_SEC;
             setCool(w.key, sec);
             PART.tasks.unshift(task);
-            if (keys.length > 1) {
-              addNotice((w.key + 1) + '번 키가 한도(429)에 걸려 ' + sec + '초 쉬는 동안 이 조각은 다른 키가 이어받습니다.');
-            }
+            addNotice(rateNotice(w.key, err, sec, '이 조각은 ' + (keys.length > 1 ? '다른 키가 이어받습니다' : '그때 이어서 받아씁니다')));
             return true;
           }
           task.reject(err);
@@ -2963,6 +3205,32 @@
       }
       function partLabel(index, total) {
         return total > 1 ? '분할 받아쓰기 (' + (index + 1) + '/' + total + ')' : '받아쓰기';
+      }
+      /* 겹치게 자른 조각들을 하나로 합친다. segs = 조각별 [{s,e,t}] (원본 기준 초), bounds = 조각별 시작 초.
+         ① 조각 i 는 다음 조각 시작(bounds[i+1]) 전에 시작한 문장만 갖는다(경계를 넘는 문장은 앞 조각이 끝까지 들었다).
+         ② 다음 조각 맨 앞의, 앞 조각이 이미 받아쓴 꼬리 문장은 가운데 시각이 앞 조각 마지막 문장 끝보다 앞이면 버린다.
+         세그먼트가 없는 조각(시각 없는 응답)은 텍스트를 그대로 쓴다(겹친 몇 초가 중복될 수 있음). */
+      function mergeParts(texts, segs, bounds) {
+        var out = [], lastEnd = -1, i, j;
+        for (i = 0; i < texts.length; i++) {
+          var list = segs[i];
+          if (!list || !list.length) {
+            if (texts[i]) out.push(texts[i]);
+            lastEnd = -1;
+            continue;
+          }
+          var next = (i + 1 < bounds.length && bounds[i + 1] != null && texts.length > i + 1) ? bounds[i + 1] : Infinity;
+          var lines = [];
+          for (j = 0; j < list.length; j++) {
+            var sg = list[j];
+            if (sg.s >= next) break;
+            if (lastEnd >= 0 && (sg.s + sg.e) / 2 <= lastEnd) continue;
+            lines.push('[' + clockOf(sg.s) + '] ' + sg.t);
+            lastEnd = Math.max(lastEnd, sg.e);
+          }
+          if (lines.length) out.push(lines.join('\n'));
+        }
+        return out.join('\n');
       }
       /* 타임스탬프가 붙은 전사는 줄 단위로 이어 붙이고, 아니면 예전처럼 문단으로 띄운다. */
       function joinTranscripts(list) {
@@ -2977,6 +3245,8 @@
          opts: { total, window, first, busy(), extract(index) -> Promise<{file, seconds}|null> } */
       function driveSplit(w, it, lang, opts) {
         var texts = it.partTexts || (it.partTexts = []);
+        var segs = it.partSegs || (it.partSegs = []);
+        var bounds = it.partBounds || (it.partBounds = []);
         var silent = it.partSilent || 0;
         var total = opts.total || 0;
         var win = Math.max(1, Math.min(keys.length || 1, opts.window || 4));
@@ -2989,16 +3259,19 @@
 
         function queuePart(index, part) {
           inflight += 1;
+          var sink = {};
+          bounds[index] = part.offset || 0;
           var p = new Promise(function (resolve, reject) {
             pushPart({
               it: it, lang: lang, file: part.file, seconds: part.seconds,
-              offset: part.offset || 0,
+              offset: part.offset || 0, segsOut: sink,
               index: index, label: partLabel(index, total), resolve: resolve, reject: reject
             });
           });
           p.then(function (text) {
             inflight -= 1;
             texts[index] = text || '';
+            segs[index] = sink.segs || null;
             if (!text) silent += 1;
             it.partSilent = silent;
             it.partsDone = (it.partsDone || 0) + 1;
@@ -3032,6 +3305,7 @@
         }
         function pump() {
           if (ended) return done;
+          if (WORK.stopped && !fatal) fatal = cancelledRun();
           if (fatal) {
             ended = true;
             settled.reject(fatal);
@@ -3063,7 +3337,9 @@
         }
         pump();
         return done.then(function () {
-          var joined = joinTranscripts(texts);
+          var joined = segs.some(function (x) { return x && x.length; })
+            ? mergeParts(texts, segs, bounds)
+            : joinTranscripts(texts);
           if (!joined) {
             throw new Error('음성을 인식하지 못했습니다. 이 파일에서 말소리를 찾지 못했으니 다른 녹음을 확인해 주세요.');
           }
@@ -3081,6 +3357,8 @@
         it.splitTotal = 0;
         it.partsDone = 0;
         it.partTexts = [];
+        it.partSegs = [];
+        it.partBounds = [];
         it.partSilent = 0;
         setStatus('나누는 준비 중 · ' + it.name, true, false);
         updateCard(it);
@@ -3101,7 +3379,7 @@
             window: 2,
             extract: function (index) {
               var start = index * per;
-              var stop = Math.min(outLen, start + per);
+              var stop = Math.min(outLen, start + per + SPLIT_OVERLAP * SPLIT_RATE);
               if (start >= outLen) return Promise.resolve(null);
               return encodeWavChunk(audio, start, stop).then(function (blob) {
                 var name = (total > 1 ? it.base + '-part' + (index + 1) + 'of' + total : it.base) + '.wav';
@@ -3172,10 +3450,10 @@
         function argsFor(p, index, outPath) {
           if (p.route === 'copy') {
             return ['-hide_banner', '-nostdin', '-ss', String(index * p.sec), '-i', inPath,
-              '-t', String(p.sec), '-vn', '-c:a', 'copy', '-f', p.mux, outPath];
+              '-t', String(p.sec + SPLIT_OVERLAP), '-vn', '-c:a', 'copy', '-f', p.mux, outPath];
           }
           return ['-hide_banner', '-nostdin', '-ss', String(index * p.sec), '-i', inPath,
-            '-t', String(p.sec), '-vn',
+            '-t', String(p.sec + SPLIT_OVERLAP), '-vn',
             '-ac', '1', '-ar', String(SPLIT_RATE), '-c:a', 'pcm_s16le', '-f', 'wav', outPath];
         }
         function extractRaw(index) {
@@ -3222,9 +3500,13 @@
             var total = totalFor(p);
             var part = index + 1;
             var fname = (total !== 1 ? it.base + '-part' + part + (total ? 'of' + total : '') : it.base) + '.' + p.ext;
+            /* 실제 조각 길이: WAV 는 크기로 정확히, 나머지는 전체 길이를 알면 마지막 조각을 짧게 센다. */
+            var secs = p.sec + SPLIT_OVERLAP;
+            if (p.ext === 'wav') secs = Math.max(0, size - 44) / (SPLIT_RATE * 2);
+            else if (p.dur > 0) secs = Math.max(1, Math.min(secs, p.dur - index * p.sec));
             return {
               file: new File([new Blob([data], { type: mime })], fname, { type: mime, lastModified: Date.now() }),
-              seconds: p.sec,
+              seconds: secs,
               offset: index * p.sec
             };
           });
@@ -3291,15 +3573,6 @@
       var CHAT_HOLD_MAX = 2;
       var CHAT_HOLD_SEC = 15;
 
-      /* 429 본문이 일일 한도(토큰/요청 per day)인지. 대기로 풀리지 않으니 바로 폴백한다. */
-      function limitIsDaily(res) {
-        try {
-          if (!res || typeof res.clone !== 'function') return Promise.resolve(false);
-          return res.clone().text().then(function (body) {
-            return /per day|tokens per day|\bTPD\b|\bRPD\b/i.test(String(body || ''));
-          }, function () { return false; });
-        } catch (e) { return Promise.resolve(false); }
-      }
       function otherKeyIdle(ki) {
         if (keys.length < 2) return false;
         for (var i = 0; i < keys.length; i++) {
@@ -3308,10 +3581,11 @@
         }
         return false;
       }
-      function rateErr(ki, sec) {
+      function rateErr(ki, sec, info) {
         var e = new Error('rate limited');
         e.rateLimited = true;
         e.waitSec = sec;
+        e.limitInfo = info || null;
         e.keyNum = ki.num;
         return e;
       }
@@ -3321,7 +3595,7 @@
         return new Promise(function (resolve) {
           function tick() {
             setStatus((statusText || (label + ' 중')) + ' · 잠시 대기 (한도 회복 중 · ' + left + '초)', true, false);
-            if (left <= 0) { resolve(); return; }
+            if (left <= 0 || WORK.stopped) { resolve(); return; }
             left -= 1;
             setTimeout(tick, 1000);
           }
@@ -3331,39 +3605,45 @@
 
       function askChat(ki, system, user, label, statusText, it) {
         var models = chatOrder();
-        var lastWait = 0;
+        var lastWait = 0, lastInfo = null;
+        var timeouts = 0;
         var holds = 0;   /* 이 요청 안에서 같은 모델로 기다린 횟수(구간마다 새로 센다) */
 
         function attemptModel(mi) {
-          if (mi >= models.length) throw rateErr(ki, lastWait);
+          if (WORK.stopped) throw cancelledRun();
+          if (mi >= models.length) throw rateErr(ki, lastWait, lastInfo);
           var model = models[mi];
           var primary = mi === 0;
           setStatus((statusText || (label + ' 중')) + ' · ' + prettyModel(model) + (keys.length > 1 ? ' · ' + ki.num + '번 키' : ''), true, false);
           return chatRequest(ki.value, model, system, user).then(function (res) {
             noteRateLimit(ki, res, prettyModel(model));
             if (res.status === 429) {
-              lastWait = retryAfter(res);
-              return limitIsDaily(res).then(function (daily) {
-                var sec = lastWait > 0 ? Math.min(Math.max(lastWait, 1), 65) : CHAT_HOLD_SEC;
+              return res.text().then(function (body) {
+                /* 받아쓰기와 같은 parseLimit 으로 '무슨 한도인지'를 읽는다. */
+                var info = parseLimit(body, res);
+                var daily = info.scope === 'day';
+                lastWait = info.wait;
+                lastInfo = info;
+                var sec = lastWait > 0 ? Math.min(Math.max(lastWait, 1), LIMIT_HOLD_MAX_SEC) : CHAT_HOLD_SEC;
                 /* 선택 모델의 분당 한도: 품질을 유지한 채 먼저 회복을 기다린다. */
-                if (primary && !daily && lastWait <= 65 && holds < CHAT_HOLD_MAX) {
+                if (primary && !daily && info.scope !== 'hour' && lastWait <= LIMIT_HOLD_MAX_SEC && holds < LIMIT_HOLDS) {
                   holds += 1;
                   /* 다른 키가 놀고 있으면 같은 모델 그대로 그 키가 이어받는다(작업은 큐로 돌아간다).
                      키 사이를 계속 오가지만 않게 파일당 두 번까지만 넘긴다. */
                   if (otherKeyIdle(ki) && (!it || (it.chatRetry || 0) < CHAT_HOLD_MAX)) {
                     if (it) it.chatRetry = (it.chatRetry || 0) + 1;
-                    throw rateErr(ki, Math.max(sec, 12));
+                    throw rateErr(ki, Math.max(sec, 12), info);
                   }
                   setCool(ki.listIndex, sec);
-                  addNotice(prettyModel(model) + ' 분당 한도(429)라 잠시 기다린 뒤 같은 모델로 다시 시도합니다.');
+                  addNotice(prettyModel(model) + ' 모델 ' + limitText(info) + '에 걸려 ' + fmtWait(sec) + ' 기다린 뒤 같은 모델로 다시 시도합니다.');
                   return holdFor(sec, label, statusText).then(function () { return attemptModel(mi); });
                 }
                 if (mi + 1 < models.length) {
-                  addNotice("'" + prettyModel(model) + "' " + (daily ? '일일 한도' : '한도') + '(429)에 걸려 \'' + prettyModel(models[mi + 1]) + "' 모델로 전환합니다.");
+                  addNotice("'" + prettyModel(model) + "' " + limitText(info) + "에 걸려 '" + prettyModel(models[mi + 1]) + "' 모델로 전환합니다.");
                   if (it) it.chatRetry = 0;
                   return attemptModel(mi + 1);
                 }
-                throw rateErr(ki, sec);
+                throw rateErr(ki, daily || info.scope === 'hour' ? Math.min(Math.max(lastWait, 1), COOL_MAX_SEC) : sec, info);
               });
             }
             if (!res.ok) {
@@ -3381,6 +3661,13 @@
               renderQuotaChip();
               return { text: content, model: model, keyNum: ki.num };
             });
+          }, function (err) {
+            if (err && err.timeout && timeouts < 1 && !WORK.stopped) {
+              timeouts += 1;
+              addNotice(label + ': 서버 응답이 늦어 같은 모델로 한 번 더 시도합니다.');
+              return attemptModel(mi);
+            }
+            throw err;
           });
         }
         return attemptModel(0);
@@ -4089,13 +4376,11 @@
           return true;
         }, function (err) {
           if (err && err.rateLimited) {
-            var sec = err.waitSec > 0 ? Math.min(Math.max(err.waitSec, 1), 300) : DEFAULT_COOL_SEC;
+            var sec = err.waitSec > 0 ? Math.min(Math.max(err.waitSec, 1), COOL_MAX_SEC) : DEFAULT_COOL_SEC;
             setCool(w.key, sec);
             unclaim(it);
             it.status = 'pending';
-            if (keys.length > 1) {
-              addNotice((w.key + 1) + '번 키가 한도(429)에 걸려 ' + sec + '초 쉬는 동안 남은 작업을 다른 키가 가져옵니다.');
-            }
+            addNotice(rateNotice(w.key, err, sec, keys.length > 1 ? '남은 작업은 다른 키가 가져옵니다' : '그때 자동으로 이어서 받아씁니다'));
             updateCard(it);
             renderWorkerStates();
             return true;
@@ -4115,7 +4400,7 @@
 
       function runSttWorker(w) {
         function step() {
-          if (!busy || WORK.phase !== 'stt') return Promise.resolve();
+          if (!busy || WORK.phase !== 'stt' || WORK.stopped) return Promise.resolve();
           var left = coolLeftFor(w.key);
           if (left > 0) {
             w.state = 'cool';
@@ -4195,14 +4480,12 @@
           worker.cur = null;
           if (err && err.rateLimited) {
             /* 이 키의 몫을 큐로 되돌리고 키는 쿨다운 동안 쉰다. */
-            var sec = err.waitSec > 0 ? Math.min(Math.max(err.waitSec, 1), 300) : DEFAULT_COOL_SEC;
+            var sec = err.waitSec > 0 ? Math.min(Math.max(err.waitSec, 1), COOL_MAX_SEC) : DEFAULT_COOL_SEC;
             setCool(worker.key, sec);
             unclaim(it);
             it.status = phase === 'stt' ? 'pending' : 'queued';
             if (phase === 'chat') it.chatStartedAt = 0;
-            if (keys.length > 1) {
-              addNotice((worker.key + 1) + '번 키가 한도(429)에 걸려 ' + sec + '초 쉬는 동안 남은 작업을 다른 키가 가져옵니다.');
-            }
+            addNotice(rateNotice(worker.key, err, sec, keys.length > 1 ? '남은 작업은 다른 키가 가져옵니다' : '그때 자동으로 이어서 합니다'));
             updateCard(it);
             renderWorkerStates();
             return true;
@@ -4239,7 +4522,7 @@
       }
       function runWorker(worker, phase) {
         function step() {
-          if (!busy) return Promise.resolve();
+          if (!busy || WORK.stopped) return Promise.resolve();
           var left = coolLeftFor(worker.key);
           if (left > 0) {
             worker.state = 'cool';
@@ -4282,6 +4565,7 @@
           return phase === 'stt' ? runSttWorker(w) : runWorker(w, phase);
         });
         return Promise.all(runs).then(function () {
+          if (WORK.stopped) return finishRun();
           if (!busy) return;
           if (phase === 'stt') return startPhase('chat');
           return finishRun();
@@ -4294,14 +4578,25 @@
         WORK.phase = '';
         WORK.workers.forEach(function (w) { w.state = 'idle'; w.cur = null; });
         renderWorkerStates();
+        var stopped = !!WORK.stopped;
+        WORK.stopped = false;
         var ok = 0, err = 0;
         WORK.list.forEach(function (it) {
-          if (it.status === 'done') ok += 1; else err += 1;
+          if (it.status === 'done') { ok += 1; return; }
+          err += 1;
+          /* 중지로 남은 작업은 다시 시작 버튼으로 이어 할 수 있게 오류 상태로 둔다. */
+          if (stopped && it.status !== 'error') {
+            it.status = 'error';
+            it.error = '중지했습니다.';
+            if (it.transcript) it.tab = 'transcript';
+            updateCard(it);
+          }
         });
         updateProgressBar();
         updateRunButton();
         var parts = [WORK.total + '개 중 ' + ok + '개 완료'];
-        if (err) parts.push(err + '개 오류');
+        if (stopped) parts.unshift('중지됨');
+        else if (err) parts.push(err + '개 오류');
         setStatus(parts.join(' · '), false, err > 0);
         if (ok) showToast(ok + '개 파일 정리 완료');
         runState = { total: 0, queue: [], startedMs: 0 };
@@ -4315,6 +4610,7 @@
         if (!queue.length) return;
 
         busy = true;
+        WORK.stopped = false;
         requestWakeLock();
         hideNotice();
         saveCustom();
@@ -4336,6 +4632,8 @@
           it.route = '';
           it.partsDone = 0;
           it.partTexts = [];
+          it.partSegs = [];
+          it.partBounds = [];
           it.transcript = '';
           it.note = '';
           it.chatCache = null;
@@ -4349,7 +4647,7 @@
         updateProgressBar();
         startPhase('stt');
       }
-      runBtn.addEventListener('click', runAll);
+      runBtn.addEventListener('click', function () { if (busy) stopRun(); else runAll(); });
 
       /* ---------- boot ---------- */
       loadKeys();
