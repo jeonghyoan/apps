@@ -29,8 +29,8 @@
       --surface-2: #f7f7fa;
       --surface-3: #eceef2;
       --text: #14151a;
-      --muted: #636977;
-      --faint: #989eab;
+      --muted: #565c69;
+      --faint: #7f8596;
       --line: #e6e8ee;
       --line-strong: #d5d8e1;
 
@@ -74,8 +74,8 @@
       --surface-2: #1a1d26;
       --surface-3: #272b36;
       --text: #f2f3f7;
-      --muted: #9aa1b0;
-      --faint: #6d7484;
+      --muted: #a3aab8;
+      --faint: #878e9d;
       --line: rgba(255, 255, 255, 0.08);
       --line-strong: rgba(255, 255, 255, 0.15);
 
@@ -200,7 +200,7 @@
     .chip {
       display: inline-flex; align-items: center; gap: 5px;
       height: 24px; padding: 0 9px;
-      font-size: 11px; font-weight: 650; letter-spacing: 0.01em; color: var(--muted);
+      font-size: 11.5px; font-weight: 650; letter-spacing: 0.01em; color: var(--muted);
       background: var(--surface-2); border: 1px solid var(--line);
       border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums;
     }
@@ -240,10 +240,20 @@
     .settings.open .settings-body { grid-template-rows: 1fr; opacity: 1; pointer-events: auto; }
     .settings-inner { overflow: hidden; min-height: 0; }
     .settings-panes { padding: 18px 16px 20px; display: grid; gap: 22px; }
-    @media (min-width: 760px) {
-      .settings-panes { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 26px; padding: 24px 24px 26px; }
-      .settings-panes .pane + .pane { border-left: 1px solid var(--line); padding-left: 26px; }
+    @media (min-width: 760px) { .settings-panes { gap: 18px; padding: 22px 24px 22px; } }
+    /* 접히는 묶음(고급 설정 · 정리 지침) 공통 */
+    .fold > summary {
+      display: flex; align-items: center; gap: 7px; cursor: pointer; list-style: none;
+      font-size: 13px; font-weight: 650; color: var(--muted); padding: 2px 0; user-select: none;
     }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary:hover { color: var(--text); }
+    .fold > summary .ic { width: 15px; height: 15px; }
+    .fold > summary .fold-chev { margin-left: auto; transition: transform 0.18s ease; color: var(--faint); }
+    .fold[open] > summary .fold-chev { transform: rotate(180deg); }
+    .fold-body { padding-top: 12px; }
+    .adv { border-top: 1px solid var(--line); padding-top: 14px; }
+    .sum-opt { font-weight: 500; color: var(--faint); }
     .pane { min-width: 0; display: grid; gap: 0; align-content: start; }
     .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .pane-title {
@@ -266,7 +276,7 @@
     .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface); }
     body.dark .input:focus, body.dark .select:focus { background: var(--surface-2); }
     .input.mono { font-family: var(--mono); font-size: 13px; letter-spacing: 0.01em; }
-    .field-label { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em; color: var(--muted); margin-bottom: 7px; }
+    .field-label { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; color: var(--muted); margin-bottom: 7px; }
     .select-wrap { position: relative; }
     .select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; }
     .select-wrap .chev { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
@@ -276,17 +286,18 @@
     .label-row .link-btn { padding: 0; font-size: 11px; }
     .link-btn {
       border: 0; background: transparent; color: var(--muted); font-family: inherit;
-      font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px 2px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 4px 2px;
       text-decoration: underline; text-underline-offset: 2px;
     }
     .link-btn:hover { color: var(--text); }
     .custom-area { min-height: 84px; line-height: 1.6; resize: vertical; font-size: 13px; }
-    .custom-box { margin-top: 14px; padding: 12px 13px 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); transition: opacity 0.15s ease; }
+    .custom-box { margin-top: 14px; padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); transition: opacity 0.15s ease; }
     body.dark .custom-box { background: rgba(255, 255, 255, 0.03); }
-    .custom-box .label-row { margin-bottom: 8px; }
+    .custom-box .fold-body { padding-top: 10px; }
     .custom-box.is-off .custom-area { opacity: 0.55; cursor: not-allowed; }
     .prompt-off { margin-right: auto; font-size: 11px; font-weight: 600; line-height: 1.35; color: var(--warn); }
-    .hint-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px 10px; margin-top: 8px; }
+    .hint-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px 10px; margin-top: 6px; }
+    .hint-row:not(:has(> :not([hidden]))) { display: none; }
     .hint-row .chip { flex: none; font-family: var(--mono); font-size: 10.5px; }
 
     /* segmented control */
@@ -312,7 +323,7 @@
     }
     body.dark .seg-btn.active { background: var(--surface-3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4); }
     .seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-    .seg-stt .seg-btn { flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 9px 12px; }
+    .seg-stt .seg-btn { padding: 8px 12px; }
     .seg-btn .seg-title { font-size: 13.5px; font-weight: 680; letter-spacing: -0.01em; }
     .seg-btn .seg-sub { font-size: 10.5px; font-family: var(--mono); opacity: 0.78; letter-spacing: 0; }
     .seg-stt .seg-btn.active { color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-line), 0 1px 2px rgba(16, 24, 40, 0.06); }
@@ -330,10 +341,10 @@
     .key-form .input { flex: 1; min-width: 0; resize: vertical; min-height: 46px; line-height: 1.5; }
     .key-form .btn {
       flex: none; height: auto; min-height: 46px; padding: 0 14px; border-radius: var(--radius-sm);
-      background: var(--text); color: var(--bg); border-color: transparent; font-size: 13px; font-weight: 680;
+      background: var(--accent); color: var(--on-accent); border-color: transparent; font-size: 13px; font-weight: 680;
       box-shadow: none;
     }
-    .key-form .btn:hover:not(:disabled) { background: var(--text); color: var(--bg); opacity: 0.86; }
+    .key-form .btn:hover:not(:disabled) { background: var(--accent-strong); color: var(--on-accent); }
     .key-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
     .key-list:empty { display: none; }
     .key-row {
@@ -363,7 +374,7 @@
     .key-flag { font-size: 10.5px; font-weight: 680; color: var(--accent-ink); white-space: nowrap; flex: none; }
     .key-flag.idle { color: var(--muted); font-weight: 550; }
     .key-meta {
-      font-size: 10.5px; color: var(--muted); line-height: 1.45;
+      font-size: 11.5px; color: var(--muted); line-height: 1.45;
       overflow: hidden; text-overflow: ellipsis; white-space: normal;
     }
     .pipe-chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
@@ -391,7 +402,7 @@
     }
     .drop-ic .ic { width: 24px; height: 24px; stroke-width: 1.8; }
     .drop-title { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
-    .drop-meta { font-size: 12px; color: var(--muted); }
+    .drop-meta { font-size: 13px; color: var(--muted); }
     .drop-formats { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 12px; }
     .drop-formats span {
       font-family: var(--mono); font-size: 10.5px; font-weight: 550; letter-spacing: 0.01em; color: var(--muted);
@@ -402,7 +413,7 @@
       .drop-ic { width: 46px; height: 46px; border-radius: 13px; margin-bottom: 8px; }
       .drop-ic .ic { width: 22px; height: 22px; }
       .drop-title { font-size: 14px; }
-      .drop-meta { font-size: 11.5px; }
+      .drop-meta { font-size: 12.5px; }
       .drop-formats { gap: 4px; margin-top: 10px; }
       .drop-formats span { font-size: 10px; padding: 2px 6px; }
     }
@@ -475,7 +486,7 @@
     .speed-progress .progress-count { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* ---------- control bar ---------- */
-    .controls { display: grid; gap: 12px; margin-top: 16px; }
+    .controls { display: grid; gap: 12px; margin-top: 14px; }
     @media (min-width: 620px) { .controls { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } #presetSeg { max-width: 500px; } }
     .btn-run {
       display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -510,7 +521,7 @@
       transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .progress-foot { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 16px; }
-    .eta { font-size: 11.5px; color: var(--muted); }
+    .eta { font-size: 12.5px; color: var(--muted); }
     .eta strong { font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
 
     .status { display: flex; align-items: center; gap: 8px; min-height: 20px; margin-top: 12px;
@@ -821,7 +832,6 @@
         </span>
         <div class="brand-text">
           <h1>오디오 녹음 정리기</h1>
-          <span class="brand-sub">AUDIO NOTE</span>
         </div>
       </div>
       <div class="top-actions">
@@ -842,7 +852,7 @@
             <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"></path>
           </svg>
         </button>
-        <button class="icon-btn" id="settingsBtn" type="button" aria-label="설정 열기" aria-expanded="false" aria-controls="settingsBody">
+        <button class="icon-btn" id="settingsBtn" hidden type="button" aria-label="설정 열기" aria-expanded="false" aria-controls="settingsBody">
           <svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 7h9M18 7h1"></path>
             <path d="M5 12h3M12 12h7"></path>
@@ -871,7 +881,7 @@
           <span class="settings-title">설정</span>
           <span class="settings-sums">
             <span class="chip warn" id="sumKeys">API 키 없음</span>
-            <span class="chip quiet" id="sumModels">빠름 · GPT-OSS 120B</span>
+            <span class="chip quiet" id="sumModels" hidden>빠름 · GPT-OSS 120B</span>
           </span>
           <svg class="ic ic-sm settings-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg>
         </button>
@@ -891,10 +901,10 @@
                       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
                     </button>
                   </h2>
-                  <span class="chip" id="keyCountChip">0개 등록</span>
+                  <span class="chip" id="keyCountChip" hidden>0개 등록</span>
                 </div>
                 <div class="key-form">
-                  <textarea class="input mono" id="keyInput" rows="2" placeholder="gsk_... (줄바꿈으로 여러 개)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Groq API 키 입력"></textarea>
+                  <textarea class="input mono" id="keyInput" rows="2" placeholder="gsk_… 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Groq API 키 입력"></textarea>
                   <button class="btn" id="addKeyBtn" type="button">
                     <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
                     추가
@@ -903,46 +913,26 @@
                 <ul class="key-list" id="keyList"></ul>
               </div>
 
-              <div class="pane">
-                <h2 class="pane-title">
-                  <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="4" y="4" width="16" height="16" rx="3"></rect>
-                    <path d="M9 9h6v6H9z"></path>
-                    <path d="M12 4v2M12 18v2M4 12h2M18 12h2"></path>
-                  </svg>
-                  받아쓰기 모델
-                  <button class="info-btn" type="button" data-info="stt" aria-label="받아쓰기 모델 설명" aria-expanded="false">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
-                  </button>
-                </h2>
+              <details class="pane fold adv" id="advBox">
+                <summary>
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1"></path><path d="M5 12h3M12 12h7"></path><path d="M5 17h9M18 17h1"></path><circle cx="16" cy="7" r="2.1"></circle><circle cx="10" cy="12" r="2.1"></circle><circle cx="16" cy="17" r="2.1"></circle></svg>
+                  모델 · 언어 <span class="sum-opt">기본값 그대로 써도 돼요</span>
+                  <svg class="ic fold-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg>
+                </summary>
+                <div class="fold-body">
+                <label class="field-label">받아쓰기 모델</label>
                 <div class="seg seg-stt" id="sttSeg" role="group" aria-label="받아쓰기 모델 선택">
                   <button class="seg-btn active" type="button" data-stt="turbo" aria-pressed="true">
                     <span class="seg-title">빠름</span>
-                    <span class="seg-sub">whisper-large-v3-turbo</span>
                   </button>
                   <button class="seg-btn" type="button" data-stt="large" aria-pressed="false">
                     <span class="seg-title">정밀</span>
-                    <span class="seg-sub">whisper-large-v3</span>
                   </button>
                 </div>
 
-                <div class="label-row" style="margin-top:13px">
-                  <span class="label-line">
-                    <label class="field-label">대용량 처리 방식</label>
-                    <button class="info-btn" type="button" data-info="route" aria-label="대용량 처리 방식 설명" aria-expanded="false">
-                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
-                    </button>
-                  </span>
-                  <span class="chip" id="routeChip">미리 자르기</span>
-                </div>
-
-                <div style="height:12px"></div>
-                <div class="label-line" style="margin-bottom:6px">
-                  <label class="field-label" for="chatModel">정리 모델</label>
-                  <button class="info-btn" type="button" data-info="chat" aria-label="정리 모델 설명" aria-expanded="false">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
-                  </button>
-                </div>
+                <span class="chip" id="routeChip" hidden>미리 자르기</span>
+                <div style="height:14px"></div>
+                <label class="field-label" for="chatModel">정리 모델</label>
                 <div class="select-wrap">
                   <select class="select" id="chatModel">
                     <option value="openai/gpt-oss-120b">GPT-OSS 120B · 기본</option>
@@ -977,8 +967,8 @@
                     </div>
                   </div>
                 </div>
-
-              </div>
+                </div>
+              </details>
             </div>
           </div>
         </div>
@@ -993,11 +983,8 @@
               <path d="M5 16.5v1.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.5"></path>
             </svg>
             녹음 파일
-            <button class="info-btn" type="button" data-info="files" aria-label="녹음 파일 안내" aria-expanded="false">
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
-            </button>
           </h2>
-          <span class="chip" id="fileCountChip">0개 선택</span>
+          <span class="chip" id="fileCountChip" hidden>0개 선택</span>
         </div>
 
         <div class="drop" id="drop" role="button" tabindex="0" aria-label="오디오 또는 영상 파일 여러 개 선택">
@@ -1009,26 +996,20 @@
             </svg>
           </span>
           <span class="drop-title">오디오 · 영상 파일 선택</span>
-          <span class="drop-meta">여기로 끌어다 놓아도 됩니다</span>
-          <span class="drop-formats" aria-hidden="true">
-            <span>m4a</span><span>mp3</span><span>wav</span><span>ogg</span><span>flac</span><span>mp4</span><span>mov</span><span>webm</span><span>mkv</span>
-          </span>
+          <span class="drop-meta">또는 여기로 끌어다 놓기 · 여러 개 가능</span>
         </div>
         <input type="file" id="fileInput" accept="audio/*,video/*,.mkv,.m4v,.mov,.mp4,.webm,.mts,.m2ts" multiple hidden />
 
         <ul class="file-list" id="fileList"></ul>
         <div class="file-tools" id="fileTools" hidden>
           <button class="link-btn" id="clearFilesBtn" type="button">목록 비우기</button>
-          <span class="chip" id="sizeHint">25MB 초과는 미리 잘라서 처리</span>
+          
         </div>
 
         <div class="speed-box" id="videoSpeedBox" hidden>
           <div class="speed-head">
             <span class="speed-title">
               영상 배속 내보내기
-              <button class="info-btn" type="button" data-info="speed" aria-label="영상 배속 내보내기 안내" aria-expanded="false">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
-              </button>
             </span>
             <label class="speed-num" for="speedNum">
               <input type="number" id="speedNum" min="0.5" max="4" step="0.05" value="1.5" inputmode="decimal" aria-label="배속 직접 입력">
@@ -1062,6 +1043,22 @@
           </div>
         </div>
 
+        <details class="custom-box fold" id="customBox">
+          <summary>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            정리 지침 <span class="sum-opt">선택</span>
+            <svg class="ic fold-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg>
+          </summary>
+          <div class="fold-body">
+            <textarea class="input custom-area" id="customPrompt" rows="3" maxlength="1000" placeholder="예: 코드와 명령어는 코드블록으로, 시험에 나올 부분은 굵게" aria-label="정리 지침"></textarea>
+            <div class="hint-row">
+              <span class="prompt-off" id="customRawNote" hidden>받아쓰기 모드에서는 적용되지 않아요.</span>
+              <button class="link-btn" id="customClearBtn" type="button" hidden>지우기</button>
+              <span class="chip" id="customCount" hidden>0/1000</span>
+            </div>
+          </div>
+        </details>
+
         <div class="controls">
           <div class="seg seg-4" id="presetSeg" role="group" aria-label="정리 스타일">
             <button class="seg-btn active" type="button" data-mode="general" aria-pressed="true" title="핵심 요약 · 할 일">일반</button>
@@ -1080,23 +1077,6 @@
           </button>
         </div>
 
-        <div class="custom-box" id="customBox">
-          <div class="label-row">
-            <span class="label-line">
-              <label class="field-label" for="customPrompt">정리 지침 (선택)</label>
-              <button class="info-btn" type="button" data-info="custom" aria-label="정리 지침 설명" aria-expanded="false">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
-              </button>
-            </span>
-            <button class="link-btn" id="customClearBtn" type="button" hidden>초기화</button>
-          </div>
-          <textarea class="input custom-area" id="customPrompt" rows="3" maxlength="1000" placeholder="예: 코드와 명령어는 코드블록으로, 시험에 나올 부분은 굵게 강조" aria-describedby="customNote"></textarea>
-          <div class="hint-row">
-            <span class="prompt-off" id="customRawNote" hidden>받아쓰기 모드에서는 요약을 하지 않아 정리 지침이 적용되지 않습니다.</span>
-            <span class="chip" id="customCount">0/1000</span>
-          </div>
-        </div>
-
         <div class="progress" id="progress" hidden>
           <div class="progress-top">
             <span class="progress-count" id="progressText">0 / 0 처리 중</span>
@@ -1104,7 +1084,7 @@
           </div>
           <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
           <div class="progress-foot">
-            <span class="pipe-chips">
+            <span class="pipe-chips" hidden>
               <span class="chip quiet" id="sttProg">전사 0/0</span>
               <span class="chip quiet" id="chatProg">정리 0/0</span>
             </span>
@@ -1124,12 +1104,12 @@
           </svg>
           <span id="noticeMsg"></span>
         </div>
-        <div class="quota-row">
+        <div class="quota-row" hidden>
           <button class="quota-chip" id="quotaChip" type="button" hidden aria-label="API 키 남은 한도 자세히 보기"></button>
         </div>
       </section>
 
-      <section class="card results">
+      <section class="card results" id="resultsCard" hidden>
         <div class="results-head">
           <h2 class="card-title">
             <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
@@ -1296,7 +1276,7 @@
       var runBtn = $('runBtn'), runLabel = $('runLabel');
       var statusText = $('statusText'), statusMsg = $('statusMsg');
       var notice = $('notice'), noticeMsg = $('noticeMsg');
-      var resultList = $('resultList'), resultCountChip = $('resultCountChip');
+      var resultList = $('resultList'), resultCountChip = $('resultCountChip'), resultsCard = $('resultsCard');
       var saveAllTxtBtn = $('saveAllTxtBtn'), saveAllMdBtn = $('saveAllMdBtn');
       var toggleAllBtn = $('toggleAllBtn'), toggleAllLabel = $('toggleAllLabel');
       var settingsCard = $('settingsCard'), settingsToggle = $('settingsToggle'), settingsBtn = $('settingsBtn');
@@ -2114,6 +2094,8 @@
         saveAllMdBtn.disabled = !has;
         toggleAllBtn.disabled = items.length === 0;
         resultCountChip.textContent = items.length + '개';
+        /* 결과 카드는 처리를 시작했거나 결과가 있을 때만 보인다(대기 파일은 위 목록에 이미 있다). */
+        if (resultsCard) resultsCard.hidden = !(busy || items.some(function (it) { return it.status !== 'pending' || it.transcript || noteOf(it); }));
         updateVideoSpeedUI();
         renderQuotaChip();
       }
@@ -3106,7 +3088,6 @@
                 /* 분당 한도가 곧 풀리면 품질(선택 모델)을 지키려고 모델을 바꾸지 않고 잠깐 기다린다(정리 쪽과 같은 규칙). */
                 if (mi === 0 && info.scope === 'minute' && info.wait > 0 && info.wait <= LIMIT_HOLD_MAX_SEC && holds < LIMIT_HOLDS) {
                   holds += 1;
-                  addNotice(model.name + ' 모델 ' + limitText(info) + '에 걸려 ' + fmtWait(info.wait) + ' 기다린 뒤 같은 모델로 다시 보냅니다.');
                   return holdFor(info.wait, label).then(function () { return attemptModel(mi); });
                 }
                 hits.push(info);
@@ -3127,7 +3108,6 @@
                 var fake = { status: res.status, headers: res.headers, text: function () { return Promise.resolve(body); } };
                 if (res.status === 400 && sttVerbose && /response_format|verbose|timestamp/i.test(String(body || ''))) {
                   sttVerbose = false;
-                  addNotice('이 받아쓰기 모델이 타임스탬프 응답을 받지 못해 시각 없이 받아쓰기합니다.');
                   return attemptModel(mi);
                 }
                 return friendlyError(fake, '받아쓰기').then(function (msg) { throw new Error(msg); });
@@ -3151,16 +3131,12 @@
               recordUsage(ki.value, 'stt', Math.max(10, billed));
               paceDone(ki, model.id, Math.max(10, Math.round(billed)));
               renderQuotaChip();
-              if (mi > 0) {
-                addNotice("'" + model.name + "' 모델(" + model.id + ')로 자동 전환해 받아쓰기했습니다. 앞선 모델이 한도(429)에 걸렸습니다.');
-              }
               return text;
             });
           }, function (err) {
             /* 응답 지연은 한 번만 같은 모델로 다시 보낸다(조각 하나 때문에 파일 전체가 실패하지 않게). */
             if (err && err.timeout && timeouts < 1 && !WORK.stopped) {
               timeouts += 1;
-              addNotice(it.name + ': 서버 응답이 늦어 같은 조각을 한 번 더 보냅니다.');
               return attemptModel(mi);
             }
             throw err;
@@ -3393,7 +3369,6 @@
           });
         }).then(function (res) {
           cleanup();
-          if (res.total > 1) addNotice(it.name + ': ' + res.total + '개 구간으로 나누어 받아쓰기한 뒤 하나로 합쳤습니다.');
           if (res.silent) addNotice(it.name + ': 구간 ' + res.silent + '개에서는 음성을 인식하지 못했습니다.');
           it.splitIndex = res.total;
           updateCard(it);
@@ -3547,7 +3522,6 @@
         }).then(function (res) {
           it.splitTotal = res.total;
           it.splitIndex = res.total;
-          if (res.total > 1) addNotice(it.name + ': ' + res.total + '개 구간으로 나누어 받아쓰기한 뒤 하나로 합쳤습니다.');
           if (res.silent) addNotice(it.name + ': 구간 ' + res.silent + '개에서는 음성을 인식하지 못했습니다.');
           updateCard(it);
           return res.text;
@@ -3635,11 +3609,9 @@
                     throw rateErr(ki, Math.max(sec, 12), info);
                   }
                   setCool(ki.listIndex, sec);
-                  addNotice(prettyModel(model) + ' 모델 ' + limitText(info) + '에 걸려 ' + fmtWait(sec) + ' 기다린 뒤 같은 모델로 다시 시도합니다.');
                   return holdFor(sec, label, statusText).then(function () { return attemptModel(mi); });
                 }
                 if (mi + 1 < models.length) {
-                  addNotice("'" + prettyModel(model) + "' " + limitText(info) + "에 걸려 '" + prettyModel(models[mi + 1]) + "' 모델로 전환합니다.");
                   if (it) it.chatRetry = 0;
                   return attemptModel(mi + 1);
                 }
@@ -3664,7 +3636,6 @@
           }, function (err) {
             if (err && err.timeout && timeouts < 1 && !WORK.stopped) {
               timeouts += 1;
-              addNotice(label + ': 서버 응답이 늦어 같은 모델로 한 번 더 시도합니다.');
               return attemptModel(mi);
             }
             throw err;
@@ -3991,20 +3962,9 @@
         card.setAttribute('data-id', it.id);
 
         var badge = '<span class="badge ' + statusClass(it) + '"><span class="dot"></span>' + statusTextOf(it) + '</span>';
+        /* 카드 줄에는 크기·길이만 둔다(자르기 방식·모델·키 번호는 사용자가 몰라도 되는 내부 정보). */
         var metaParts = [humanSize(it.size)];
-        if (it.splitMethod === 'copy') metaParts.push(it.video ? '영상에서 오디오만 추출' : '미리 자르기');
-        else if (it.splitMethod === 'reencode') metaParts.push(it.video ? '영상 → 16kHz 오디오' : '16kHz 재인코딩');
-        if (it.routeNote) metaParts.push(it.routeNote);
-        if (it.splitTotal > 1) metaParts.push('분할 ' + it.splitTotal + '개');
         if (it.duration > 0) metaParts.push(fmtDur(it.duration));
-        if (it.sttUsed) {
-          var keyTxt = '';
-          if (it.keysUsed && it.keysUsed.length > 1) keyTxt = ' (' + it.keysUsed.join('·') + '번 키)';
-          else if (it.keyNum && keys.length > 1) keyTxt = ' (' + it.keyNum + '번 키)';
-          metaParts.push('받아쓰기 ' + STT[it.sttUsed].name + ' (' + STT[it.sttUsed].short + ')' +
-            (it.sttFallback ? ' 자동 전환' : '') + keyTxt);
-        }
-        if (it.chatUsed) metaParts.push('정리 ' + prettyModel(it.chatUsed) + (it.chatKeyNum && keys.length > 1 ? ' (' + it.chatKeyNum + '번 키)' : ''));
 
         var head = document.createElement('button');
         head.type = 'button';
@@ -4352,7 +4312,6 @@
           it.partsDone = 0;
           it.partTexts = [];
           it.partSilent = 0;
-          addNotice(it.name + ': 미리 자르기(ffmpeg)를 쓰지 못해 브라우저 디코딩으로 처리합니다.');
           renderRouteState();
           return transcribeSplit(it, lang, w);
         });
@@ -4658,6 +4617,7 @@
       renderKeys();
       renderRouteState();
       renderFileList();
+      if (customBox && customText()) customBox.open = true;
       var savedSpeed = read(LS.vspeed);
       applySpeed(savedSpeed === null ? 1.5 : savedSpeed);
       renderResults();
