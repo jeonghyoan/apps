@@ -728,6 +728,13 @@
     .tb-btn.primary { background: var(--accent-solid); border-color: var(--accent-solid); color: var(--on-accent); }
     @media (hover: hover) { .tb-btn.primary:hover:not(:disabled) { background: var(--accent-solid-hover); border-color: var(--accent-solid-hover); } }
     .tb-btn.primary:disabled { opacity: .45; }
+    .tb-btn.danger:not(:disabled) { color: #dc2626; border-color: rgba(220, 38, 38, 0.35); }
+    @media (hover: hover) { .tb-btn.danger:hover:not(:disabled) { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.5); } }
+    .tb-btn svg { width: 15px; height: 15px; display: block; flex-shrink: 0; }
+    @media (max-width: 760px) {
+      .tb-btn .tb-lbl { display: none; }
+      .tb-btn [data-icon-only] { display: inline-flex; }
+    }
     .tb-bold { font-weight: 800; width: 38px; padding: 0; }
     .tb-color {
       width: 38px; height: 38px; padding: 3px; border: 1px solid var(--border); border-radius: 10px;
@@ -741,10 +748,13 @@
     }
     /* 페이지 위 편집 레이어 */
     .te-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+    /* 옮기거나 지운 원문 위치를 덮는 흰 사각형 */
+    .te-erase { position: absolute; pointer-events: none; transform-origin: 0 0; z-index: 1; border-radius: 1px; }
     .te-block {
       position: absolute; pointer-events: auto; cursor: text; padding: 0; margin: 0;
       border: 1px solid transparent; border-radius: 2px; background: transparent;
       transform-origin: 0 0; overflow: visible; font-family: inherit; text-align: left;
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; z-index: 2;
     }
     body.text-edit-mode .te-block { border-color: rgba(37, 99, 235, 0.26); background: rgba(37, 99, 235, 0.045); }
     body.text-edit-mode .te-block.ocr { border-style: dashed; border-color: rgba(37, 99, 235, 0.4); }
@@ -753,6 +763,72 @@
     body.text-edit-mode .te-block.edited:hover { background: #ffffff; }
     .te-block.edited.ocr { border-style: solid; }
     .te-block.new { border-style: solid; }
+    body.text-edit-mode .te-block.selected { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 3; }
+    .te-block.dragging { background: #ffffff; border-color: var(--accent); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2); z-index: 5; cursor: grabbing; }
+    /* 드래그 이동 핸들 · 삭제 핸들 (편집 중에만 보인다) */
+    .te-handle {
+      position: absolute; display: none; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 5px; padding: 0; margin: 0; border: 0;
+      color: #ffffff; font-size: 12px; font-weight: 700; line-height: 1; z-index: 4;
+      -webkit-user-select: none; user-select: none; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+    }
+    /* 핸들은 선택된 상자나 마우스를 올린 상자, 편집 중인 글자 상자에만 보인다 (작은 칸이 많은 페이지가 깔끔하게) */
+    body.text-edit-mode .te-block.selected .te-handle,
+    body.text-edit-mode .te-handle.te-editor-handle { display: inline-flex; }
+    @media (hover: hover) {
+      body.text-edit-mode .te-block:hover .te-handle { display: inline-flex; }
+    }
+    .te-handle svg { width: 11px; height: 11px; display: block; pointer-events: none; }
+    .te-handle.te-drag {
+      left: 50%; top: -22px; transform: translateX(-50%); width: 34px; height: 20px; border-radius: 10px;
+      background: rgba(37, 99, 235, 0.94); cursor: grab; touch-action: none;
+    }
+    .te-handle.te-drag:active { cursor: grabbing; }
+    .te-handle.te-del { right: -8px; top: -22px; background: rgba(220, 38, 38, 0.94); cursor: pointer; touch-action: manipulation; }
+    .te-handle.te-del:hover { background: #b91c1c; }
+    .te-handle.te-editor-handle { position: absolute; z-index: 9; transform: none; }
+    @media (pointer: coarse) {
+      .te-handle { width: 24px; height: 24px; border-radius: 7px; }
+      .te-handle svg { width: 13px; height: 13px; }
+      .te-handle.te-drag { width: 42px; height: 24px; top: -27px; }
+      .te-handle.te-del { right: -10px; top: -27px; }
+    }
+    /* 영역 지우개 · 영역 오려내기 상자 */
+    .te-block.region, .te-block.cut { touch-action: none; cursor: move; }
+    .te-block.cut { background-repeat: no-repeat; background-position: center; background-size: 100% 100%; }
+    body.text-edit-mode .te-block.region, body.text-edit-mode .te-block.cut { border-style: dashed; border-color: rgba(37, 99, 235, 0.55); }
+    body.text-edit-mode .te-block.region:hover, body.text-edit-mode .te-block.cut:hover { background-color: rgba(37, 99, 235, 0.06); }
+    body.text-edit-mode .te-block.region:hover { background-color: inherit; }
+    .te-resize {
+      position: absolute; display: none; width: 14px; height: 14px; border-radius: 50%;
+      background: #ffffff; border: 2px solid var(--accent-solid); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      z-index: 5; touch-action: none;
+    }
+    body.text-edit-mode .te-block.selected .te-resize { display: block; }
+    @media (hover: hover) { body.text-edit-mode .te-block.cut:hover .te-resize { display: block; } }
+    /* 영역 상자는 모서리 조절 핸들과 겹치지 않게 삭제 버튼을 위쪽 가운데에 둔다 */
+    .te-block.region .te-handle.te-del, .te-block.cut .te-handle.te-del {
+      right: auto; left: 50%; top: -22px; transform: translateX(-50%);
+      width: 34px; height: 20px; border-radius: 10px; z-index: 6;
+    }
+    .te-resize.res-nw { left: -7px; top: -7px; cursor: nwse-resize; }
+    .te-resize.res-ne { right: -7px; top: -7px; cursor: nesw-resize; }
+    .te-resize.res-sw { left: -7px; bottom: -7px; cursor: nesw-resize; }
+    .te-resize.res-se { right: -7px; bottom: -7px; cursor: nwse-resize; }
+    @media (pointer: coarse) {
+      .te-resize { width: 22px; height: 22px; }
+      .te-resize.res-nw, .te-resize.res-sw { left: -11px; }
+      .te-resize.res-ne, .te-resize.res-se { right: -11px; }
+      .te-resize.res-nw, .te-resize.res-ne { top: -11px; }
+      .te-resize.res-sw, .te-resize.res-se { bottom: -11px; }
+      .te-block.region .te-handle.te-del, .te-block.cut .te-handle.te-del { width: 42px; height: 24px; top: -27px; }
+    }
+    .te-drawbox {
+      position: absolute; pointer-events: none; z-index: 7; border: 1.5px dashed var(--accent-solid);
+      background: rgba(37, 99, 235, 0.12); border-radius: 2px;
+    }
+    body.te-region-mode .page-card { cursor: crosshair; touch-action: none; }
+    body.te-region-mode .te-block { pointer-events: none; }
     .te-text {
       position: absolute; display: block; white-space: pre-wrap; overflow-wrap: anywhere;
       word-break: break-word; text-align: left; pointer-events: none;
@@ -1005,6 +1081,7 @@
       .tb-actions { flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-start; height: auto; row-gap: 3px; }
       .tb-hint { order: 9; flex: 1 0 100%; text-align: left; font-size: 11px; line-height: 14px; height: 14px; padding: 0 2px; }
       #teSaveBtn { margin-left: auto; }
+      #teUndoBtn, #teDelBtn { padding: 0 8px; }
 
       #toast { bottom: calc(84px + env(safe-area-inset-bottom)); font-size: 12px; }
 
@@ -1103,7 +1180,11 @@
       </div>
       <div class="tb-row tb-actions">
         <button type="button" id="teAddBtn" class="tb-btn" aria-pressed="false">새 텍스트</button>
+        <button type="button" id="teEraseBtn" class="tb-btn" aria-pressed="false" aria-label="영역 지우개" title="영역을 주변 배경색으로 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span class="tb-lbl">영역 지우개</span></button>
+        <button type="button" id="teCutBtn" class="tb-btn" aria-pressed="false" aria-label="영역 오려내기" title="영역을 오려내어 옮기기 · 크기 조절"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg><span class="tb-lbl">영역 오려내기</span></button>
         <button type="button" id="teOcrBtn" class="tb-btn">OCR 인식</button>
+        <button type="button" id="teUndoBtn" class="tb-btn" aria-label="되돌리기" title="되돌리기" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg><span class="tb-lbl">되돌리기</span></button>
+        <button type="button" id="teDelBtn" class="tb-btn danger" aria-label="선택한 상자 삭제" title="선택한 상자 삭제" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg><span class="tb-lbl">삭제</span></button>
         <span class="tb-hint" id="teHint">글자를 눌러 편집</span>
         <button type="button" id="tePcFontBtn" class="tb-btn" aria-label="내 PC 폰트 불러오기" title="PC에 설치된 폰트 불러오기" hidden>PC 폰트</button>
         <button type="button" id="teFontUploadBtn" class="tb-btn" aria-label="내 폰트 올리기" title="내 폰트 올리기 (TTF)">폰트</button>
@@ -3509,6 +3590,9 @@
         else if (moreSheet.classList.contains('open')) closeSheet();
         else if (panel.classList.contains('open')) closePanel();
         else if (searchBar.classList.contains('show')) searchCloseBtn.click();
+        else if (teMode && teRegionMode) teSetRegionMode(null);
+        else if (teMode && teAddMode) el('teAddBtn').click();
+        else if (teMode && !teEditingId && teSelectedId) { teSelectedId = null; teRenderAll(); teUpdateSelectionUi(); }
         else if (document.body.classList.contains('immersive')) document.body.classList.remove('immersive');
         else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         return;
@@ -3516,6 +3600,19 @@
       if (!pdfDoc) return;
 
       const key = e.key;
+      // 텍스트 편집: 선택한 상자 삭제 · 되돌리기
+      if (teMode && !teEditingId) {
+        if ((key === 'Delete' || key === 'Backspace') && teSelectedId) {
+          e.preventDefault();
+          teDeleteBlock(teSelectedId);
+          return;
+        }
+        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && (key === 'z' || key === 'Z')) {
+          e.preventDefault();
+          teUndo();
+          return;
+        }
+      }
       if (key === 'ArrowLeft' || key === 'PageUp') { e.preventDefault(); jumpToPage(currentPage - 1); }
       else if (key === 'ArrowRight' || key === 'PageDown') { e.preventDefault(); jumpToPage(currentPage + 1); }
       else if (viewMode === 'single' && key === 'ArrowUp') { e.preventDefault(); jumpToPage(currentPage - 1); }
@@ -5122,6 +5219,9 @@
     let teSeq = 0;
     let teEditingId = null;
     let teEditor = null;
+    let teEditorHandle = null;
+    let teUndoStack = [];
+    let teDragEndAt = 0;
     let teSelectedId = null;
     let tePrefs = { font: 'gothic', size: 12, bold: false, color: '#111111' };
     let teCustomFonts = [];
@@ -5476,14 +5576,30 @@
         || String(b.color || '').toLowerCase() !== String(o.color || '').toLowerCase();
     }
 
+    // 원래 자리에서 옮겨졌는지 (기존 PDF 글자만 해당)
+    function teIsMoved(b) {
+      if (!b || b.isNew || b.deleted || b.ox === undefined) return false;
+      return Math.abs(b.x - b.ox) > 0.3 || Math.abs(b.baselineY - b.obase) > 0.3;
+    }
+
     function teIsDirty(b) {
       if (!b) return false;
+      if (b.kind) return true;
+      if (b.deleted) return true;
       if (b.isNew) return !!(b.text && b.text.trim());
-      return b.text !== b.origText || teStyleChanged(b);
+      return b.text !== b.origText || teStyleChanged(b) || teIsMoved(b);
     }
 
     function teSig(b) {
-      return JSON.stringify([b.text, b.font, b.fontSize, !!b.bold, String(b.color || '').toLowerCase(), b.bg]);
+      const r = (v) => Math.round((Number(v) || 0) * 10) / 10;
+      if (b.kind) {
+        return JSON.stringify([b.kind, r(b.x), r(b.y), r(b.w), r(b.h), String(b.bg || '').toLowerCase(),
+          r(b.ox), r(b.oy), r(b.ow), r(b.oh)]);
+      }
+      return JSON.stringify([
+        b.text, b.font, b.fontSize, !!b.bold, String(b.color || '').toLowerCase(), b.bg,
+        r(b.x), r(b.baselineY), !!b.deleted
+      ]);
     }
 
     // 화면에는 고친 모습을 계속 보여 주되, 이미 저장한 내용은 다시 저장할 필요가 없다
@@ -5506,7 +5622,23 @@
       return { x: b.x - pad, y: b.y - pad, w: Math.max(3, b.w + pad * 2), h: Math.max(3, b.h + pad * 2) };
     }
 
-    // 화면에 덮을 사각형: 기존 글자는 원본 영역, 새로 넣은 글자는 새 글자 영역
+    // 원래 PDF 글자가 있던 줄별 사각형 (패딩 없음). 기존 박스는 origRects, 없으면 현재 상자로 대신한다
+    function teOrigRectsOf(b) {
+      if (b.isNew) return [];
+      if (Array.isArray(b.origRects) && b.origRects.length) return b.origRects;
+      return [{ x: b.ox !== undefined ? b.ox : b.x, y: b.oy !== undefined ? b.oy : b.y, w: b.w, h: b.h }];
+    }
+
+    // 원문을 덮어 지울 사각형 목록 (줄마다 살짝 여유를 둠)
+    function teEraseRectsOf(b) {
+      const padX = 2, padY = 1.6;
+      return teOrigRectsOf(b).map((r) => ({
+        x: r.x - padX, y: r.y - padY,
+        w: Math.max(2, r.w + padX * 2), h: Math.max(2, r.h + padY * 2)
+      }));
+    }
+
+    // 화면에 덮을 사각형: 기존 글자는 현재 상자 영역, 새로 넣은 글자는 새 글자 영역
     function teCoverRect(b, natW) {
       if (!b.isNew) return teOrigCoverRect(b);
       const fs = Math.max(3, Number(b.fontSize) || 12);
@@ -5529,6 +5661,93 @@
       return layer;
     }
 
+    const TE_ICON_MOVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
+    const TE_ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>';
+
+    function teEraseElAt(natVp, curVp, rect, bg, rotDeg) {
+      const el = document.createElement('div');
+      el.className = 'te-erase';
+      const tl = teNatToScreen(natVp, curVp, rect.x, rect.y);
+      el.style.left = tl[0] + 'px';
+      el.style.top = tl[1] + 'px';
+      el.style.width = (Math.max(1, rect.w) * curVp.scale) + 'px';
+      el.style.height = (Math.max(1, rect.h) * curVp.scale) + 'px';
+      el.style.background = bg || '#ffffff';
+      if (rotDeg) el.style.transform = `rotate(${rotDeg}deg)`;
+      return el;
+    }
+
+    // 글자 상자 안의 수정된 글자를 그린다
+    function teFillBlockText(elBlock, b, curVp, natVp) {
+      const scale = curVp.scale;
+      const natW = natVp.width;
+      const cover = teCoverRect(b, natW);
+      elBlock.classList.add('edited');
+      elBlock.style.background = b.bg || '#ffffff';
+      if (!teFontReady.has(b.font) && !teFontPending.has(b.font) && !teFontFailed.has(b.font) && teFontDef(b.font).kind !== 'latin') {
+        teFontPending.add(b.font);
+        teEnsurePreviewFont(b.font).then(() => { teFontPending.delete(b.font); teRenderAll(); });
+      }
+      let span = elBlock.querySelector('.te-text');
+      if (!span) {
+        span = document.createElement('span');
+        span.className = 'te-text';
+        elBlock.appendChild(span);
+      }
+      const fs = Math.max(3, Number(b.fontSize) || 12);
+      span.textContent = b.text;
+      span.style.left = ((b.x - cover.x) * scale) + 'px';
+      span.style.top = ((b.baselineY - fs * TE_TEXT_TOP_K - cover.y) * scale) + 'px';
+      span.style.width = (teAvailWidth(b, natW) * scale) + 'px';
+      span.style.fontSize = (fs * scale) + 'px';
+      span.style.lineHeight = (fs * teLineHeightRatio(b) * scale) + 'px';
+      span.style.fontFamily = teCssFamily(b.font);
+      span.style.fontWeight = b.bold ? '700' : '400';
+      span.style.color = b.color || '#111111';
+      span.style.textDecoration = 'none';
+    }
+
+    function tePositionBlockEl(elBlock, b, curVp, natVp) {
+      const scale = curVp.scale;
+      const natW = natVp.width;
+      const cover = teCoverRect(b, natW);
+      const tl = teNatToScreen(natVp, curVp, cover.x, cover.y);
+      elBlock.style.left = tl[0] + 'px';
+      elBlock.style.top = tl[1] + 'px';
+      elBlock.style.width = (cover.w * scale) + 'px';
+      elBlock.style.height = (cover.h * scale) + 'px';
+      const span = elBlock.querySelector('.te-text');
+      if (span) {
+        const fs = Math.max(3, Number(b.fontSize) || 12);
+        span.style.left = ((b.x - cover.x) * scale) + 'px';
+        span.style.top = ((b.baselineY - fs * TE_TEXT_TOP_K - cover.y) * scale) + 'px';
+        span.style.width = (teAvailWidth(b, natW) * scale) + 'px';
+      }
+    }
+
+    function tePositionRegionEl(elBlock, b, curVp, natVp) {
+      const pad = 1.5;
+      const x = b.x - pad, y = b.y - pad;
+      const w = Math.max(3, b.w + pad * 2), h = Math.max(3, b.h + pad * 2);
+      const tl = teNatToScreen(natVp, curVp, x, y);
+      elBlock.style.left = tl[0] + 'px';
+      elBlock.style.top = tl[1] + 'px';
+      elBlock.style.width = (w * curVp.scale) + 'px';
+      elBlock.style.height = (h * curVp.scale) + 'px';
+    }
+
+    function teMakeDelHandle(b) {
+      const del = document.createElement('span');
+      del.className = 'te-handle te-del';
+      del.setAttribute('role', 'button');
+      del.setAttribute('aria-label', '텍스트 상자 삭제');
+      del.title = '삭제';
+      del.innerHTML = TE_ICON_DEL;
+      del.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); });
+      del.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); teDeleteBlock(b.id); });
+      return del;
+    }
+
     function teRenderPage(num, card) {
       if (!card) return;
       const curVp = pageViewports.get(num);
@@ -5540,55 +5759,317 @@
         return;
       }
       ov = teOverlayFor(card);
-      ov.querySelectorAll('.te-block').forEach((n) => n.remove());
+      ov.querySelectorAll('.te-block, .te-erase, .te-editor-handle').forEach((n) => n.remove());
       const scale = curVp.scale;
       const natW = natVp.width;
       const rotDeg = rotation % 360;
+      // 1) 원래 자리를 덮는 배경색 사각형: 옮기거나 지운 글자, 오려낸 영역
       list.forEach((b) => {
-        if (b.id === teEditingId) return;
-        const dirty = teIsDirty(b);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'te-block' + (dirty ? ' edited' : '') + (b.ocr ? ' ocr' : '') + (b.isNew ? ' new' : '') + (b.id === teSelectedId ? ' selected' : '');
-        btn.dataset.id = b.id;
-        btn.setAttribute('aria-label', `${String(b.text || '텍스트').slice(0, 24)} 편집`);
-        const cover = teCoverRect(b, natW);
-        const tl = teNatToScreen(natVp, curVp, cover.x, cover.y);
-        btn.style.left = tl[0] + 'px';
-        btn.style.top = tl[1] + 'px';
-        btn.style.width = (cover.w * scale) + 'px';
-        btn.style.height = (cover.h * scale) + 'px';
-        if (rotDeg) btn.style.transform = `rotate(${rotDeg}deg)`;
-        if (dirty) {
-          if (!teFontReady.has(b.font) && !teFontPending.has(b.font) && !teFontFailed.has(b.font) && teFontDef(b.font).kind !== 'latin') {
-            teFontPending.add(b.font);
-            teEnsurePreviewFont(b.font).then(() => { teFontPending.delete(b.font); teRenderAll(); });
-          }
-          btn.style.background = b.bg || '#ffffff';
-          const fs = Math.max(3, Number(b.fontSize) || 12);
-          const lh = fs * teLineHeightRatio(b);
-          const span = document.createElement('span');
-          span.className = 'te-text';
-          span.textContent = b.text;
-          span.style.left = ((b.x - cover.x) * scale) + 'px';
-          span.style.top = ((b.baselineY - fs * TE_TEXT_TOP_K - cover.y) * scale) + 'px';
-          span.style.width = (teAvailWidth(b, natW) * scale) + 'px';
-          span.style.fontSize = (fs * scale) + 'px';
-          span.style.lineHeight = (lh * scale) + 'px';
-          span.style.fontFamily = teCssFamily(b.font);
-          span.style.fontWeight = b.bold ? '700' : '400';
-          span.style.color = b.color || '#111111';
-          span.style.textDecoration = 'none';
-          btn.appendChild(span);
+        if (b.kind === 'erase') return;
+        if (b.kind === 'cut') {
+          const padX = 2, padY = 1.6;
+          const r = { x: b.ox - padX, y: b.oy - padY, w: Math.max(2, b.ow + padX * 2), h: Math.max(2, b.oh + padY * 2) };
+          ov.appendChild(teEraseElAt(natVp, curVp, r, b.bg, rotDeg));
+          return;
         }
+        if (b.isNew) return;
+        if (!(b.deleted || teIsMoved(b))) return;
+        teEraseRectsOf(b).forEach((r) => ov.appendChild(teEraseElAt(natVp, curVp, r, b.bg, rotDeg)));
+      });
+      // 2) 편집 상자들
+      list.forEach((b) => {
+        if (b.deleted || b.id === teEditingId) return;
+        const selected = b.id === teSelectedId ? ' selected' : '';
+        if (b.kind === 'erase') {
+          const box = document.createElement('div');
+          box.className = 'te-block region' + selected;
+          box.dataset.id = b.id;
+          box.setAttribute('role', 'button');
+          box.setAttribute('tabindex', '0');
+          box.setAttribute('aria-label', '지운 영역 · 드래그 이동 · 삭제');
+          box.style.background = b.bg || '#ffffff';
+          box.appendChild(teMakeDelHandle(b));
+          box.addEventListener('pointerdown', (e) => teStartRegionDrag(e, b.id, 'move'));
+          tePositionRegionEl(box, b, curVp, natVp);
+          ov.appendChild(box);
+          return;
+        }
+        if (b.kind === 'cut') {
+          const box = document.createElement('div');
+          box.className = 'te-block cut' + selected;
+          box.dataset.id = b.id;
+          box.setAttribute('role', 'button');
+          box.setAttribute('tabindex', '0');
+          box.setAttribute('aria-label', '오려낸 영역 · 드래그 이동 · 모서리로 크기 조절 · 삭제');
+          if (b.imgUrl) box.style.backgroundImage = `url("${b.imgUrl}")`;
+          box.appendChild(teMakeDelHandle(b));
+          ['nw', 'ne', 'sw', 'se'].forEach((corner) => {
+            const rz = document.createElement('span');
+            rz.className = 'te-resize res-' + corner;
+            rz.dataset.corner = corner;
+            rz.addEventListener('pointerdown', (e) => teStartRegionDrag(e, b.id, 'resize', corner));
+            box.appendChild(rz);
+          });
+          box.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.te-handle') || e.target.closest('.te-resize')) return;
+            teStartRegionDrag(e, b.id, 'move');
+          });
+          tePositionRegionEl(box, b, curVp, natVp);
+          ov.appendChild(box);
+          return;
+        }
+        const dirty = teIsDirty(b);
+        const btn = document.createElement('div');
+        btn.className = 'te-block' + (dirty ? ' edited' : '') + (b.ocr ? ' ocr' : '') + (b.isNew ? ' new' : '') + selected;
+        btn.dataset.id = b.id;
+        btn.setAttribute('role', 'button');
+        btn.setAttribute('tabindex', '0');
+        btn.setAttribute('aria-label', `${String(b.text || '텍스트').slice(0, 24)} 편집 · 드래그 이동 · 삭제`);
+        if (dirty) teFillBlockText(btn, b, curVp, natVp);
+        tePositionBlockEl(btn, b, curVp, natVp);
+        if (rotDeg) btn.style.transform = `rotate(${rotDeg}deg)`;
+        const drag = document.createElement('span');
+        drag.className = 'te-handle te-drag';
+        drag.setAttribute('role', 'button');
+        drag.setAttribute('aria-label', '상자 이동');
+        drag.title = '드래그해서 이동';
+        drag.innerHTML = TE_ICON_MOVE;
+        drag.addEventListener('pointerdown', (e) => teStartDrag(e, b.id));
+        drag.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+        btn.appendChild(drag);
+        btn.appendChild(teMakeDelHandle(b));
         btn.addEventListener('click', (e) => {
           if (teAddMode) return; // 새 텍스트 자리 고르기: 페이지 클릭으로 넘긴다
+          if (Date.now() - teDragEndAt < 300) return;
           e.preventDefault();
           e.stopPropagation();
           teStartEdit(b.id);
         });
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); teStartEdit(b.id); }
+        });
         ov.appendChild(btn);
       });
+    }
+
+    // ---------- 상자 옮기기 (글자 상자) ----------
+    function teStartDrag(e, id) {
+      if (!teMode) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      let b = teBlocks.find((x) => x.id === id && !x.deleted);
+      if (!b || b.kind) return;
+      if (!pageCards[b.page - 1] || !pageViewports.get(b.page) || !teNaturalVps.get(b.page)) return;
+      teSelectedId = id;
+      // 편집 중이면 입력을 먼저 마치고(글자는 유지) 상자를 옮긴다
+      if (teEditingId) teCommitEdit();
+      b = teBlocks.find((x) => x.id === id);
+      if (!b || b.deleted) return;
+      const card = pageCards[b.page - 1];
+      const curVp = pageViewports.get(b.page);
+      const natVp = teNaturalVps.get(b.page);
+      if (!card || !curVp || !natVp) return;
+      const toNat = (cx, cy) => {
+        const r = card.getBoundingClientRect();
+        const p = curVp.convertToPdfPoint(cx - r.left, cy - r.top);
+        return natVp.convertToViewportPoint(p[0], p[1]);
+      };
+      const p0 = toNat(e.clientX, e.clientY);
+      const start = { x: b.x, y: b.y, baselineY: b.baselineY };
+      const pointerId = e.pointerId;
+      let moved = false;
+      const rotDeg = rotation % 360;
+      const findEl = () => {
+        const c = pageCards[b.page - 1];
+        return c ? c.querySelector(`.te-block[data-id="${id}"]`) : null;
+      };
+      let elBlock = findEl();
+      // 옮기는 동안 원래 자리를 바로 가려 준다
+      const eraseEls = [];
+      if (!b.isNew) {
+        const layer = teOverlayFor(card);
+        teEraseRectsOf(b).forEach((r) => {
+          const er = teEraseElAt(natVp, curVp, r, b.bg, rotDeg);
+          layer.insertBefore(er, layer.firstChild);
+          eraseEls.push(er);
+        });
+        if (elBlock && !elBlock.querySelector('.te-text')) teFillBlockText(elBlock, b, curVp, natVp);
+      } else if (elBlock && !elBlock.querySelector('.te-text')) {
+        teFillBlockText(elBlock, b, curVp, natVp);
+      }
+      if (elBlock) elBlock.classList.add('dragging');
+      teSetHint('끌어서 옮기세요 · 손을 떼면 원래 자리 글자는 배경색으로 지워져요');
+      const move = (ev) => {
+        if (pointerId !== undefined && ev.pointerId !== pointerId) return;
+        const p = toNat(ev.clientX, ev.clientY);
+        let dx = p[0] - p0[0];
+        let dy = p[1] - p0[1];
+        if (!moved && Math.hypot(dx, dy) < 2.5 / Math.max(0.2, curVp.scale)) return;
+        moved = true;
+        const nx = clampNum(start.x + dx, -b.w + 12, natVp.width - 12);
+        const ny = clampNum(start.baselineY + dy, 2, natVp.height);
+        dx = nx - start.x; dy = ny - start.baselineY;
+        b.x = nx;
+        b.y = start.y + dy;
+        b.baselineY = ny;
+        const el2 = findEl() || elBlock;
+        if (el2) {
+          if (el2 !== elBlock) { elBlock = el2; elBlock.classList.add('dragging'); }
+          tePositionBlockEl(elBlock, b, curVp, natVp);
+        }
+      };
+      const end = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        eraseEls.forEach((n) => n.remove());
+        const el2 = findEl() || elBlock;
+        if (el2) el2.classList.remove('dragging');
+        if (!moved) { teRenderPage(b.page, pageCards[b.page - 1]); teUpdateSelectionUi(); return; }
+        tePushUndo({ type: 'geom', id: b.id, x: start.x, y: start.y, baselineY: start.baselineY });
+        teDragEndAt = Date.now();
+        teRenderPage(b.page, pageCards[b.page - 1]);
+        teUpdateSaveState();
+        teUpdateSelectionUi();
+        teSetHint(teIsMoved(b) ? '상자를 옮겼어요 · 저장하면 새 위치에 그려져요' : '원래 자리로 돌아왔어요');
+      };
+      window.addEventListener('pointermove', move, { passive: false });
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+    }
+
+    // ---------- 영역 지우개 · 오려내기 상자 이동/크기조절 ----------
+    function teStartRegionDrag(e, id, mode, corner) {
+      if (!teMode) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const b = teBlocks.find((x) => x.id === id);
+      if (!b || !b.kind) return;
+      const card = pageCards[b.page - 1];
+      const curVp = pageViewports.get(b.page);
+      const natVp = teNaturalVps.get(b.page);
+      if (!card || !curVp || !natVp) return;
+      if (teEditingId) teCommitEdit();
+      teSelectedId = id;
+      teUpdateSelectionUi();
+      const toNat = (cx, cy) => {
+        const r = card.getBoundingClientRect();
+        const p = curVp.convertToPdfPoint(cx - r.left, cy - r.top);
+        return natVp.convertToViewportPoint(p[0], p[1]);
+      };
+      const p0 = toNat(e.clientX, e.clientY);
+      const start = { x: b.x, y: b.y, w: b.w, h: b.h };
+      const pointerId = e.pointerId;
+      let moved = false;
+      const boxSel = `.te-block[data-id="${id}"]`;
+      const apply = (dx, dy) => {
+        if (mode === 'move') {
+          b.x = clampNum(start.x + dx, -b.w + 10, natVp.width - 10);
+          b.y = clampNum(start.y + dy, -b.h + 10, natVp.height - 10);
+        } else {
+          let nx0 = start.x, ny0 = start.y, nx1 = start.x + start.w, ny1 = start.y + start.h;
+          if (corner.includes('w')) nx0 = clampNum(nx0 + dx, 0, nx1 - 8);
+          if (corner.includes('e')) nx1 = clampNum(nx1 + dx, nx0 + 8, natVp.width);
+          if (corner.includes('n')) ny0 = clampNum(ny0 + dy, 0, ny1 - 8);
+          if (corner.includes('s')) ny1 = clampNum(ny1 + dy, ny0 + 8, natVp.height);
+          b.x = nx0; b.y = ny0; b.w = nx1 - nx0; b.h = ny1 - ny0;
+        }
+        const el2 = card.querySelector(boxSel);
+        if (el2) tePositionRegionEl(el2, b, curVp, natVp);
+      };
+      const move = (ev) => {
+        if (pointerId !== undefined && ev.pointerId !== pointerId) return;
+        const p = toNat(ev.clientX, ev.clientY);
+        const dx = p[0] - p0[0];
+        const dy = p[1] - p0[1];
+        if (!moved) {
+          if (Math.hypot(dx, dy) < 2.5 / Math.max(0.2, curVp.scale)) return;
+          moved = true;
+        }
+        apply(dx, dy);
+      };
+      const end = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        teDragEndAt = Date.now();
+        if (moved) {
+          tePushUndo({ type: 'geom', id, x: start.x, y: start.y, w: start.w, h: start.h });
+          teUpdateSaveState();
+          teSetHint(mode === 'move' ? '상자를 옮겼어요 · 저장하면 PDF에 반영돼요' : '크기를 바꿨어요 · 저장하면 PDF에 반영돼요');
+        }
+        teRenderPage(b.page, pageCards[b.page - 1]);
+        teUpdateSelectionUi();
+      };
+      window.addEventListener('pointermove', move, { passive: false });
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+    }
+
+    // ---------- 삭제 · 되돌리기 ----------
+    function tePushUndo(entry) {
+      teUndoStack.push(entry);
+      if (teUndoStack.length > 50) teUndoStack.shift();
+      teUpdateSelectionUi();
+    }
+
+    function teUpdateSelectionUi() {
+      const del = el('teDelBtn');
+      const sel = teSelectedId ? teBlocks.find((b) => b.id === teSelectedId && !b.deleted) : null;
+      if (del) del.disabled = !sel;
+      const undo = el('teUndoBtn');
+      if (undo) undo.disabled = !teUndoStack.length;
+    }
+
+    function teDeleteBlock(id) {
+      const b = teBlocks.find((x) => x.id === id);
+      if (!b || b.deleted) return;
+      if (teEditingId === id) { teEditingId = null; teRemoveEditor(); }
+      const idx = teBlocks.indexOf(b);
+      if (b.isNew || b.kind) {
+        tePushUndo({ type: 'delete-remove', id, block: b, index: idx });
+        teBlocks.splice(idx, 1);
+      } else {
+        tePushUndo({ type: 'delete', id, index: idx });
+        b.deleted = true;
+      }
+      if (teSelectedId === id) teSelectedId = null;
+      teRenderPage(b.page, pageCards[b.page - 1]);
+      teUpdateSaveState();
+      teUpdateSelectionUi();
+      teSetHint(b.kind ? '영역을 삭제했어요 · 되돌리기 가능'
+        : (b.isNew ? '새 텍스트를 지웠어요 · 되돌리기 가능' : '글자 상자를 삭제했어요 · 저장하면 PDF에서 지워져요'));
+    }
+
+    function teUndo() {
+      const e = teUndoStack.pop();
+      if (!e) return;
+      let page = 0;
+      if (e.type === 'delete') {
+        const b = teBlocks.find((x) => x.id === e.id);
+        if (b) { b.deleted = false; page = b.page; teSelectedId = b.id; }
+      } else if (e.type === 'delete-remove') {
+        if (!teBlocks.some((x) => x.id === e.id)) {
+          teBlocks.splice(Math.min(e.index, teBlocks.length), 0, e.block);
+        }
+        page = e.block.page; teSelectedId = e.block.id;
+      } else if (e.type === 'geom') {
+        const b = teBlocks.find((x) => x.id === e.id);
+        if (b) {
+          if (e.x !== undefined) b.x = e.x;
+          if (e.y !== undefined) b.y = e.y;
+          if (e.baselineY !== undefined) b.baselineY = e.baselineY;
+          if (e.w !== undefined) b.w = e.w;
+          if (e.h !== undefined) b.h = e.h;
+          page = b.page; teSelectedId = b.id;
+        }
+      }
+      if (page && pageCards[page - 1]) teRenderPage(page, pageCards[page - 1]);
+      teUpdateSaveState();
+      teUpdateSelectionUi();
+      teSetHint('되돌렸어요');
     }
 
     function teRenderAll() {
@@ -5662,6 +6143,106 @@
       }
     }
 
+    // ---------- 고해상도 페이지 캔버스 (배경색 샘플링 · 영역 오려내기용) ----------
+    let teHiCanvasCache = new Map();
+    let teHiCanvasPromises = new Map();
+
+    function teResetHiCanvases() {
+      teHiCanvasCache = new Map();
+      teHiCanvasPromises = new Map();
+    }
+
+    async function teEnsureHiCanvas(num) {
+      if (teHiCanvasCache.has(num)) return teHiCanvasCache.get(num);
+      if (teHiCanvasPromises.has(num)) return teHiCanvasPromises.get(num);
+      const p = (async () => {
+        const page = await pdfDoc.getPage(num);
+        const rot = ((page.rotate % 360) + 360) % 360;
+        const base = page.getViewport({ scale: 1, rotation: rot });
+        const k = Math.max(2, Math.min(4, 1700 / Math.max(1, base.width, base.height)));
+        const vp = page.getViewport({ scale: k, rotation: rot });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.floor(vp.width));
+        canvas.height = Math.max(1, Math.floor(vp.height));
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        const rec = { canvas, scale: k, width: canvas.width, height: canvas.height };
+        teHiCanvasCache.set(num, rec);
+        return rec;
+      })().finally(() => { teHiCanvasPromises.delete(num); });
+      teHiCanvasPromises.set(num, p);
+      return p;
+    }
+
+    function teRectsUnion(rects) {
+      if (!rects || !rects.length) return null;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      rects.forEach((r) => {
+        x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y);
+        x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h);
+      });
+      return { x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) };
+    }
+
+    // 사각형 바깥 테두리 주변(띠) 픽셀들의 채널별 중간값 RGB → 배경색 hex
+    function teSampleBgHexFromHi(hi, rect) {
+      if (!hi || !hi.canvas || !rect) return null;
+      try {
+        const k = hi.scale, cvs = hi.canvas, W = cvs.width, H = cvs.height;
+        const x0 = Math.max(0, Math.floor(rect.x * k));
+        const y0 = Math.max(0, Math.floor(rect.y * k));
+        const x1 = Math.min(W, Math.ceil((rect.x + rect.w) * k));
+        const y1 = Math.min(H, Math.ceil((rect.y + rect.h) * k));
+        if (x1 - x0 < 2 || y1 - y0 < 2) return null;
+        const band = Math.max(3, Math.round(k * 3));
+        const ctx = cvs.getContext('2d', { willReadFrequently: true });
+        const hr = new Uint32Array(256), hg = new Uint32Array(256), hb = new Uint32Array(256);
+        let n = 0;
+        const stride = Math.max(1, Math.round(k * 0.5));
+        const collect = (sx, sy, sw, sh) => {
+          sx = Math.max(0, Math.floor(sx)); sy = Math.max(0, Math.floor(sy));
+          sw = Math.min(W - sx, Math.ceil(sw)); sh = Math.min(H - sy, Math.ceil(sh));
+          if (sw <= 0 || sh <= 0) return;
+          try {
+            const data = ctx.getImageData(sx, sy, sw, sh).data;
+            for (let yy = 0; yy < sh; yy += stride) {
+              for (let xx = 0; xx < sw; xx += stride) {
+                const i = (yy * sw + xx) * 4;
+                if (data[i + 3] < 128) continue;
+                hr[data[i]]++; hg[data[i + 1]]++; hb[data[i + 2]]++; n++;
+              }
+            }
+          } catch (e) {}
+        };
+        const bw = x1 - x0, bh = y1 - y0;
+        collect(x0 - band, y0 - band, bw + band * 2, band); // 위
+        collect(x0 - band, y1, bw + band * 2, band);       // 아래
+        collect(x0 - band, y0, band, bh);                  // 왼쪽
+        collect(x1, y0, band, bh);                         // 오른쪽
+        let inset = false;
+        if (n < 12) {
+          // 페이지 가장자리에 붙어 바깥 띠가 거의 없으면 안쪽 테두리로 대신한다
+          inset = true;
+          const b2 = Math.max(2, Math.min(band, Math.floor(Math.min(bw, bh) / 4)));
+          collect(x0, y0, bw, b2);
+          collect(x0, y1 - b2, bw, b2);
+          collect(x0, y0, b2, bh);
+          collect(x1 - b2, y0, b2, bh);
+        }
+        if (!n) return null;
+        const med = (hist) => {
+          let acc = 0;
+          for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc * 2 >= n) return i; }
+          return 255;
+        };
+        return teRgbToHex(med(hr), med(hg), med(hb));
+      } catch (e) {
+        return null;
+      }
+    }
+
     function teApplySampledColors(num, list) {
       const card = pageCards[num - 1];
       const canvas = card && card.querySelector('canvas');
@@ -5697,6 +6278,9 @@
       b.fontSize = Math.round((Number(b.fontSize) || 12) * 10) / 10;
       if (!b.orig && !b.isNew) {
         b.orig = { font: b.font, fontSize: b.fontSize, bold: !!b.bold, color: b.color };
+      }
+      if (!b.kind && !b.isNew && b.ox === undefined) {
+        b.ox = b.x; b.oy = b.y; b.obase = b.baselineY;
       }
       return b;
     }
@@ -5789,7 +6373,9 @@
           });
           let text = '';
           let prevX2 = null;
+          let maxGap = 0;
           items.forEach((it) => {
+            if (prevX2 !== null) maxGap = Math.max(maxGap, it.x - prevX2);
             if (prevX2 !== null && it.x - prevX2 > Math.max(2, it.h * 0.28) && !/\s$/.test(text) && !/^\s/.test(it.str)) text += ' ';
             text += it.str;
             prevX2 = prevX2 === null ? it.x2 : Math.max(prevX2, it.x2);
@@ -5813,42 +6399,63 @@
             totalW += w;
           });
           const fam = Object.keys(famVotes).sort((a, b) => famVotes[b] - famVotes[a])[0] || '';
-          lineObjs.push({ text, x, x2, top, bottom, base, h, fam, famVotes, boldW, totalW, bold: boldW * 2 > totalW });
+          // 표의 한 행처럼 안쪽에 큰 빈칸(열 구분)이 있는 줄은 문단으로 합치지 않는다
+          const tableLike = maxGap > Math.max(h * 1.8, 14);
+          lineObjs.push({ text, x, x2, top, bottom, base, h, fam, famVotes, boldW, totalW, bold: boldW * 2 > totalW, tableLike });
         });
-        // 3) 넓은 본문 줄들은 문단으로 묶기 (짧은 표 칸·목록 줄은 그대로 둔다)
+        // 3) 이웃한 줄들을 자연스러운 문단/블록 단위로 묶기
+        //    - 같은 컬럼(시작 X·가운데가 비슷하고 가로 범위가 겹침), 세로 간격이 줄간격 1.9배 이하,
+        //      글자 크기·굵기가 같을 때만 이어 붙인다.
+        //    - 불릿/번호로 시작하는 줄, 표 행, 짧게 끝난 문단(제목→본문)은 경계로 삼는다.
+        const LIST_START_RE = /^\s*(?:[•·▪●○◦‣⁃▶►◆◇※]|[-–—*]\s+|\d{1,2}[.)]\s+|[①-⑳]|\(?\d{1,2}\)\s+|[a-zA-Z][.)]\s+|[가-힣][.)]\s+)/;
+        const SENT_END_RE = /(?:[.!?。！？…]|(?:다|요|함|음)\.)\s*["'”’)\]]*\s*$/;
         lineObjs.sort((a, b) => a.top - b.top || a.x - b.x);
         const natW = natVp.width;
-        const wideMin = natW * 0.42;
         const groups = [];
         lineObjs.forEach((ln) => {
-          const g = groups.length ? groups[groups.length - 1] : null;
-          let merged = false;
-          if (g) {
-            const last = g.lines[g.lines.length - 1];
-            const fsSmall = Math.min(g.h, ln.h);
-            const fsBig = Math.max(g.h, ln.h);
-            const gapY = ln.top - last.bottom;
-            const wLast = last.x2 - last.x;
-            const wCur = ln.x2 - ln.x;
-            const overlap = Math.max(0, Math.min(g.x2, ln.x2) - Math.max(g.x, ln.x));
-            if (Math.abs(ln.x - last.x) <= Math.max(5, fsBig * 0.9)
-              && gapY >= -fsSmall * 0.5 && gapY <= fsSmall * 0.8
-              && Math.abs(ln.h - last.h) <= Math.max(1.2, 0.22 * fsBig)
-              && overlap >= 0.72 * Math.min(wLast, wCur)
-              && wLast >= wideMin && g.w >= wideMin) {
-              g.lines.push(ln);
-              g.text += '\n' + ln.text;
-              g.x2 = Math.max(g.x2, ln.x2);
-              g.bottom = Math.max(g.bottom, ln.bottom);
-              g.h = Math.max(g.h, ln.h);
-              g.w = Math.max(g.w, ln.x2 - g.x);
-              Object.keys(ln.famVotes).forEach((k) => { g.famVotes[k] = (g.famVotes[k] || 0) + ln.famVotes[k]; });
-              g.boldW += ln.boldW;
-              g.totalW += ln.totalW;
-              merged = true;
+          const curW = ln.x2 - ln.x;
+          let host = null;
+          let hostGap = Infinity;
+          if (!ln.tableLike && !LIST_START_RE.test(ln.text)) {
+            for (let gi = groups.length - 1; gi >= Math.max(0, groups.length - 80); gi--) {
+              const g = groups[gi];
+              const last = g.lines[g.lines.length - 1];
+              if (last.base >= ln.base) continue;
+              const fsBig = Math.max(last.h, ln.h);
+              const vGap = ln.base - last.base;
+              // 기준선 간격이 일반 줄간격 범위를 넘으면 다른 문단
+              if (vGap > fsBig * 1.9) continue;
+              if (vGap <= 0.55 * Math.min(last.h, ln.h)) continue;
+              if (ln.top - last.bottom < -fsBig * 0.6) continue;
+              // 글자 크기 차이·굵기 전환은 다른 블록
+              if (Math.abs(ln.h - last.h) > Math.max(1.2, 0.22 * fsBig)) continue;
+              if (!!ln.bold !== !!last.bold) continue;
+              if (last.tableLike) continue;
+              const lastW = last.x2 - last.x;
+              // 같은 컬럼: 시작 X가 비슷하거나 가운데가 비슷하고, 가로 범위가 절반 이상 겹침
+              const sameStart = Math.abs(ln.x - last.x) <= Math.max(6, fsBig * 1.0);
+              const sameCenter = Math.abs((ln.x + ln.x2) / 2 - (last.x + last.x2) / 2) <= Math.max(6, fsBig * 1.2);
+              const overlap = Math.max(0, Math.min(g.x2, ln.x2) - Math.max(g.x, ln.x));
+              if (!(sameStart && overlap >= 0.45 * Math.min(lastW, curW)) && !(sameCenter && overlap >= 0.6 * Math.min(lastW, curW))) continue;
+              // 앞 줄이 짧게 끝난 문단이거나 제목처럼 짧고 다음 줄이 길면 새 문단
+              const lastShort = lastW < Math.max(curW, g.w) * 0.45;
+              if (lastShort && SENT_END_RE.test(last.text)) continue;
+              if (lastShort && curW > lastW * 1.45) continue;
+              if (host == null || vGap < hostGap) { host = g; hostGap = vGap; }
             }
           }
-          if (!merged) {
+          if (host) {
+            host.lines.push(ln);
+            host.text += '\n' + ln.text;
+            host.x = Math.min(host.x, ln.x);
+            host.x2 = Math.max(host.x2, ln.x2);
+            host.top = Math.min(host.top, ln.top);
+            host.bottom = Math.max(host.bottom, ln.bottom);
+            host.w = Math.max(host.w, ln.x2 - host.x);
+            Object.keys(ln.famVotes).forEach((k) => { host.famVotes[k] = (host.famVotes[k] || 0) + ln.famVotes[k]; });
+            host.boldW += ln.boldW;
+            host.totalW += ln.totalW;
+          } else {
             groups.push({
               lines: [ln], x: ln.x, x2: ln.x2, top: ln.top, bottom: ln.bottom, h: ln.h, w: ln.x2 - ln.x,
               text: ln.text, fam: ln.fam, famVotes: Object.assign({}, ln.famVotes), boldW: ln.boldW, totalW: ln.totalW
@@ -5858,24 +6465,44 @@
         const added = [];
         groups.forEach((g) => {
           const first = g.lines[0];
+          const lines = g.lines;
+          // 글자 크기는 글자 수로 가중 평균 (줄마다 조금씩 달라도 대표값이 흔들리지 않게)
+          let fsSum = 0, fsW = 0;
+          lines.forEach((l) => { const w = Math.max(1, l.text.replace(/\s+/g, '').length); fsSum += l.h * w; fsW += w; });
+          const fs = fsW ? fsSum / fsW : g.h;
           let lhRatio = 1.25;
-          if (g.lines.length > 1) {
-            const span = (g.lines[g.lines.length - 1].base - first.base) / (g.lines.length - 1);
-            lhRatio = clampNum(span / Math.max(4, g.h), 1.02, 2.4);
+          if (lines.length > 1) {
+            const span = (lines[lines.length - 1].base - first.base) / (lines.length - 1);
+            lhRatio = clampNum(span / Math.max(4, fs), 1.02, 2.4);
           }
           const fam = Object.keys(g.famVotes).sort((a, b) => g.famVotes[b] - g.famVotes[a])[0] || g.fam;
           const bold = g.boldW * 2 > g.totalW;
+          // 원문 줄별 사각형: 저장할 때 이 자리를 빠짐없이 흰색으로 덮는다
+          const origRects = lines.map((l) => ({
+            x: l.x, y: l.top, w: Math.max(1, l.x2 - l.x), h: Math.max(1, l.bottom - l.top)
+          }));
           const b = teMakeBlock(num, {
             x: g.x, y: g.top, w: Math.max(2, g.w), h: Math.max(2, g.bottom - g.top),
-            baselineY: first.base, fontSize: g.h, lhRatio,
+            baselineY: first.base, fontSize: fs, lhRatio,
             text: g.text, origText: g.text, fam,
             font: teGuessFont({ fam, text: g.text }),
-            bold
+            bold, origRects
           });
           added.push(b);
         });
         teBlocks.push(...added);
         teApplySampledColors(num, added);
+        // 고해상도 캔버스에서 글자 바깥 배경색을 다시 샘플링한다 (색 박스·스캔지도 자연스럽게 메우도록)
+        teEnsureHiCanvas(num).then((hi) => {
+          let changed = false;
+          added.forEach((b) => {
+            if (!teBlocks.includes(b)) return;
+            const uni = teRectsUnion(teOrigRectsOf(b));
+            const hex = teSampleBgHexFromHi(hi, uni);
+            if (hex && hex.toLowerCase() !== String(b.bg || '').toLowerCase()) { b.bg = hex; changed = true; }
+          });
+          if (changed && teMode && pageCards[num - 1]) teRenderPage(num, pageCards[num - 1]);
+        }).catch(() => {});
       } catch (e) {
         console.warn('텍스트 블록을 찾지 못했어요', e);
       }
@@ -5884,11 +6511,24 @@
     // ---------- 편집 상자 ----------
     function teRemoveEditor() {
       if (teEditor) { teEditor.remove(); teEditor = null; }
+      if (teEditorHandle) { teEditorHandle.remove(); teEditorHandle = null; }
+    }
+
+    function tePositionEditorHandle(b) {
+      if (!teEditorHandle || !teEditor) return;
+      const curVp = pageViewports.get(b.page), natVp = teNaturalVps.get(b.page);
+      if (!curVp || !natVp) return;
+      const fs = Math.max(3, Number(b.fontSize) || 12);
+      const pos = teNatToScreen(natVp, curVp, b.x, b.baselineY - fs * TE_TEXT_TOP_K);
+      let up = 22;
+      try { if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) up = 27; } catch (e) {}
+      teEditorHandle.style.left = (pos[0] + 24) + 'px';
+      teEditorHandle.style.top = (pos[1] >= up ? pos[1] - up : pos[1] + 2) + 'px';
     }
 
     function teStartEdit(id) {
       const b = teBlocks.find((x) => x.id === id);
-      if (!b) return;
+      if (!b || b.kind || b.deleted) return;
       if (teEditingId && teEditingId !== id) teCommitEdit();
       const card = pageCards[b.page - 1];
       const curVp = pageViewports.get(b.page);
@@ -5896,6 +6536,7 @@
       if (!card || !curVp || !natVp) return;
       teEditingId = id;
       teSelectedId = id;
+      teUpdateSelectionUi();
       b._preEditText = b.text;
       teSyncControlsFromBlock(b);
       teEnsurePreviewFont(b.font).then(() => {
@@ -5930,6 +6571,17 @@
       if (rotation % 360) ed.style.transform = `rotate(${rotation % 360}deg)`;
       ov.appendChild(ed);
       teEditor = ed;
+      const eh = document.createElement('span');
+      eh.className = 'te-handle te-drag te-editor-handle';
+      eh.setAttribute('role', 'button');
+      eh.setAttribute('aria-label', '텍스트 상자 이동');
+      eh.title = '드래그해서 이동';
+      eh.innerHTML = TE_ICON_MOVE;
+      eh.addEventListener('pointerdown', (ev) => teStartDrag(ev, b.id));
+      eh.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); });
+      ov.appendChild(eh);
+      teEditorHandle = eh;
+      tePositionEditorHandle(b);
       const autosize = () => {
         ed.style.height = 'auto';
         ed.style.height = Math.max(Math.round(fs * 1.2 * scale), ed.scrollHeight) + 'px';
@@ -5966,6 +6618,7 @@
       }
       if (b && pageCards[b.page - 1]) teRenderPage(b.page, pageCards[b.page - 1]);
       teUpdateSaveState();
+      teUpdateSelectionUi();
       teSetHint('글자를 눌러 편집하거나 새 텍스트를 추가하세요');
     }
 
@@ -5990,6 +6643,7 @@
         teSyncControlsUi();
       }
       teUpdateSaveState();
+      teUpdateSelectionUi();
       if (teMode) teSetHint(b.isNew ? '글자를 눌러 편집하거나 새 텍스트를 추가하세요' : '글자를 눌러 편집 · 다른 글자도 눌러 보세요');
     }
 
@@ -6045,6 +6699,7 @@
     }
 
     function teRefreshEditingUI(b) {
+      if (b.kind) return;
       if (teEditingId === b.id && teEditor) {
         const curVp = pageViewports.get(b.page);
         const scale = curVp ? curVp.scale : 1;
@@ -6056,13 +6711,14 @@
         teEditor.style.color = b.color || '#111111';
         teEditor.style.height = 'auto';
         teEditor.style.height = Math.max(Math.round(fs * 1.2 * scale), teEditor.scrollHeight) + 'px';
+        tePositionEditorHandle(b);
       }
       if (pageCards[b.page - 1]) teRenderPage(b.page, pageCards[b.page - 1]);
     }
 
     function teControlChanged(kind, refocus) {
       const b = teBlocks.find((x) => x.id === teSelectedId);
-      if (b) {
+      if (b && !b.kind) {
         if (kind === 'font') { b.font = tePrefs.font; teEnsurePreviewFont(b.font).then(() => teRefreshEditingUI(b)); }
         else if (kind === 'size') b.fontSize = Math.round(clampNum(tePrefs.size, 6, 96) * 10) / 10;
         else if (kind === 'bold') b.bold = !!tePrefs.bold;
@@ -6084,25 +6740,45 @@
     }
 
     // ---------- 모드 켜기/끄기 ----------
+    let teRegionMode = null; // 'erase' | 'cut'
+    let teRegionEndAt = 0;
+
+    function teSyncBarHeight() {
+      const bar = el('textBar');
+      const root = document.documentElement;
+      if (!teMode || !bar || !bar.offsetHeight) { root.style.removeProperty('--h-text'); return; }
+      root.style.setProperty('--h-text', Math.ceil(bar.getBoundingClientRect().height) + 'px');
+    }
+
     function teResetForDoc() {
       if (teEditingId) { teEditingId = null; teRemoveEditor(); }
       teMode = false;
       teAddMode = false;
-      document.body.classList.remove('text-edit-mode', 'te-add-mode');
+      teRegionMode = null;
+      document.body.classList.remove('text-edit-mode', 'te-add-mode', 'te-region-mode');
       const tb = el('textEditBtn');
       if (tb) { tb.classList.remove('active'); tb.setAttribute('aria-pressed', 'false'); }
       const ab = el('teAddBtn');
       if (ab) { ab.classList.remove('active'); ab.setAttribute('aria-pressed', 'false'); }
+      ['teEraseBtn', 'teCutBtn'].forEach((k) => {
+        const bt = el(k);
+        if (bt) { bt.classList.remove('active'); bt.setAttribute('aria-pressed', 'false'); }
+      });
+      teBlocks.forEach((b) => { if (b.imgUrl) { try { URL.revokeObjectURL(b.imgUrl); } catch (e) {} } });
       teBlocks = [];
+      teUndoStack = [];
       teAnalyzedPages = new Set();
       teOcrDone = new Set();
       teNaturalVps = new Map();
+      teResetHiCanvases();
       teSelectedId = null;
       teOcrBusy = false;
       const ob = el('teOcrBtn');
       if (ob) { ob.disabled = false; ob.textContent = 'OCR 인식'; }
       teSetHint('글자를 눌러 편집');
       teUpdateSaveState();
+      teUpdateSelectionUi();
+      teSyncBarHeight();
     }
 
     function teSetMode(on, opts) {
@@ -6120,12 +6796,18 @@
       if (!next && teEditingId) teCommitEdit();
       teMode = next;
       teAddMode = false;
+      teRegionMode = null;
       document.body.classList.toggle('text-edit-mode', teMode);
-      document.body.classList.remove('te-add-mode');
+      document.body.classList.remove('te-add-mode', 'te-region-mode');
       const tb = el('textEditBtn');
       if (tb) { tb.classList.toggle('active', teMode); tb.setAttribute('aria-pressed', teMode ? 'true' : 'false'); }
       const ab = el('teAddBtn');
       if (ab) { ab.classList.remove('active'); ab.setAttribute('aria-pressed', 'false'); }
+      ['teEraseBtn', 'teCutBtn'].forEach((k) => {
+        const bt = el(k);
+        if (bt) { bt.classList.remove('active'); bt.setAttribute('aria-pressed', 'false'); }
+      });
+      setTimeout(teSyncBarHeight, 0);
       if (teMode) {
         if (memoMode) setMemoMode(false);
         if (moreSheet.classList.contains('open')) closeSheet();
@@ -6245,6 +6927,7 @@
           const b = teMakeBlock(num, {
             x, y, w, h, baselineY: y + h * 0.78, fontSize: fs, lhRatio: 1.25,
             text, origText: text, ocr: true,
+            origRects: [{ x, y, w, h }],
             font: teGuessFont({ fam: '', text }),
             bg: got && got.bg ? got.bg : '#ffffff',
             color: got && got.fg ? got.fg : '#111111'
@@ -6282,8 +6965,10 @@
     async function teSavePdf() {
       if (!pdfDoc || !currentFile) return;
       if (teEditingId) teCommitEdit();
-      const dirty = teBlocks.filter(teNeedsSave);
-      if (!dirty.length) { notify('저장할 텍스트 수정이 없어요. 글자를 눌러 편집해 보세요.'); return; }
+      // 원본 PDF에서 시작해 매번 모든 수정을 다시 적용하므로, 이미 한 번 저장한 수정도 함께 포함한다
+      const dirty = teBlocks.filter(teIsDirty);
+      const changed = dirty.filter(teNeedsSave);
+      if (!changed.length) { notify('저장할 텍스트 수정이 없어요. 글자를 눌러 편집해 보세요.'); return; }
       if (docEncrypted) { notify('암호가 걸린 PDF에는 텍스트 편집을 저장할 수 없어요.'); return; }
       if (!window.PDFLib) { notify('PDF 편집 모듈을 불러오지 못했어요.'); return; }
       teSaving = true;
@@ -6314,6 +6999,18 @@
           }
           return fontCache.get(ck);
         }
+        // 원문을 덮을 배경색을 고해상도 캔버스에서 샘플링한다 (흰 종이·색 박스·스캔지 모두 실제 색으로)
+        for (const b of dirty) {
+          if (b.kind === 'erase') continue;
+          try {
+            const hi = await teEnsureHiCanvas(b.page);
+            const rect = b.kind === 'cut'
+              ? { x: b.ox, y: b.oy, w: b.ow, h: b.oh }
+              : teRectsUnion(teOrigRectsOf(b));
+            const hex = teSampleBgHexFromHi(hi, rect);
+            if (hex) b.bg = hex;
+          } catch (e) {}
+        }
         let drawn = 0;
         const byPage = new Map();
         dirty.forEach((b) => {
@@ -6326,7 +7023,46 @@
           const rot = ((page.getRotation().angle % 360) + 360) % 360;
           const natVp = teNaturalVps.get(pno) || await teNatVp(pno);
           const natW = natVp.width;
+          // 자연 좌표 사각형을 PDF 좌표로 바꿔 배경색으로 채운다
+          const fillRect = (r, padX, padY, hex) => {
+            const c = { x: r.x - padX, y: r.y - padY, w: Math.max(2, r.w + padX * 2), h: Math.max(2, r.h + padY * 2) };
+            const pts = [
+              natVp.convertToPdfPoint(c.x, c.y), natVp.convertToPdfPoint(c.x + c.w, c.y),
+              natVp.convertToPdfPoint(c.x, c.y + c.h), natVp.convertToPdfPoint(c.x + c.w, c.y + c.h)
+            ];
+            const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+            const rx = Math.min(...xs), ry = Math.min(...ys);
+            const rw = Math.max(2, Math.max(...xs) - rx), rh = Math.max(2, Math.max(...ys) - ry);
+            const [rr, gg, bb] = teHexToRgb01(hex || '#ffffff');
+            page.drawRectangle({ x: rx, y: ry, width: rw, height: rh, color: PDFLib.rgb(rr, gg, bb) });
+          };
           for (const b of list) {
+            const bgHex = b.bg || '#ffffff';
+            // 영역 지우개: 배경색 사각형을 그대로 덮는다
+            if (b.kind === 'erase') {
+              fillRect({ x: b.x, y: b.y, w: b.w, h: b.h }, 0, 0, bgHex);
+              drawn += 1;
+              continue;
+            }
+            // 영역 오려내기: 원래 자리를 배경색으로 덮고, 잘라낸 PNG를 새 위치·크기로 그린다
+            if (b.kind === 'cut') {
+              fillRect({ x: b.ox, y: b.oy, w: b.ow, h: b.oh }, 2, 1.6, bgHex);
+              if (b.imgBytes) {
+                const png = await src.embedPng(b.imgBytes);
+                const anchor = natVp.convertToPdfPoint(b.x, b.y + b.h);
+                const opts = { x: anchor[0], y: anchor[1], width: Math.max(1, b.w), height: Math.max(1, b.h) };
+                if (rot) opts.rotate = PDFLib.degrees(rot);
+                page.drawImage(png, opts);
+              }
+              drawn += 1;
+              continue;
+            }
+            // 글자 상자가 지워졌으면 원래 자리만 배경색으로 덮는다
+            if (b.deleted) {
+              teEraseRectsOf(b).forEach((r) => fillRect(r, 0, 0, bgHex));
+              drawn += 1;
+              continue;
+            }
             const def = teFontDef(b.font);
             const text = String(b.text == null ? '' : b.text).replace(/\r/g, '');
             const fs = Math.max(3, Number(b.fontSize) || 12);
@@ -6337,21 +7073,12 @@
             const stdOk = drawDef.kind === 'latin' && tePdfTextFitsStandard(text);
             const font = await getPdfFont(drawKey, !!b.bold, stdOk);
             const simBold = !!b.bold && !(stdOk && drawDef.kind === 'latin') && !(drawDef.kind === 'google' && drawDef.urlBold);
-            // 1) 원래 글자 가리기 (새로 넣은 글자는 가릴 원본이 없다)
+            // 1) 원래 글자 가리기 (원래 자리 줄별 사각형을 배경색으로 덮는다. 새로 넣은 글자는 가릴 원본이 없다)
             if (!b.isNew) {
-              const c = teOrigCoverRect(b);
-              const pts = [
-                natVp.convertToPdfPoint(c.x, c.y), natVp.convertToPdfPoint(c.x + c.w, c.y),
-                natVp.convertToPdfPoint(c.x, c.y + c.h), natVp.convertToPdfPoint(c.x + c.w, c.y + c.h)
-              ];
-              const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-              const rx = Math.min(...xs), ry = Math.min(...ys);
-              const rw = Math.max(2, Math.max(...xs) - rx), rh = Math.max(2, Math.max(...ys) - ry);
-              const [rr, gg, bb] = teHexToRgb01(b.bg || '#ffffff');
-              page.drawRectangle({ x: rx, y: ry, width: rw, height: rh, color: PDFLib.rgb(rr, gg, bb) });
+              teEraseRectsOf(b).forEach((r) => fillRect(r, 0, 0, bgHex));
             }
             if (!text.trim()) { drawn += 1; continue; }
-            // 2) 줄바꿈해서 그리기
+            // 2) 줄바꿈해서 현재 위치(b.x, b.baselineY)에 그리기
             const avail = teAvailWidth(b, natW);
             const lines = teWrapLinesText(text, avail, (s) => font.widthOfTextAtSize(s, fs));
             const lh = fs * teLineHeightRatio(b);
@@ -6378,12 +7105,12 @@
         lastEditedPdf = new Blob([bytes], { type: 'application/pdf' });
         downloadBlob(lastEditedPdf, name);
         teSetHint(`저장했어요 · ${name} (${drawn}개)`);
-        notify(`텍스트를 고친 PDF를 저장했어요 · ${name}`);
+        notify(`고친 PDF를 저장했어요 · ${name}`);
       } catch (e) {
         console.error(e);
         teSetHint('');
         const msg = e && e.message ? ` (${e.message})` : '';
-        notify('텍스트를 고친 PDF를 만들지 못했어요.' + msg);
+        notify('고친 PDF를 만들지 못했어요.' + msg);
       } finally {
         teSaving = false;
         teUpdateSaveState();
@@ -6406,10 +7133,142 @@
       if (!teMode) return;
       if (teEditingId) teCommitEdit();
       teAddMode = !teAddMode;
+      if (teAddMode) teSetRegionMode(null);
       document.body.classList.toggle('te-add-mode', teAddMode);
       el('teAddBtn').classList.toggle('active', teAddMode);
       el('teAddBtn').setAttribute('aria-pressed', teAddMode ? 'true' : 'false');
       teSetHint(teAddMode ? '페이지에서 글자를 넣을 곳을 누르세요' : '글자를 눌러 편집하거나 새 텍스트를 추가하세요');
+    });
+    el('teEraseBtn').addEventListener('click', () => teSetRegionMode('erase'));
+    el('teCutBtn').addEventListener('click', () => teSetRegionMode('cut'));
+    el('teDelBtn').addEventListener('click', () => { if (teSelectedId) teDeleteBlock(teSelectedId); });
+    el('teUndoBtn').addEventListener('click', teUndo);
+
+    // 영역 지우개 · 오려내기 모드 전환
+    function teSetRegionMode(mode) {
+      if (!teMode) return;
+      if (teEditingId) teCommitEdit();
+      const next = mode && teRegionMode !== mode ? mode : null;
+      teRegionMode = next;
+      if (teRegionMode) teAddMode = false;
+      document.body.classList.toggle('te-add-mode', teAddMode);
+      document.body.classList.toggle('te-region-mode', !!teRegionMode);
+      const ab = el('teAddBtn');
+      if (ab) { ab.classList.toggle('active', teAddMode); ab.setAttribute('aria-pressed', teAddMode ? 'true' : 'false'); }
+      el('teEraseBtn').classList.toggle('active', teRegionMode === 'erase');
+      el('teEraseBtn').setAttribute('aria-pressed', teRegionMode === 'erase' ? 'true' : 'false');
+      el('teCutBtn').classList.toggle('active', teRegionMode === 'cut');
+      el('teCutBtn').setAttribute('aria-pressed', teRegionMode === 'cut' ? 'true' : 'false');
+      if (teRegionMode === 'erase') teSetHint('PDF 위에서 지울 영역을 드래그하세요 · 주변 배경색으로 메웁니다');
+      else if (teRegionMode === 'cut') teSetHint('오려낼 영역(도형·그림 등)을 드래그하세요 · 끌어서 옮기고 크기를 조절할 수 있어요');
+      else teSetHint('글자를 눌러 편집하거나 새 텍스트를 추가하세요');
+    }
+
+    async function teAddRegionBlock(num, mode, rect) {
+      try {
+        const hi = await teEnsureHiCanvas(num);
+        const bg = teSampleBgHexFromHi(hi, rect) || '#ffffff';
+        if (mode === 'erase') {
+          const b = teMakeBlock(num, {
+            kind: 'erase', x: rect.x, y: rect.y, w: rect.w, h: rect.h,
+            text: '', origText: '', isNew: false, bg
+          });
+          b.orig = null;
+          teBlocks.push(b);
+          teSelectedId = b.id;
+          teRenderPage(num, pageCards[num - 1]);
+          teUpdateSaveState();
+          teUpdateSelectionUi();
+          teSetHint('영역을 배경색으로 지웠어요 · 끌어서 옮기거나 삭제할 수 있어요');
+        } else {
+          const k = hi.scale;
+          const sx = Math.max(0, Math.round(rect.x * k));
+          const sy = Math.max(0, Math.round(rect.y * k));
+          const sw = Math.max(1, Math.min(hi.width - sx, Math.round(rect.w * k)));
+          const sh = Math.max(1, Math.min(hi.height - sy, Math.round(rect.h * k)));
+          const cvs = document.createElement('canvas');
+          cvs.width = sw; cvs.height = sh;
+          cvs.getContext('2d').drawImage(hi.canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+          const blob = await new Promise((res) => cvs.toBlob(res, 'image/png'));
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          const imgUrl = URL.createObjectURL(blob);
+          const b = teMakeBlock(num, {
+            kind: 'cut', x: rect.x, y: rect.y, w: rect.w, h: rect.h,
+            ox: rect.x, oy: rect.y, ow: rect.w, oh: rect.h,
+            text: '', origText: '', isNew: false, bg, imgUrl, imgBytes: bytes
+          });
+          b.orig = null;
+          teBlocks.push(b);
+          teSelectedId = b.id;
+          teRenderPage(num, pageCards[num - 1]);
+          teUpdateSaveState();
+          teUpdateSelectionUi();
+          teSetHint('영역을 오려냈어요 · 끌어서 옮기거나 모서리로 크기를 조절하세요');
+        }
+      } catch (err) {
+        console.warn(err);
+        notify('영역을 처리하지 못했어요.');
+      }
+    }
+
+    // 영역 그리기: 포인터(마우스·터치)로 페이지 위를 드래그
+    pagesEl.addEventListener('pointerdown', (e) => {
+      if (!teMode || !pdfDoc || !teRegionMode) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const card = e.target.closest('.page-card');
+      if (!card) return;
+      const num = parseInt(card.dataset.page, 10);
+      const curVp = pageViewports.get(num);
+      const natVp = teNaturalVps.get(num);
+      if (!curVp || !natVp) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const mode = teRegionMode;
+      const r = card.getBoundingClientRect();
+      const toNat = (cx, cy) => {
+        const p = curVp.convertToPdfPoint(cx - r.left, cy - r.top);
+        return natVp.convertToViewportPoint(p[0], p[1]);
+      };
+      const p0 = toNat(e.clientX, e.clientY);
+      p0[0] = clampNum(p0[0], 0, natVp.width);
+      p0[1] = clampNum(p0[1], 0, natVp.height);
+      let last = p0.slice();
+      const layer = teOverlayFor(card);
+      const preview = document.createElement('div');
+      preview.className = 'te-drawbox';
+      layer.appendChild(preview);
+      const pointerId = e.pointerId;
+      const drawPreview = () => {
+        const x = Math.min(p0[0], last[0]), y = Math.min(p0[1], last[1]);
+        const w = Math.abs(last[0] - p0[0]), h = Math.abs(last[1] - p0[1]);
+        const tl = teNatToScreen(natVp, curVp, x, y);
+        preview.style.left = tl[0] + 'px';
+        preview.style.top = tl[1] + 'px';
+        preview.style.width = (w * curVp.scale) + 'px';
+        preview.style.height = (h * curVp.scale) + 'px';
+      };
+      drawPreview();
+      const move = (ev) => {
+        if (pointerId !== undefined && ev.pointerId !== pointerId) return;
+        const p = toNat(ev.clientX, ev.clientY);
+        last = [clampNum(p[0], 0, natVp.width), clampNum(p[1], 0, natVp.height)];
+        drawPreview();
+      };
+      const end = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        preview.remove();
+        teRegionEndAt = Date.now();
+        const x = Math.min(p0[0], last[0]), y = Math.min(p0[1], last[1]);
+        const w = Math.abs(last[0] - p0[0]), h = Math.abs(last[1] - p0[1]);
+        if (w < 5 || h < 5) { teSetHint('영역이 너무 작아요. 조금 더 크게 드래그하세요'); return; }
+        teSetRegionMode(null);
+        teAddRegionBlock(num, mode, { x, y, w, h });
+      };
+      window.addEventListener('pointermove', move, { passive: false });
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
     });
     el('teFontSel').addEventListener('change', async (e) => {
       const key = e.target.value;
@@ -6582,8 +7441,10 @@
     // 페이지 클릭: 새 텍스트 놓기 / 선택 풀기
     pagesEl.addEventListener('click', (e) => {
       if (!teMode || !pdfDoc) return;
+      if (teRegionMode) return;
+      if (Date.now() - teRegionEndAt < 350 || Date.now() - teDragEndAt < 300) return;
       if (e.target.closest('.memo-pin')) return;
-      if (!teAddMode && (e.target.closest('.te-block') || e.target.closest('.te-editor'))) return;
+      if (!teAddMode && (e.target.closest('.te-block') || e.target.closest('.te-editor') || e.target.closest('.te-handle'))) return;
       const card = e.target.closest('.page-card');
       if (!card) return;
       const num = parseInt(card.dataset.page, 10);
@@ -6593,8 +7454,18 @@
         if (teEditingId) teCommitEdit();
         teSelectedId = null;
         teRenderPage(num, card);
+        teUpdateSelectionUi();
       }
     });
+
+    // 텍스트 도구 막대 높이가 바뀌면(모바일 줄바꿈 등) 본문 여백을 맞춘다
+    (function () {
+      const bar = el('textBar');
+      if (bar && typeof ResizeObserver === 'function') {
+        try { new ResizeObserver(() => teSyncBarHeight()).observe(bar); } catch (e) {}
+      }
+      window.addEventListener('resize', () => teSyncBarHeight());
+    })();
 
     // 첫 화면은 기능 메뉴
     hydrateIcons();
