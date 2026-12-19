@@ -1,125 +1,654 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#f5f6f8" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#040407" />
   <title>apps</title>
   <link rel="icon" href="./audio-note/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('apps_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
   <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #f5f6f8;
-      --surface: #ffffff;
-      --surface-2: #fafbfc;
-      --text: #17181b;
-      --muted: #6b7280;
-      --line: #e6e7eb;
-      --line-strong: #d6d8dd;
-      --accent: #2563eb;
-      --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px -20px rgba(16, 24, 40, 0.45);
+    /* ---------- 테마 변수 (다크 기본) ---------- */
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #040407;
+      --text: #edeef2;
+      --text-2: #c9ccd3;
+      --muted: #8b909a;
+      --faint: rgba(255, 255, 255, 0.55);
+      --rule: rgba(255, 255, 255, 0.08);
+      --line: rgba(255, 255, 255, 0.14);
+      --accent: #9fb2c6;
+      --brand-mark-bg: rgba(255, 255, 255, 0.03);
+      --brand-mark-line: rgba(255, 255, 255, 0.16);
+      --btn-hover: rgba(255, 255, 255, 0.06);
+      --card-bg: rgba(255, 255, 255, 0.035);
+      --card-border: rgba(255, 255, 255, 0.28);
+      --card-border-hover: rgba(255, 255, 255, 0.42);
+      --card-glow: 0 0 28px rgba(255, 255, 255, 0.11), 0 0 8px rgba(255, 255, 255, 0.07);
+      --card-glow-hover: 0 0 36px rgba(255, 255, 255, 0.17), 0 0 12px rgba(255, 255, 255, 0.12);
+      --iconbox-bg: rgba(255, 255, 255, 0.04);
+      --iconbox-border: rgba(255, 255, 255, 0.08);
+      --icon-ink: #f1f2f5;
+      --grain-opacity: 0.07;
+      --aurora-opacity: 1;
+
+      /* 로고 그라데이션: 저채도 실버 · 스틸 블루 · 다크 차콜 */
+      --lg-1: #56595f;
+      --lg-2: #35383f;
+      --lg-3: #1f2229;
+      --lg-4: #13151a;
+      --lg-5: #0c0d11;
+      --lg-silver: #9aa0aa;
+      --lg-silver-2: #7a808b;
+      --lg-gray: #5f6570;
+      --lg-steel: #4a6a85;
+      --lg-steel-2: #7d9cb6;
+      --lg-deepsteel: #2c4560;
+      --lg-slate: #333f52;
+      --lg-charcoal: #090a0d;
+      --lg-glow: #56616f;
+
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+      --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0e1013;
-        --surface: #16181d;
-        --surface-2: #1b1e24;
-        --text: #f1f2f4;
-        --muted: #9aa1ab;
-        --line: #262a31;
-        --line-strong: #363b45;
-        --accent: #3b82f6;
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px -22px rgba(0, 0, 0, 0.9);
-      }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f5f2;
+      --text: #101318;
+      --text-2: #2c333d;
+      --muted: #5d6672;
+      --faint: rgba(16, 19, 24, 0.58);
+      --rule: rgba(16, 19, 24, 0.10);
+      --line: rgba(16, 19, 24, 0.12);
+      --accent: #3b5670;
+      --brand-mark-bg: rgba(16, 19, 24, 0.03);
+      --brand-mark-line: rgba(16, 19, 24, 0.18);
+      --btn-hover: rgba(16, 19, 24, 0.05);
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-border: rgba(16, 19, 24, 0.10);
+      --card-border-hover: rgba(16, 19, 24, 0.22);
+      --card-glow: 0 0 24px rgba(16, 19, 24, 0.05);
+      --card-glow-hover: 0 0 30px rgba(16, 19, 24, 0.10);
+      --iconbox-bg: rgba(16, 19, 24, 0.045);
+      --iconbox-border: rgba(16, 19, 24, 0.08);
+      --icon-ink: #1a222c;
+      --grain-opacity: 0.05;
+      --aurora-opacity: 0.55;
+
+      --lg-1: #70757f;
+      --lg-2: #4b505a;
+      --lg-3: #2b3038;
+      --lg-4: #1a1e25;
+      --lg-5: #111419;
+      --lg-silver: #e8eaee;
+      --lg-silver-2: #b6bac3;
+      --lg-gray: #8a9099;
+      --lg-steel: #6f93ac;
+      --lg-steel-2: #8fb0c6;
+      --lg-deepsteel: #4a6b85;
+      --lg-slate: #4b586c;
+      --lg-charcoal: #12151a;
+      --lg-glow: #8d98a8;
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
     html, body { margin: 0; padding: 0; }
     body {
+      min-height: 100vh;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    svg { display: block; }
+    :where(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    /* ---------- 배경: 오로라 리본 + 필름 그레인 ---------- */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: var(--bg);
+    }
+    .aurora {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: var(--aurora-opacity);
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      mix-blend-mode: overlay;
+    }
+    :root[data-theme="light"] .grain { mix-blend-mode: multiply; }
+
+    /* ---------- 레이아웃 (데스크톱 2단) ---------- */
+    .layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 41.4fr) minmax(0, 58.6fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "brand theme"
+        "logo  cards"
+        "foot  foot";
+      min-height: 100vh;
       min-height: 100dvh;
     }
-    .page { max-width: 720px; margin: 0 auto; padding: 56px 20px 72px; }
-    header { margin-bottom: 22px; }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 21px;
-      font-weight: 650;
-      letter-spacing: -0.01em;
+    .layout::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 41.4%;
+      width: 1px;
+      background: var(--rule);
+      z-index: 0;
     }
-    header p { margin: 0; font-size: 13.5px; color: var(--muted); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    .bar { display: contents; }
+
+    /* ---------- 좌상단 브랜드 ---------- */
+    .brand {
+      grid-area: brand;
+      justify-self: start;
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
       gap: 12px;
-      margin-top: 26px;
+      margin: 20px 0 0 44px;
+      padding: 2px;
+      text-decoration: none;
+      border-radius: 10px;
+      color: var(--text);
+      position: relative;
+      z-index: 3;
     }
-    a.card {
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: var(--surface);
-      color: inherit;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text);
+      background: var(--brand-mark-bg);
+      border: 1px solid var(--brand-mark-line);
+    }
+    .brand-mark svg { width: 17px; height: 17px; }
+    .brand-name { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+
+    /* ---------- 테마 토글 ---------- */
+    .theme-btn {
+      grid-area: theme;
+      justify-self: end;
+      align-self: center;
+      width: 40px;
+      height: 40px;
+      margin: 16px 28px 0 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+      z-index: 3;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .theme-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    @media (hover: hover) {
+      .theme-btn:hover { background: var(--btn-hover); border-color: var(--line); color: var(--text); }
+    }
+    .theme-btn:active { transform: scale(0.96); }
+    .theme-btn .ico-sun { display: none; }
+    :root[data-theme="light"] .theme-btn .ico-moon { display: none; }
+    :root[data-theme="light"] .theme-btn .ico-sun { display: block; }
+
+    /* ---------- 대형 ap / ps 로고 ---------- */
+    .logo {
+      grid-area: logo;
+      position: relative;
+      pointer-events: none;
+      min-height: 0;
+    }
+    .logo svg {
+      position: absolute;
+      left: 0.93vw;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(50.9vw, 74dvh, 1120px);
+      height: auto;
+      overflow: visible;
+    }
+    .logo .lg-text {
+      font-family: var(--font);
+      font-weight: 900;
+      font-kerning: normal;
+      fill: inherit;
+    }
+    .logo .lg-blob { filter: url(#lg-blur); }
+
+    /* ---------- 앱 카드 ---------- */
+    .cards {
+      grid-area: cards;
+      align-self: center;
+      justify-self: center;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      width: 100%;
+      max-width: 460px;
+      margin-top: 0.7vh;
+      transform: translateX(-1.2vw);
+      position: relative;
+      z-index: 2;
+    }
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-height: 96px;
+      padding: 17px 26px 17px 18px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--card-glow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      color: var(--text);
       text-decoration: none;
-      box-shadow: var(--shadow);
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      transition: transform 0.2s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
-    a.card:hover { border-color: var(--line-strong); background: var(--surface-2); }
-    a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    a.card img { width: 46px; height: 46px; flex: none; border-radius: 12px; }
-    .meta { min-width: 0; flex: 1; }
-    .name { font-size: 14.5px; font-weight: 650; }
-    .desc { margin-top: 3px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .arrow {
-      flex: none;
-      width: 18px; height: 18px;
-      stroke: var(--muted); stroke-width: 1.75; fill: none;
-      stroke-linecap: round; stroke-linejoin: round;
+    @media (hover: hover) {
+      .card:hover {
+        transform: translateY(-2px);
+        border-color: var(--card-border-hover);
+        background: var(--card-bg);
+        box-shadow: var(--card-glow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      .card:hover .card-arrow { color: var(--text); transform: translateX(3px); }
+      .card:hover .card-icon { border-color: var(--iconbox-border); }
     }
-    footer { margin-top: 30px; font-size: 12px; color: var(--muted); }
-    footer a { color: inherit; }
+    .card:active { transform: scale(0.995); }
+
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: var(--iconbox-bg);
+      border: 1px solid var(--iconbox-border);
+      color: var(--icon-ink);
+    }
+    .card-icon svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+    .card-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+    .card-title { font-size: 19px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; color: var(--text); }
+    .card-desc { font-size: 13.5px; line-height: 1.45; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .card-arrow {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--faint);
+      transition: transform 0.2s var(--ease-out), color 0.2s ease;
+    }
+    .card-arrow svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ---------- 좌하단 GitHub 링크 ---------- */
+    .foot {
+      grid-area: foot;
+      justify-self: start;
+      align-self: end;
+      padding: 0 0 calc(14vh + env(safe-area-inset-bottom)) 48px;
+      position: relative;
+      z-index: 2;
+    }
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 0 8px;
+      margin-left: -8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.005em;
+      color: var(--faint);
+      text-decoration: none;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .source-link svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    @media (hover: hover) {
+      .source-link:hover { color: var(--text); background: var(--btn-hover); }
+    }
+
+    /* ---------- 좁은 데스크톱: 로고와 카드가 겹치지 않게 ---------- */
+    @media (min-width: 861px) and (max-width: 1100px) {
+      .logo svg { width: min(44vw, 66dvh); }
+      .cards { transform: none; }
+    }
+
+    /* ---------- 태블릿 이하: 1단 ---------- */
+    @media (max-width: 860px) {
+      .layout {
+        display: flex;
+        flex-direction: column;
+        padding: 0 16px;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .layout::before { display: none; }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: max(10px, env(safe-area-inset-top));
+        padding-left: 4px;
+        padding-right: 2px;
+      }
+      .brand { margin: 0; gap: 10px; padding: 4px 2px; }
+      .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
+      .brand-mark svg { width: 15px; height: 15px; }
+      .brand-name { font-size: 15.5px; }
+      .theme-btn { margin: 0; width: 42px; height: 42px; }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 10px 0 6px;
+      }
+      .logo svg {
+        position: static;
+        transform: none;
+        width: min(100%, 560px, max(220px, calc((100dvh - 330px) * 1.1458)));
+        height: auto;
+      }
+      .cards {
+        align-self: stretch;
+        max-width: none;
+        gap: 14px;
+        margin: 0;
+        transform: none;
+      }
+      .card {
+        gap: 16px;
+        min-height: 82px;
+        padding: 14px 18px 14px 14px;
+        border-radius: 18px;
+      }
+      .card-icon { width: 52px; height: 52px; border-radius: 12px; }
+      .card-icon svg { width: 23px; height: 23px; }
+      .card-title { font-size: 17px; }
+      .card-desc { font-size: 12.5px; }
+      .card-arrow { width: 20px; height: 20px; }
+      .card-arrow svg { width: 18px; height: 18px; }
+
+      .foot {
+        align-self: flex-start;
+        padding: 18px 0 calc(20px + env(safe-area-inset-bottom)) 0;
+      }
+      .source-link { font-size: 12.5px; }
+    }
+    @media (max-width: 360px) {
+      .card-desc { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="page">
-    <header>
-      <h1>apps</h1>
-      <p>Small web apps that run in the browser and install as PWAs.</p>
+  <!-- 배경: 저채도 오로라 리본 + 그레인 -->
+  <div class="bg" aria-hidden="true">
+    <svg class="aurora" viewBox="0 0 1080 720" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <filter id="aur-blur-a" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="30" />
+        </filter>
+        <filter id="aur-blur-b" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="34" />
+        </filter>
+        <filter id="aur-blur-c" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="65" />
+        </filter>
+        <linearGradient id="aur-g1" x1="900" y1="-20" x2="1110" y2="220" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#b9bec7" />
+          <stop offset="0.45" stop-color="#8796a6" />
+          <stop offset="1" stop-color="#4b6277" />
+        </linearGradient>
+        <linearGradient id="aur-g2" x1="470" y1="740" x2="1100" y2="430" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#4a6a86" />
+          <stop offset="0.5" stop-color="#959eab" />
+          <stop offset="1" stop-color="#50687f" />
+        </linearGradient>
+        <linearGradient id="aur-g3" x1="1110" y1="540" x2="900" y2="740" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#5a6c80" />
+          <stop offset="1" stop-color="#2c3a4a" />
+        </linearGradient>
+      </defs>
+
+      <!-- 상단 우측 리본 -->
+      <g filter="url(#aur-blur-a)" opacity="0.22" fill="none" stroke-linecap="round">
+        <path d="M 905 -30 C 928 60 976 142 1108 214" stroke="url(#aur-g1)" stroke-width="74" />
+      </g>
+      <!-- 하단 우측 리본 -->
+      <g filter="url(#aur-blur-b)" opacity="0.22" fill="none" stroke-linecap="round">
+        <path d="M 470 762 C 590 668 760 590 902 512 C 982 468 1058 440 1112 424" stroke="url(#aur-g2)" stroke-width="92" />
+        <path d="M 1118 548 C 1030 552 946 604 898 762" stroke="url(#aur-g3)" stroke-width="58" />
+      </g>
+      <!-- 부드러운 잔광 -->
+      <g filter="url(#aur-blur-c)">
+        <ellipse cx="520" cy="716" rx="120" ry="54" fill="#62707f" opacity="0.18" />
+        <ellipse cx="56" cy="692" rx="170" ry="70" fill="#34435a" opacity="0.16" />
+        <ellipse cx="986" cy="110" rx="230" ry="160" fill="#5a6677" opacity="0.10" />
+      </g>
+    </svg>
+    <div class="grain"></div>
+  </div>
+
+  <div class="layout">
+    <header class="bar">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Light mode">
+        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+      </button>
     </header>
 
-    <main class="grid">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="10 100 550 480" role="img" aria-label="apps">
+        <defs>
+          <g class="lg-text" id="lg-text" font-family="Inter, sans-serif" font-weight="900">
+            <text x="7" y="318" font-size="360" letter-spacing="-0.045em" transform="scale(1.05 1)">ap</text>
+            <text x="151" y="517" font-size="337" letter-spacing="-0.04em">ps</text>
+          </g>
+          <linearGradient id="lg-base" x1="0" y1="104" x2="0" y2="580" gradientUnits="userSpaceOnUse">
+            <stop offset="0" style="stop-color: var(--lg-1)" />
+            <stop offset="0.10" style="stop-color: var(--lg-2)" />
+            <stop offset="0.30" style="stop-color: var(--lg-3)" />
+            <stop offset="0.55" style="stop-color: var(--lg-4)" />
+            <stop offset="1" style="stop-color: var(--lg-5)" />
+          </linearGradient>
+          <mask id="lg-mask" maskUnits="userSpaceOnUse" x="10" y="100" width="550" height="480">
+            <use href="#lg-text" fill="#fff" font-family="Inter, sans-serif" font-weight="900" />
+          </mask>
+          <filter id="lg-blur" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="24" />
+          </filter>
+          <filter id="lg-glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="15" />
+          </filter>
+          <filter id="lg-grain" x="10" y="100" width="550" height="480" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="n" />
+            <feColorMatrix in="n" type="saturate" values="0" result="g" />
+            <feComponentTransfer in="g">
+              <feFuncA type="linear" slope="0" intercept="1" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+
+        <!-- 뒤쪽 소프트 글로우 -->
+        <g filter="url(#lg-glow)" opacity="0.16">
+          <use href="#lg-text" style="fill: var(--lg-glow)" font-family="Inter, sans-serif" font-weight="900" />
+        </g>
+
+        <!-- 글자 마스크 안: 그라데이션 블롭 + 그레인 -->
+        <g mask="url(#lg-mask)">
+          <rect x="10" y="100" width="550" height="480" fill="url(#lg-base)" />
+          <g class="lg-blob">
+            <!-- line 1: ap -->
+            <ellipse cx="110" cy="140" rx="64" ry="40" style="fill: var(--lg-silver)" opacity="0.85" />
+            <ellipse cx="190" cy="152" rx="46" ry="56" style="fill: var(--lg-gray)" opacity="0.80" />
+            <ellipse cx="196" cy="228" rx="36" ry="52" style="fill: var(--lg-slate)" opacity="0.80" />
+            <ellipse cx="40" cy="240" rx="52" ry="52" style="fill: var(--lg-charcoal)" opacity="0.60" />
+            <ellipse cx="105" cy="300" rx="86" ry="30" style="fill: var(--lg-deepsteel)" opacity="0.85" />
+            <ellipse cx="262" cy="138" rx="40" ry="42" style="fill: var(--lg-silver-2)" opacity="0.85" />
+            <ellipse cx="262" cy="250" rx="30" ry="70" style="fill: var(--lg-charcoal)" opacity="0.75" />
+            <ellipse cx="350" cy="152" rx="72" ry="30" style="fill: var(--lg-charcoal)" opacity="0.55" />
+            <ellipse cx="305" cy="235" rx="30" ry="56" style="fill: var(--lg-charcoal)" opacity="0.85" />
+            <ellipse cx="430" cy="250" rx="38" ry="84" style="fill: var(--lg-steel-2)" opacity="0.92" />
+            <ellipse cx="355" cy="318" rx="68" ry="28" style="fill: var(--lg-steel)" opacity="0.85" />
+            <!-- line 2: ps -->
+            <ellipse cx="196" cy="360" rx="42" ry="46" style="fill: var(--lg-charcoal)" opacity="0.70" />
+            <ellipse cx="192" cy="500" rx="46" ry="96" style="fill: var(--lg-steel)" opacity="0.90" />
+            <ellipse cx="228" cy="442" rx="28" ry="52" style="fill: var(--lg-charcoal)" opacity="0.80" />
+            <ellipse cx="262" cy="368" rx="52" ry="38" style="fill: var(--lg-silver-2)" opacity="0.85" />
+            <ellipse cx="340" cy="448" rx="40" ry="76" style="fill: var(--lg-steel-2)" opacity="0.92" />
+            <ellipse cx="284" cy="506" rx="70" ry="26" style="fill: var(--lg-deepsteel)" opacity="0.85" />
+            <ellipse cx="394" cy="418" rx="42" ry="64" style="fill: var(--lg-steel-2)" opacity="0.85" />
+            <ellipse cx="470" cy="350" rx="52" ry="22" style="fill: var(--lg-slate)" opacity="0.70" />
+            <ellipse cx="458" cy="432" rx="46" ry="54" style="fill: var(--lg-charcoal)" opacity="0.80" />
+            <ellipse cx="520" cy="424" rx="56" ry="72" style="fill: var(--lg-charcoal)" opacity="0.95" />
+          </g>
+          <rect x="10" y="100" width="550" height="480" filter="url(#lg-grain)" opacity="0.5" style="mix-blend-mode: overlay" />
+        </g>
+      </svg>
+    </div>
+
+    <main class="cards" aria-label="Apps">
       <a class="card" href="./audio-note/">
-        <img src="./audio-note/icon-192.png" alt="" width="46" height="46" />
-        <div class="meta">
-          <div class="name">audio note</div>
-          <div class="desc">Free audio &amp; video transcription &amp; summaries via Groq free API</div>
-        </div>
-        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9 5l7 7-7 7"></path>
-        </svg>
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 10v4"></path>
+            <path d="M7.5 7v10"></path>
+            <path d="M12 4v16"></path>
+            <path d="M16.5 8v8"></path>
+            <path d="M21 10v4"></path>
+          </svg>
+        </span>
+        <span class="card-text">
+          <span class="card-title">audio note</span>
+          <span class="card-desc">Audio transcription &amp; summaries</span>
+        </span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+        </span>
       </a>
 
       <a class="card" href="./clean-pdf/">
-        <img src="./clean-pdf/icon-192.png" alt="" width="46" height="46" />
-        <div class="meta">
-          <div class="name">clean pdf</div>
-          <div class="desc">Ad-free PDF viewer that opens files on your device only</div>
-        </div>
-        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9 5l7 7-7 7"></path>
-        </svg>
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 3v5h5"></path>
+            <path d="M9 13h6"></path>
+            <path d="M9 17h4"></path>
+          </svg>
+        </span>
+        <span class="card-text">
+          <span class="card-title">clean pdf</span>
+          <span class="card-desc">Ad-free PDF viewer, on-device</span>
+        </span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+        </span>
       </a>
     </main>
 
-    <footer>
-      <a href="https://github.com/jeonghyoan/apps">Source on GitHub</a>
+    <footer class="foot">
+      <a class="source-link" href="https://github.com/jeonghyoan/apps" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 17 17 7"></path>
+          <path d="M9 7h8v8"></path>
+        </svg>
+        <span>Source on GitHub</span>
+      </a>
     </footer>
   </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('themeBtn');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      var KEY = 'apps_theme';
+      function current() {
+        return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      }
+      function sync() {
+        var dark = current() === 'dark';
+        var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
+        if (meta) meta.setAttribute('content', dark ? '#040407' : '#f5f5f2');
+      }
+      btn.addEventListener('click', function () {
+        var next = current() === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>
