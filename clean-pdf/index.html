@@ -21,6 +21,21 @@
     /* ============================================================
        clean pdf — UI system (light / dark)
        ============================================================ */
+    /* UI 글꼴: Galmuri11 (SIL OFL 1.1) — 앱 화면 글자만 사용, PDF 텍스트 편집 글자는 문서 글꼴 유지 */
+    @font-face {
+      font-family: 'Galmuri11';
+      src: url('./fonts/Galmuri11.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Galmuri11';
+      src: url('./fonts/Galmuri11-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
     :root {
       color-scheme: light;
       --bg: #f2f4f7;
@@ -40,8 +55,8 @@
       --tint: rgba(37, 99, 235, 0.08);
       --tint-strong: rgba(37, 99, 235, 0.14);
       --ring: rgba(37, 99, 235, 0.26);
-      --accent-2: #0d9488;
-      --tint-2: rgba(13, 148, 136, 0.10);
+      --accent-2: #3b82f6;
+      --tint-2: rgba(59, 130, 246, 0.10);
       --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
       --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
       --shadow-md: 0 4px 14px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.05);
@@ -55,7 +70,7 @@
       --h-search: 57px;
       --h-memo: 53px;
       --h-text: 59px;
-      --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+      --font: "Galmuri11", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
       --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
     }
     body.dark {
@@ -77,8 +92,8 @@
       --tint: rgba(122, 167, 255, 0.14);
       --tint-strong: rgba(122, 167, 255, 0.22);
       --ring: rgba(122, 167, 255, 0.36);
-      --accent-2: #2dd4bf;
-      --tint-2: rgba(45, 212, 191, 0.12);
+      --accent-2: #60a5fa;
+      --tint-2: rgba(96, 165, 250, 0.14);
       --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
       --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
@@ -101,7 +116,7 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
-    body { font-size: 14px; line-height: 1.45; letter-spacing: -0.01em; }
+    body { font-size: 14px; line-height: 1.45; letter-spacing: 0; }
     body.overlay-open { overflow: hidden; }
     button { font-family: inherit; }
     :where(button, input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -119,7 +134,7 @@
     .btn {
       height: 40px; padding: 0 12px;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      border-radius: 12px; font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
+      border-radius: 12px; font-size: 13px; font-weight: 400; letter-spacing: 0.01em;
       cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       user-select: none; font-family: inherit; flex-shrink: 0;
       transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .08s ease;
@@ -150,7 +165,7 @@
     @media (hover: hover) { .mini:hover:not(:disabled) { background: var(--surface-3); } }
     .mini:disabled { opacity: .35; cursor: default; }
     .link-btn {
-      border: 0; background: none; color: var(--accent); font-size: 12.5px; font-weight: 600;
+      border: 0; background: none; color: var(--accent); font-size: 12.5px; font-weight: 400;
       cursor: pointer; padding: 6px 6px; border-radius: 8px; font-family: inherit;
     }
     @media (hover: hover) { .link-btn:hover { background: var(--tint); } }
@@ -175,7 +190,7 @@
       color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .brand-mark svg { width: 17px; height: 17px; }
-    .home-brand { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; }
+    .home-brand { font-size: 15.5px; font-weight: 400; letter-spacing: 0.02em; }
 
     /* 뷰어 상단 바 — 데스크톱: 한 줄 3그룹 (파일 · 편집 모드 · 보기) */
     #viewerBar { justify-content: flex-start; gap: 6px; }
@@ -202,7 +217,7 @@
     .topbar .btn.tool-btn.active { background: var(--tint); border-color: transparent; color: var(--accent); }
     .open-btn { padding: 0 14px; gap: 6px; }
     .filename {
-      font-size: 13px; font-weight: 600; color: var(--text-2);
+      font-size: 13px; font-weight: 400; color: var(--text-2);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; max-width: 260px;
     }
 
@@ -227,7 +242,7 @@
     .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); background: var(--surface); }
     .search-input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
     .search-count {
-      flex: 0 0 auto; min-width: 58px; text-align: center; font-size: 12px; font-weight: 700;
+      flex: 0 0 auto; min-width: 58px; text-align: center; font-size: 12px; font-weight: 400;
       font-variant-numeric: tabular-nums; color: var(--muted); background: var(--surface-2);
       border: 1px solid var(--border); border-radius: 999px; padding: 6px 10px; white-space: nowrap;
     }
@@ -249,13 +264,13 @@
     .bar-inner { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 960px; min-width: 0; }
     .memo-ico { width: 32px; height: 32px; border-radius: 10px; background: var(--tint); color: var(--accent); }
     .memo-ico svg { width: 17px; height: 17px; }
-    .memo-hint { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .memo-hint { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 400; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .memobar .btn { height: 40px; padding: 0 12px; font-size: 12.5px; border-radius: 11px; }
     .memobar .btn.primary { padding: 0 14px; }
     .memo-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
     .memo-pin {
       position: absolute; max-width: 150px; padding: 4px 8px; border-radius: 8px; border: 1px solid;
-      font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: -0.01em;
+      font-family: inherit; font-size: 11px; font-weight: 400; letter-spacing: 0.01em;
       line-height: 1.35; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       pointer-events: auto; cursor: pointer; box-shadow: 0 2px 6px rgba(16, 24, 40, 0.18);
     }
@@ -288,7 +303,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
       box-shadow: var(--shadow-md);
     }
-    .empty-state h1 { font-size: 19px; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .empty-state h1 { font-size: 19px; margin: 0 0 8px; letter-spacing: 0.01em; }
     .empty-state p { font-size: 13.5px; color: var(--muted); margin: 0 0 22px; line-height: 1.6; }
     .page-card {
       background: #ffffff; box-shadow: var(--page-shadow); border-radius: 4px; overflow: hidden;
@@ -302,7 +317,7 @@
     .page-badge {
       position: absolute; bottom: 10px; right: 10px; z-index: 4;
       background: rgba(15, 23, 42, 0.6); color: #fff;
-      font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+      font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums;
       padding: 3px 9px; border-radius: 999px; pointer-events: none;
       -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     }
@@ -339,14 +354,14 @@
     .page-input {
       width: 46px; height: 34px; text-align: center; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); border-radius: 10px;
-      padding: 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; font-family: inherit;
+      padding: 0; font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; font-family: inherit;
       -moz-appearance: textfield; appearance: textfield; outline: none;
       transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
     }
     .page-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); background: var(--surface); }
     .page-input:disabled { opacity: .5; }
     .page-input::-webkit-outer-spin-button, .page-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .total-pages { font-size: 12.5px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; margin-right: 2px; }
+    .total-pages { font-size: 12.5px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; margin-right: 2px; }
     .bar-sep { width: 1px; height: 22px; background: var(--border); margin: 0 5px; }
     #fileInput, #imageInput, #mergeInput { display: none; }
     input[type="file"] { display: none; }
@@ -375,10 +390,10 @@
     .tabs { display: flex; gap: 2px; flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
     .tab {
       flex: 1; border: 0; background: transparent; color: var(--muted);
-      border-radius: 999px; height: 34px; padding: 0 12px; font-size: 13px; font-weight: 600;
+      border-radius: 999px; height: 34px; padding: 0 12px; font-size: 13px; font-weight: 400;
       cursor: pointer; font-family: inherit; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
     }
-    .tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); font-weight: 700; }
+    .tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); font-weight: 400; }
     .panel-head .btn { border-color: transparent; background: transparent; box-shadow: none; }
     @media (hover: hover) { .panel-head .btn:hover { background: var(--surface-2); border-color: transparent; } }
     .panel-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 12px 28px; }
@@ -402,8 +417,8 @@
     .thumb canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--border); border-radius: 5px; }
     .thumb.active { border-color: var(--accent); }
     .thumb.active canvas { border-color: var(--accent); box-shadow: 0 0 0 2px var(--tint-strong); }
-    .thumb-num { font-size: 11px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-    .thumb.active .thumb-num { color: var(--accent); font-weight: 700; }
+    .thumb-num { font-size: 11px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+    .thumb.active .thumb-num { color: var(--accent); font-weight: 400; }
 
     /* ---------- 더보기 시트 ---------- */
     .sheet {
@@ -423,8 +438,8 @@
     .sheet-item {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
       min-height: 78px; padding: 12px 6px; border: 1px solid var(--border); border-radius: 14px;
-      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600;
-      letter-spacing: -0.01em; cursor: pointer; font-family: inherit; line-height: 1.25;
+      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 400;
+      letter-spacing: 0.01em; cursor: pointer; font-family: inherit; line-height: 1.25;
       box-shadow: var(--shadow-xs);
       transition: background-color .15s ease, border-color .15s ease, transform .08s ease;
     }
@@ -435,7 +450,7 @@
     .sheet-ico svg { width: 20px; height: 20px; }
     .sheet-sub { font-size: 10.5px; color: var(--muted); font-weight: 500; }
     .sheet-section { margin: 18px auto 0; max-width: 560px; }
-    .sheet-section-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; padding: 0 2px; }
+    .sheet-section-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 400; margin-bottom: 4px; padding: 0 2px; }
     .sheet-note { font-size: 11.5px; color: var(--muted); margin: 8px auto 0; line-height: 1.5; max-width: 560px; }
     .sheet-close { width: 100%; max-width: 560px; justify-content: center; margin: 14px auto 0; height: 44px; background: var(--surface-2); }
     @media (min-width: 720px) {
@@ -458,7 +473,7 @@
     }
     .recent-row:last-child { border-bottom: 0; }
     .recent-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .recent-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 13.5px; min-width: 0; }
+    .recent-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 13.5px; min-width: 0; }
     .recent-sub { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .recent-meta { font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
     .recent-click { cursor: pointer; border-radius: 10px; }
@@ -471,7 +486,7 @@
     }
     @media (hover: hover) { .recent-del:hover { background: var(--surface-3); color: var(--text); } }
     .recent-tools { display: flex; align-items: center; gap: 6px; }
-    .recent-usage { font-size: 11.5px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .recent-usage { font-size: 11.5px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 
     /* ---------- 변환 화면 · 도구 화면 ---------- */
     .screen {
@@ -491,7 +506,7 @@
     .screen-head .btn { border-color: transparent; background: transparent; box-shadow: none; }
     @media (hover: hover) { .screen-head .btn:hover:not(:disabled) { background: var(--surface-2); border-color: transparent; } }
     .screen-head .btn.primary { background: var(--accent-solid); border-color: var(--accent-solid); color: var(--on-accent); }
-    .screen-title { flex: 1; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; min-width: 0; }
+    .screen-title { flex: 1; font-size: 16px; font-weight: 700; letter-spacing: 0.01em; min-width: 0; }
     .screen-body {
       flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
       padding: 16px 16px 28px; width: 100%; max-width: 760px; margin: 0 auto;
@@ -512,23 +527,23 @@
     .pdf-chip {
       width: 50px; height: 50px; border-radius: 9px; flex-shrink: 0;
       background: var(--accent-solid); color: #fff; display: flex; align-items: center; justify-content: center;
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px;
+      font-size: 10.5px; font-weight: 400; letter-spacing: 0.5px;
     }
     .img-meta { flex: 1; min-width: 0; }
-    .img-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .img-name { font-size: 13px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .img-size { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .img-actions { display: flex; gap: 4px; flex-shrink: 0; }
-    .section-label { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em; margin: 16px 0 8px; }
+    .section-label { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0.01em; margin: 16px 0 8px; }
     .page-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 8px; }
     .page-chip {
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      border-radius: 11px; padding: 12px 4px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+      border-radius: 11px; padding: 12px 4px; font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums;
       cursor: pointer; font-family: inherit;
     }
     @media (hover: hover) { .page-chip:hover:not(:disabled) { background: var(--surface-2); } }
     .page-chip:disabled { opacity: .4; }
-    .progress { font-size: 12px; color: var(--muted); font-weight: 600; min-height: 16px; flex: 1; }
-    .export-name { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .progress { font-size: 12px; color: var(--muted); font-weight: 400; min-height: 16px; flex: 1; }
+    .export-name { font-size: 13px; font-weight: 400; color: var(--muted); margin-bottom: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .made-open { margin-top: 12px; }
 
     /* ---------- 모달 ---------- */
@@ -545,7 +560,7 @@
       transform: translateY(8px) scale(.985); transition: transform .22s var(--ease-out);
     }
     .modal.open .modal-box { transform: none; }
-    .modal-box h2 { font-size: 17px; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .modal-box h2 { font-size: 17px; margin: 0 0 8px; letter-spacing: 0.01em; }
     .modal-box p { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 0 0 12px; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
     .modal-actions .btn { min-width: 72px; }
@@ -554,7 +569,7 @@
     /* ---------- 메모 입력 모달 ---------- */
     .memo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .memo-head h2 { margin: 0; }
-    .memo-page { font-size: 11.5px; font-weight: 700; color: var(--accent); background: var(--tint); padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+    .memo-page { font-size: 11.5px; font-weight: 400; color: var(--accent); background: var(--tint); padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums; }
     .memo-text {
       display: block; width: 100%; min-height: 110px; resize: vertical;
       border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
@@ -564,7 +579,7 @@
     }
     .memo-text:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); background: var(--surface); }
     .memo-colors { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-    .memo-colors .label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-right: 2px; }
+    .memo-colors .label { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-right: 2px; }
     .memo-swatch { width: 30px; height: 30px; border-radius: 9px; border: 1px solid; cursor: pointer; padding: 0; }
     .memo-swatch.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
     .memo-modal .modal-actions { margin-top: 18px; }
@@ -593,10 +608,19 @@
     .open-card-icon { width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.16); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .open-card-icon svg { width: 22px; height: 22px; }
     .open-card-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
-    .open-card-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; }
+    .open-card-title { font-size: 16.5px; font-weight: 400; text-shadow: 0.45px 0 0 currentColor; letter-spacing: 0.02em; }
     .open-card-sub { font-size: 12.5px; opacity: 0.86; }
     .open-card-arrow { width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .open-card-arrow svg { width: 17px; height: 17px; }
+    /* Option A: 홈 히어로 2장 (PDF 열기 + 텍스트 편집) 나란히 */
+    .home-hero-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .open-card-duo { padding: 18px 16px 18px 18px; gap: 12px; }
+    .open-card-edit {
+      background: linear-gradient(135deg, #4b83f2 0%, #2563eb 100%);
+      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    body.dark .open-card-edit { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+    @media (hover: hover) { .open-card-edit:hover { box-shadow: 0 14px 30px rgba(13, 148, 136, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2); } }
     .home-section { margin-top: 26px; }
     .home-section > .section-label { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; }
     .home-section > .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
@@ -616,7 +640,7 @@
     .tile-badge { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--accent); display: flex; align-items: center; justify-content: center; }
     .tile-badge svg { width: 21px; height: 21px; }
     .home-grid-2 .tile-badge { background: var(--tint-2); color: var(--accent-2); }
-    .home-label { font-size: 12.5px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; word-break: keep-all; }
+    .home-label { font-size: 12.5px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.3; word-break: keep-all; }
     .home-recent { margin-top: 26px; }
     .home-recent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .home-recent-head .section-label { margin: 0 2px; }
@@ -628,7 +652,7 @@
 
     /* ---------- 도구 화면 ---------- */
     .tool-field { margin-bottom: 14px; }
-    .tool-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+    .tool-label { display: block; font-size: 12.5px; font-weight: 400; margin-bottom: 6px; }
     .tool-select {
       width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px;
       background: var(--surface); color: var(--text); font-size: 14px; font-family: inherit; outline: none;
@@ -639,8 +663,8 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 6px;
       box-shadow: var(--shadow-xs);
     }
-    .tool-row .idx { font-size: 12px; color: var(--muted); min-width: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .tool-row .pno { font-size: 13px; font-weight: 600; flex: 1; }
+    .tool-row .idx { font-size: 12px; color: var(--muted); min-width: 26px; font-weight: 400; font-variant-numeric: tabular-nums; }
+    .tool-row .pno { font-size: 13px; font-weight: 400; flex: 1; }
     .sign-wrap { position: relative; margin: 0 auto 10px; max-width: 100%; line-height: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
     .sign-wrap canvas { display: block; max-width: 100%; }
     .sign-wrap canvas.fg { position: absolute; top: 0; left: 0; touch-action: none; cursor: crosshair; }
@@ -648,7 +672,7 @@
     .sign-tools .btn.active { background: var(--accent-solid); border-color: var(--accent-solid); color: var(--on-accent); }
     .range-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     .range-row input[type=range] { flex: 1; accent-color: var(--accent); }
-    .range-val { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+    .range-val { font-size: 12px; font-weight: 400; color: var(--muted); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
     .tool-file { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; font-variant-numeric: tabular-nums; }
 
     /* ---------- 텍스트 편집 도구 모음 ---------- */
@@ -670,7 +694,7 @@
     .tb-select {
       flex: 0 1 auto; width: 168px; min-width: 0; height: 38px;
       border: 1px solid var(--border); border-radius: 10px; background-color: var(--surface-2);
-      color: var(--text); font-size: 12.5px; font-weight: 600; font-family: inherit; padding: 0 28px 0 10px;
+      color: var(--text); font-size: 12.5px; font-weight: 400; font-family: inherit; padding: 0 28px 0 10px;
       -webkit-appearance: none; appearance: none; cursor: pointer; outline: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat; background-position: right 9px center;
@@ -685,14 +709,14 @@
     @media (hover: hover) { .tb-size .tb-btn:hover { background: var(--surface); } }
     .tb-num {
       width: 38px; height: 32px; text-align: center; border: 0; border-radius: 8px; background: transparent;
-      color: var(--text); font-size: 12.5px; font-weight: 700; font-family: inherit; padding: 0; outline: none;
+      color: var(--text); font-size: 12.5px; font-weight: 400; font-family: inherit; padding: 0; outline: none;
       font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
     }
     .tb-num:focus { background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); }
     .tb-num::-webkit-outer-spin-button, .tb-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .tb-btn {
       height: 38px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600;
+      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 400;
       font-family: inherit; cursor: pointer; white-space: nowrap; display: inline-flex;
       align-items: center; justify-content: center; gap: 4px; min-width: 38px; flex-shrink: 0;
       transition: background-color .15s ease, border-color .15s ease, color .15s ease;
@@ -764,6 +788,126 @@
       display: none;
     }
     body.immersive .immersive-exit { display: inline-flex; }
+
+    /* ---------- 데스크톱 (≥761px): 넓고 여유 있는 화면 ---------- */
+    @media (min-width: 761px) {
+      :root {
+        --h-home: 64px;
+        --h-view: 64px;
+        --h-search: 61px;
+        --h-memo: 57px;
+        --h-text: 69px;
+      }
+      .topbar { padding: 0 24px; gap: 12px; }
+      .group { gap: 8px; }
+      .brand { gap: 11px; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+      .brand-mark svg { width: 19px; height: 19px; }
+      .home-brand { font-size: 18px; }
+      .btn { height: 42px; padding: 0 15px; border-radius: 13px; font-size: 14px; gap: 6px; }
+      .btn.icon { width: 42px; }
+      .btn.tool-btn { padding: 0 14px; gap: 7px; }
+      .open-btn { padding: 0 18px; }
+      .filename { font-size: 14.5px; max-width: 420px; }
+      #viewerBar .vb-sep { height: 26px; margin: 0 6px; }
+
+      /* 홈 */
+      .home { max-width: 980px; }
+      .home-hero { margin-bottom: 30px; }
+      .home-hero-duo { gap: 16px; }
+      .open-card { gap: 18px; padding: 26px 24px 26px 26px; border-radius: 24px; }
+      .open-card-duo { padding: 24px 22px 24px 24px; gap: 16px; }
+      .open-card-icon { width: 58px; height: 58px; border-radius: 18px; }
+      .open-card-icon svg { width: 28px; height: 28px; }
+      .open-card-title { font-size: 20px; }
+      .open-card-sub { font-size: 14.5px; }
+      .open-card-arrow { width: 38px; height: 38px; }
+      .open-card-arrow svg { width: 20px; height: 20px; }
+      .home-section { margin-top: 32px; }
+      .home-section > .section-label { font-size: 14px; margin: 0 2px 14px; gap: 14px; }
+      .home-grid { gap: 14px; }
+      .home-tile { min-height: 128px; padding: 24px 10px 18px; gap: 14px; border-radius: 20px; }
+      .tile-badge { width: 52px; height: 52px; border-radius: 16px; }
+      .tile-badge svg { width: 27px; height: 27px; }
+      .home-label { font-size: 15px; }
+      .home-recent { margin-top: 32px; }
+      .home-recent .recent-row { padding: 14px 0; font-size: 14px; }
+      .recent-name { font-size: 15px; }
+      .recent-sub, .recent-usage { font-size: 12.5px; }
+
+      /* 뷰어 여백 */
+      .viewer-wrap { padding-left: 24px; padding-right: 24px; padding-bottom: 124px; gap: 20px; }
+      body.home-view .viewer-wrap { padding: calc(var(--h-home) + 40px) 32px 96px; }
+      .pages { gap: 22px; }
+      .page-card { border-radius: 6px; }
+      .page-badge { font-size: 12px; padding: 4px 11px; }
+      .empty-state { max-width: 440px; padding: 52px 36px; }
+      .empty-state h1 { font-size: 22px; }
+      .empty-state p { font-size: 14.5px; }
+
+      /* 검색 · 메모 바 */
+      .searchbar.show { padding: 8px 24px; }
+      .search-inner { max-width: 860px; gap: 8px; }
+      .search-input { height: 44px; font-size: 15px; }
+      .search-count { font-size: 13px; padding: 7px 12px; }
+      .memobar { padding: 6px 24px; }
+      .bar-inner { max-width: 1180px; gap: 12px; }
+      .memo-hint { font-size: 14px; }
+      .memobar .btn { height: 44px; padding: 0 16px; font-size: 14px; border-radius: 12px; }
+
+      /* 하단 플로팅 pill */
+      .bottombar { padding: 8px; gap: 4px; bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .bottombar .btn { height: 42px; font-size: 14px; }
+      .bottombar .btn.icon { width: 42px; }
+      .bottombar #zoomResetBtn { min-width: 68px; font-size: 14px; }
+      .page-input { width: 52px; height: 38px; font-size: 14px; }
+      .total-pages { font-size: 13.5px; }
+      .bar-sep { height: 24px; margin: 0 6px; }
+
+      /* 텍스트 편집 도구 모음 */
+      .textbar { padding: 10px 24px; }
+      .tb-inner { max-width: 1280px; gap: 14px; }
+      .tb-row { gap: 8px; height: 48px; }
+      .tb-select { width: 220px; height: 42px; font-size: 14px; border-radius: 12px; padding: 0 32px 0 14px; }
+      .tb-size { height: 42px; border-radius: 12px; }
+      .tb-size .tb-btn { width: 34px; min-width: 34px; height: 36px; font-size: 18px; }
+      .tb-num { width: 44px; height: 36px; font-size: 14px; }
+      .tb-btn { height: 42px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+      .tb-bold { width: 42px; padding: 0; }
+      .tb-color { width: 42px; height: 42px; border-radius: 12px; }
+      .tb-hint { font-size: 13px; }
+
+      /* 더보기 시트 · 도구 화면 */
+      .sheet { width: 760px; }
+      .sheet-grid { gap: 12px; }
+      .sheet-item { min-height: 92px; font-size: 14px; }
+      .sheet-close { height: 46px; }
+      .screen-head { min-height: 64px; padding-left: max(24px, calc((100vw - 860px) / 2)); padding-right: max(24px, calc((100vw - 860px) / 2)); }
+      .screen-foot { padding-left: max(24px, calc((100vw - 860px) / 2)); padding-right: max(24px, calc((100vw - 860px) / 2)); }
+      .screen-title { font-size: 18px; }
+      .screen-body { max-width: 860px; padding: 24px 24px 36px; }
+      .tool-label { font-size: 14px; }
+      .tool-select { height: 46px; font-size: 15px; }
+      .section-label { font-size: 13px; }
+    }
+    @media (min-width: 1024px) {
+      .home { max-width: 1040px; }
+      .open-card { padding: 32px 28px 32px 30px; border-radius: 26px; }
+      .open-card-duo { padding: 30px 26px 30px 28px; gap: 18px; }
+      .open-card-icon { width: 64px; height: 64px; border-radius: 20px; }
+      .open-card-icon svg { width: 31px; height: 31px; }
+      .open-card-title { font-size: 22px; }
+      .open-card-sub { font-size: 15.5px; }
+      .open-card-arrow { width: 42px; height: 42px; }
+      .open-card-arrow svg { width: 22px; height: 22px; }
+      .home-grid { gap: 16px; }
+      .home-tile { min-height: 136px; padding: 26px 12px 20px; gap: 16px; }
+      .tile-badge { width: 56px; height: 56px; border-radius: 17px; }
+      .tile-badge svg { width: 29px; height: 29px; }
+      .home-label { font-size: 16px; }
+      .home-section > .section-label { font-size: 15px; }
+      .tb-inner { max-width: 1320px; }
+    }
 
     /* ---------- 모바일 (≤760px) ---------- */
     @media (max-width: 760px) {
@@ -876,6 +1020,17 @@
       .home-label { font-size: 12px; }
       .home-recent .recent-list { padding: 2px 10px; }
     }
+    @media (max-width: 560px) {
+      .home-hero-duo { gap: 8px; }
+      .open-card-duo { flex-direction: column; align-items: flex-start; gap: 9px; padding: 14px 12px; min-height: 118px; border-radius: 16px; }
+      .open-card-duo .open-card-icon { width: 38px; height: 38px; border-radius: 12px; }
+      .open-card-duo .open-card-icon svg { width: 19px; height: 19px; }
+      .open-card-duo .open-card-title { font-size: 14.5px; }
+      .open-card-duo .open-card-sub { font-size: 11px; line-height: 1.35; }
+      .open-card-duo .open-card-arrow { position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; }
+      .open-card-duo .open-card-arrow svg { width: 14px; height: 14px; }
+      .open-card-duo .open-card-text { width: 100%; }
+    }
     @media (max-width: 360px) {
       #viewerBar #openBtn .open-label { display: none; }
       #viewerBar #openBtn { padding: 0; width: 44px; }
@@ -950,6 +1105,7 @@
         <button type="button" id="teAddBtn" class="tb-btn" aria-pressed="false">새 텍스트</button>
         <button type="button" id="teOcrBtn" class="tb-btn">OCR 인식</button>
         <span class="tb-hint" id="teHint">글자를 눌러 편집</span>
+        <button type="button" id="tePcFontBtn" class="tb-btn" aria-label="내 PC 폰트 불러오기" title="PC에 설치된 폰트 불러오기" hidden>PC 폰트</button>
         <button type="button" id="teFontUploadBtn" class="tb-btn" aria-label="내 폰트 올리기" title="내 폰트 올리기 (TTF)">폰트</button>
         <button type="button" id="teDoneBtn" class="tb-btn">완료</button>
         <button type="button" id="teSaveBtn" class="tb-btn primary" disabled>저장</button>
@@ -1049,12 +1205,20 @@
 
   <main class="viewer-wrap" id="viewer">
     <div class="home" id="homeMenu">
-      <section class="home-hero">
-        <button class="open-card" id="homeOpenBtn">
+      <section class="home-hero home-hero-duo">
+        <button class="open-card open-card-duo" id="homeOpenBtn">
           <span class="open-card-icon ico" data-icon="folder"></span>
           <span class="open-card-text">
             <span class="open-card-title">PDF 열기</span>
             <span class="open-card-sub">기기에 있는 PDF를 고르세요</span>
+          </span>
+          <span class="open-card-arrow ico" data-icon="chevron-right"></span>
+        </button>
+        <button class="open-card open-card-duo open-card-edit" id="homeTextEditBtn" data-tool="textedit">
+          <span class="open-card-icon ico" data-icon="text-edit"></span>
+          <span class="open-card-text">
+            <span class="open-card-title">텍스트 편집</span>
+            <span class="open-card-sub">PDF 글자를 눌러 고치세요</span>
           </span>
           <span class="open-card-arrow ico" data-icon="chevron-right"></span>
         </button>
@@ -1701,8 +1865,9 @@
       pendingTool = null;
       fileInput.click();
     });
+    fileInput.addEventListener('cancel', () => { pendingTool = null; });
     el('homeMenu').addEventListener('click', (e) => {
-      const tile = e.target.closest('.home-tile');
+      const tile = e.target.closest('.home-tile, .open-card[data-tool]');
       if (!tile) return;
       startHomeTool(tile.dataset.tool);
     });
@@ -1712,6 +1877,8 @@
 
     // ---------- 페이지 배치 ----------
     function fitWidth() {
+      // 데스크톱은 화면을 더 넓게 써서 PDF 쪽이 시원하게 보이도록 한다 (모바일 폭은 그대로)
+      if (window.innerWidth >= 761) return Math.min(window.innerWidth - 32, 1040);
       return Math.min(window.innerWidth - 16, 900);
     }
 
@@ -4895,12 +5062,54 @@
     //  텍스트 편집 (글자를 눌러 그 자리에서 고치고 새 PDF로 저장)
     // =========================================================
     const TE_FONTS = {
-      gothic:    { label: '고딕 · Noto Sans KR', kind: 'ko', file: './fonts/NotoSansKR-Regular.ttf', css: 'cp-te-gothic' },
-      serif:     { label: '명조 · Noto Serif KR', kind: 'ko', file: './fonts/NotoSerifKR-Regular.ttf', css: 'cp-te-serif' },
-      helvetica: { label: 'Helvetica', kind: 'latin', std: 'Helvetica', stdBold: 'HelveticaBold', css: 'Helvetica, Arial, sans-serif' },
-      times:     { label: 'Times', kind: 'latin', std: 'TimesRoman', stdBold: 'TimesRomanBold', css: '"Times New Roman", Times, serif' },
-      courier:   { label: 'Courier', kind: 'latin', std: 'Courier', stdBold: 'CourierBold', css: '"Courier New", Courier, monospace' }
+      gothic:    { label: '고딕 · Noto Sans KR', group: 'base-ko', kind: 'ko', file: './fonts/NotoSansKR-Regular.ttf', css: 'cp-te-gothic', names: ['notosanskr', 'notosanscjkkr', '본고딕'] },
+      serif:     { label: '명조 · Noto Serif KR', group: 'base-ko', kind: 'ko', file: './fonts/NotoSerifKR-Regular.ttf', css: 'cp-te-serif', names: ['notoserifkr', 'notoserifcjkkr', '본명조'] },
+      helvetica: { label: 'Helvetica', group: 'base-en', kind: 'latin', std: 'Helvetica', stdBold: 'HelveticaBold', css: 'Helvetica, Arial, sans-serif', names: ['helvetica', 'helveticaneue', 'arial', 'arialmt'] },
+      times:     { label: 'Times', group: 'base-en', kind: 'latin', std: 'TimesRoman', stdBold: 'TimesRomanBold', css: '"Times New Roman", Times, serif', names: ['timesnewroman', 'timesroman', 'times'] },
+      courier:   { label: 'Courier', group: 'base-en', kind: 'latin', std: 'Courier', stdBold: 'CourierBold', css: '"Courier New", Courier, monospace', names: ['couriernew', 'courier', 'consolas'] }
     };
+    // 인기 구글 폰트 33종 — 고를 때만 내려받는다 (전부 TrueType .ttf, 400/700 정적 파일)
+    const TE_GOOGLE_FONTS = [
+      { key: 'nanum_gothic', label: '나눔고딕 · Nanum Gothic', group: 'gko', css: 'cp-te-gf-nanum-gothic', names: ['nanumgothic','나눔고딕'], url: 'https://fonts.gstatic.com/s/nanumgothic/v26/PN_3Rfi-oW3hYwmKDpxS7F_z_g.ttf', urlBold: 'https://fonts.gstatic.com/s/nanumgothic/v26/PN_oRfi-oW3hYwmKDpxS7F_LQv37zg.ttf' },
+      { key: 'nanum_myeongjo', label: '나눔명조 · Nanum Myeongjo', group: 'gko', css: 'cp-te-gf-nanum-myeongjo', names: ['nanummyeongjo','나눔명조'], url: 'https://fonts.gstatic.com/s/nanummyeongjo/v31/9Btx3DZF0dXLMZlywRbVRNhxy1Lr.ttf', urlBold: 'https://fonts.gstatic.com/s/nanummyeongjo/v31/9Bty3DZF0dXLMZlywRbVRNhxy2pXV1A0.ttf' },
+      { key: 'ibm_plex_kr', label: 'IBM Plex Sans KR', group: 'gko', css: 'cp-te-gf-ibm-plex-kr', names: ['ibmplexsanskr','ibmplexsans','ibmplex'], url: 'https://fonts.gstatic.com/s/ibmplexsanskr/v11/vEFK2-VJISZe3O_rc3ZVYh4aTwNO8tI.ttf', urlBold: 'https://fonts.gstatic.com/s/ibmplexsanskr/v11/vEFN2-VJISZe3O_rc3ZVYh4aTwNOym6af7Y.ttf' },
+      { key: 'nanum_coding', label: '나눔고딕코딩 · Nanum Gothic Coding', group: 'gko', css: 'cp-te-gf-nanum-coding', names: ['nanumgothiccoding','nanumcoding','나눔고딕코딩'], url: 'https://fonts.gstatic.com/s/nanumgothiccoding/v27/8QIVdjzHisX_8vv59_xMxtPFW4IXROwsy6Q.ttf', urlBold: 'https://fonts.gstatic.com/s/nanumgothiccoding/v27/8QIYdjzHisX_8vv59_xMxtPFW4IXROws8xgecsU.ttf' },
+      { key: 'black_han_sans', label: '블랙한산스 · Black Han Sans', group: 'gko', css: 'cp-te-gf-black-han-sans', names: ['blackhansans','블랙한산스'], url: 'https://fonts.gstatic.com/s/blackhansans/v24/ea8Aad44WunzF9a-dL6toA8r8nqV.ttf', urlBold: null },
+      { key: 'do_hyeon', label: '도현 · Do Hyeon', group: 'gko', css: 'cp-te-gf-do-hyeon', names: ['dohyeon','도현'], url: 'https://fonts.gstatic.com/s/dohyeon/v21/TwMN-I8CRRU2zM86HFE3.ttf', urlBold: null },
+      { key: 'jua', label: '주아 · Jua', group: 'gko', css: 'cp-te-gf-jua', names: ['jua','주아'], url: 'https://fonts.gstatic.com/s/jua/v18/co3KmW9ljjAjcw.ttf', urlBold: null },
+      { key: 'sunflower', label: '해바라기 · Sunflower', group: 'gko', css: 'cp-te-gf-sunflower', names: ['sunflower','해바라기'], url: 'https://fonts.gstatic.com/s/sunflower/v19/RWmPoKeF8fUjqIj7Vc-0sMbiqQ.ttf', urlBold: 'https://fonts.gstatic.com/s/sunflower/v19/RWmPoKeF8fUjqIj7Vc-0-MDiqQ.ttf' },
+      { key: 'gowun_dodum', label: '고운돋움 · Gowun Dodum', group: 'gko', css: 'cp-te-gf-gowun-dodum', names: ['gowundodum','고운돋움'], url: 'https://fonts.gstatic.com/s/gowundodum/v12/3Jn5SD_00GqwlBnWc1TUJF0F.ttf', urlBold: null },
+      { key: 'gowun_batang', label: '고운바탕 · Gowun Batang', group: 'gko', css: 'cp-te-gf-gowun-batang', names: ['gowunbatang','고운바탕'], url: 'https://fonts.gstatic.com/s/gowunbatang/v12/ijwSs5nhRMIjYsdSgcMa3wRhXA.ttf', urlBold: 'https://fonts.gstatic.com/s/gowunbatang/v12/ijwNs5nhRMIjYsdSgcMa3wRZ4J7awg.ttf' },
+      { key: 'song_myung', label: '송명 · Song Myung', group: 'gko', css: 'cp-te-gf-song-myung', names: ['songmyung','송명'], url: 'https://fonts.gstatic.com/s/songmyung/v23/1cX2aUDWAJH5-EIC7DIhr1E.ttf', urlBold: null },
+      { key: 'gothic_a1', label: '고딕 A1 · Gothic A1', group: 'gko', css: 'cp-te-gf-gothic-a1', names: ['gothica1','고딕a1'], url: 'https://fonts.gstatic.com/s/gothica1/v18/CSR94z5ZnPydRjlCCwl6bA.ttf', urlBold: 'https://fonts.gstatic.com/s/gothica1/v18/CSR44z5ZnPydRjlCCwlC0OIKSA.ttf' },
+      { key: 'hahmlet', label: '함렛 · Hahmlet', group: 'gko', css: 'cp-te-gf-hahmlet', names: ['hahmlet','함렛'], url: 'https://fonts.gstatic.com/s/hahmlet/v21/BngXUXpCQ3nKpIo0TfPyfCdXfaeU4RhKONjo.ttf', urlBold: 'https://fonts.gstatic.com/s/hahmlet/v21/BngXUXpCQ3nKpIo0TfPyfCdXfaeU4RitP9jo.ttf' },
+      { key: 'orbit', label: '오르빗 · Orbit', group: 'gko', css: 'cp-te-gf-orbit', names: ['orbit','오르빗'], url: 'https://fonts.gstatic.com/s/orbit/v3/_LOCmz7I-uHd2mjE.ttf', urlBold: null },
+      { key: 'nanum_pen', label: '나눔손글씨 펜 · Nanum Pen Script', group: 'gko', css: 'cp-te-gf-nanum-pen', names: ['nanumpenscript','nanumpen','나눔손글씨펜'], url: 'https://fonts.gstatic.com/s/nanumpenscript/v25/daaDSSYiLGqEal3MvdA_FOL_3FkN2z4.ttf', urlBold: null },
+      { key: 'gaegu', label: '개구 · Gaegu', group: 'gko', css: 'cp-te-gf-gaegu', names: ['gaegu','개구'], url: 'https://fonts.gstatic.com/s/gaegu/v23/TuGfUVB6Up9NU6ZL.ttf', urlBold: 'https://fonts.gstatic.com/s/gaegu/v23/TuGSUVB6Up9NU573jvw7.ttf' },
+      { key: 'roboto', label: 'Roboto', group: 'gen', css: 'cp-te-gf-roboto', names: ['roboto'], url: 'https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWubEbWmT.ttf', urlBold: 'https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWuYjammT.ttf' },
+      { key: 'open_sans', label: 'Open Sans', group: 'gen', css: 'cp-te-gf-open-sans', names: ['opensans'], url: 'https://fonts.gstatic.com/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsjZ0C4n.ttf', urlBold: 'https://fonts.gstatic.com/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsg-1y4n.ttf' },
+      { key: 'inter', label: 'Inter', group: 'gen', css: 'cp-te-gf-inter', names: ['inter'], url: 'https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf', urlBold: 'https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf' },
+      { key: 'lato', label: 'Lato', group: 'gen', css: 'cp-te-gf-lato', names: ['lato'], url: 'https://fonts.gstatic.com/s/lato/v25/S6uyw4BMUTPHvxk.ttf', urlBold: 'https://fonts.gstatic.com/s/lato/v25/S6u9w4BMUTPHh6UVew8.ttf' },
+      { key: 'montserrat', label: 'Montserrat', group: 'gen', css: 'cp-te-gf-montserrat', names: ['montserrat'], url: 'https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtr6Ew-.ttf', urlBold: 'https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCuM70w-.ttf' },
+      { key: 'poppins', label: 'Poppins', group: 'gen', css: 'cp-te-gf-poppins', names: ['poppins'], url: 'https://fonts.gstatic.com/s/poppins/v24/pxiEyp8kv8JHgFVrFJA.ttf', urlBold: 'https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7V1s.ttf' },
+      { key: 'noto_sans', label: 'Noto Sans', group: 'gen', css: 'cp-te-gf-noto-sans', names: ['notosans'], url: 'https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyD9A99d.ttf', urlBold: 'https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyAaBN9d.ttf' },
+      { key: 'noto_serif', label: 'Noto Serif', group: 'gen', css: 'cp-te-gf-noto-serif', names: ['notoserif'], url: 'https://fonts.gstatic.com/s/notoserif/v33/ga6iaw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTa32J4wsL2JAlAhZqFCjwA.ttf', urlBold: 'https://fonts.gstatic.com/s/notoserif/v33/ga6iaw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTa32J4wsL2JAlAhZT1ejwA.ttf' },
+      { key: 'merriweather', label: 'Merriweather', group: 'gen', css: 'cp-te-gf-merriweather', names: ['merriweather'], url: 'https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDr3icqEw.ttf', urlBold: 'https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDrOSAqEw.ttf' },
+      { key: 'playfair', label: 'Playfair Display', group: 'gen', css: 'cp-te-gf-playfair', names: ['playfairdisplay','playfair'], url: 'https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKdFvUDQ.ttf', urlBold: 'https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKeiukDQ.ttf' },
+      { key: 'lora', label: 'Lora', group: 'gen', css: 'cp-te-gf-lora', names: ['lora'], url: 'https://fonts.gstatic.com/s/lora/v37/0QI6MX1D_JOuGQbT0gvTJPa787weuyJG.ttf', urlBold: 'https://fonts.gstatic.com/s/lora/v37/0QI6MX1D_JOuGQbT0gvTJPa787z5vCJG.ttf' },
+      { key: 'pt_serif', label: 'PT Serif', group: 'gen', css: 'cp-te-gf-pt-serif', names: ['ptserif'], url: 'https://fonts.gstatic.com/s/ptserif/v19/EJRVQgYoZZY2vCFuvDFR.ttf', urlBold: 'https://fonts.gstatic.com/s/ptserif/v19/EJRSQgYoZZY2vCFuvAnt65qV.ttf' },
+      { key: 'jetbrains_mono', label: 'JetBrains Mono', group: 'gen', css: 'cp-te-gf-jetbrains-mono', names: ['jetbrainsmono','jetbrains'], url: 'https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxjPQ.ttf', urlBold: 'https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8L6tjPQ.ttf' },
+      { key: 'fira_code', label: 'Fira Code', group: 'gen', css: 'cp-te-gf-fira-code', names: ['firacode'], url: 'https://fonts.gstatic.com/s/firacode/v27/uU9eCBsR6Z2vfE9aq3bL0fxyUs4tcw4W_D1sFVc.ttf', urlBold: 'https://fonts.gstatic.com/s/firacode/v27/uU9eCBsR6Z2vfE9aq3bL0fxyUs4tcw4W_NprFVc.ttf' },
+      { key: 'oswald', label: 'Oswald', group: 'gen', css: 'cp-te-gf-oswald', names: ['oswald'], url: 'https://fonts.gstatic.com/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs1_FvgUE.ttf', urlBold: 'https://fonts.gstatic.com/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs1xZogUE.ttf' },
+      { key: 'raleway', label: 'Raleway', group: 'gen', css: 'cp-te-gf-raleway', names: ['raleway'], url: 'https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVvaooCP.ttf', urlBold: 'https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVs9pYCP.ttf' },
+      { key: 'nunito', label: 'Nunito', group: 'gen', css: 'cp-te-gf-nunito', names: ['nunito'], url: 'https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM.ttf', urlBold: 'https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM.ttf' },
+    ];
+    TE_GOOGLE_FONTS.forEach((f) => {
+      TE_FONTS[f.key] = {
+        label: f.label, group: f.group, kind: 'google', css: f.css, names: f.names,
+        url: f.url, urlBold: f.urlBold || null, latinOnly: f.group === 'gen'
+      };
+    });
     const TE_LANG_RE = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/;
     // 한글 글꼴의 GSUB 치환(띄어쓰기 글리프 바뀜 등)을 끄고 원래 글자 모양으로 그린다
     const TE_EMBED_FEATURES = { calt: 0, ccmp: 0, liga: 0, locl: 0, vert: 0, vjmo: 0, vrt2: 0 };
@@ -4916,6 +5125,8 @@
     let teSelectedId = null;
     let tePrefs = { font: 'gothic', size: 12, bold: false, color: '#111111' };
     let teCustomFonts = [];
+    let tePcFonts = [];
+    let tePcSeq = 0;
     let teAnalyzedPages = new Set();
     let teOcrDone = new Set();
     let teOcrBusy = false;
@@ -4924,6 +5135,7 @@
     let teFontFaces = new Map();
     let teFontReady = new Set();
     let teFontPending = new Set();
+    let teFontFailed = new Set();
     let teFontkitPromise = null;
     let teTessPromise = null;
     let teNaturalVps = new Map();
@@ -4932,8 +5144,14 @@
 
     function teFontDef(key) {
       if (TE_FONTS[key]) return TE_FONTS[key];
+      const pc = tePcFonts.find((f) => f.key === key);
+      if (pc) return pc;
       const c = teCustomFonts.find((f) => f.key === key);
       return c || TE_FONTS.gothic;
+    }
+
+    function teFontKnown(key) {
+      return !!(TE_FONTS[key] || tePcFonts.some((f) => f.key === key) || teCustomFonts.some((f) => f.key === key));
     }
 
     function teCssFamily(key) {
@@ -4951,35 +5169,129 @@
       return '#' + h(r) + h(g) + h(b);
     }
 
-    async function teLoadFontBytes(key) {
-      if (teFontBytes.has(key)) return teFontBytes.get(key);
+    // TrueType(.ttf) 만 pdf-lib + fontkit 에서 한글 글리프가 깨지지 않는다 (OTF/CFF 는 한글 깨짐)
+    function teIsTtfBytes(bytes) {
+      if (!bytes || bytes.length < 4) return false;
+      const sig = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+      return sig === 'true' || (bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0);
+    }
+
+    function teFontMagic(bytes) {
+      if (!bytes || bytes.length < 4) return '';
+      return String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+    }
+
+    // pdf-lib + fontkit 은 공백·빈 글리프의 bbox 를 읽을 때 glyf 표 끝을 넘어 읽는 버그가 있다.
+    // 글꼴 끝에 0 64바이트를 붙여 두면 표 내용은 그대로 두고 안전하게 읽는다.
+    function tePadFontBytes(bytes) {
+      if (!bytes || !teIsTtfBytes(bytes)) return bytes;
+      const out = new Uint8Array(bytes.length + 64);
+      out.set(bytes);
+      return out;
+    }
+
+    async function teFetchFontUrl(url) {
+      const remote = /^https?:/i.test(url);
+      // 한 번 받은 글꼴은 Cache API 에 담아 두어 다음에 바로 쓴다
+      if (remote && 'caches' in window) {
+        try {
+          const c = await caches.open('pdf-viewer-tefonts');
+          const hit = await c.match(url);
+          if (hit) return tePadFontBytes(new Uint8Array(await hit.arrayBuffer()));
+        } catch (e) {}
+      }
+      const res = await fetch(url, remote ? { mode: 'cors' } : undefined);
+      if (!res.ok) throw new Error('font fetch failed (' + res.status + ')');
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (!teIsTtfBytes(bytes)) throw new Error('not a ttf font');
+      if (remote && 'caches' in window) {
+        try {
+          const c = await caches.open('pdf-viewer-tefonts');
+          await c.put(url, new Response(bytes.slice(0), { headers: { 'content-type': 'font/ttf' } }));
+        } catch (e) {}
+      }
+      return tePadFontBytes(bytes);
+    }
+
+    async function teLoadPcFontBytes(def, notifyUser) {
+      if (def.bytes) return def.bytes;
+      let bytes;
+      try {
+        const blob = await def.data.blob();
+        bytes = new Uint8Array(await blob.arrayBuffer());
+      } catch (e) {
+        if (notifyUser) notify('PC 폰트 파일을 읽지 못했어요.');
+        return null;
+      }
+      if (!teIsTtfBytes(bytes)) {
+        def.valid = false;
+        const sig = teFontMagic(bytes);
+        if (notifyUser) {
+          if (sig === 'OTTO') notify(`${def.label} 폰트는 OTF(CFF)라 PDF로 저장할 때 한글이 깨져요. TTF 폰트를 골라 주세요.`);
+          else if (sig === 'ttcf') notify(`${def.label} 폰트는 묶음(TTC) 글꼴이라 PDF에 넣을 수 없어요. TTF 폰트를 골라 주세요.`);
+          else notify(`${def.label} 폰트는 PDF에 넣을 수 없는 형식이에요. TTF 폰트를 골라 주세요.`);
+        }
+        return null;
+      }
+      def.valid = true;
+      def.bytes = tePadFontBytes(bytes);
+      teFontBytes.set(def.key, def.bytes);
+      return def.bytes;
+    }
+
+    async function teLoadFontBytes(key, boldVariant) {
       const def = teFontDef(key);
+      const useBold = !!(boldVariant && def.urlBold);
+      const ck = key + (useBold ? '@700' : '');
+      if (teFontBytes.has(ck)) return teFontBytes.get(ck);
       let bytes = null;
-      if (def.kind === 'custom') bytes = def.bytes;
+      if (def.kind === 'custom' || def.kind === 'pc') bytes = def.bytes || null;
+      else if (def.kind === 'google') bytes = await teFetchFontUrl(useBold ? def.urlBold : def.url);
       else if (def.kind === 'ko') {
         const res = await fetch(def.file);
         if (!res.ok) throw new Error('font fetch failed');
-        bytes = new Uint8Array(await res.arrayBuffer());
+        bytes = tePadFontBytes(new Uint8Array(await res.arrayBuffer()));
       }
-      if (bytes) teFontBytes.set(key, bytes);
+      if (bytes) teFontBytes.set(ck, bytes);
       return bytes;
     }
 
-    function teEnsurePreviewFont(key) {
+    function teFontMkFace(css, bytes, weight) {
+      const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      const face = new FontFace(css, buf, { weight });
+      return face.load().then((f) => { document.fonts.add(f); });
+    }
+
+    function teEnsurePreviewFont(key, notifyUser) {
       const def = teFontDef(key);
-      if (def.kind === 'latin') return Promise.resolve();
+      if (def.kind === 'latin') return Promise.resolve(true);
+      if (notifyUser) teFontFailed.delete(key);
       if (teFontFaces.has(key)) return teFontFaces.get(key);
       const p = (async () => {
         try {
-          const bytes = await teLoadFontBytes(key);
-          if (!bytes) return;
-          const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-          const face = new FontFace(def.css, buf);
-          await face.load();
-          document.fonts.add(face);
+          let bytes;
+          if (def.kind === 'pc') bytes = await teLoadPcFontBytes(def, !!notifyUser);
+          else bytes = await teLoadFontBytes(key);
+          if (!bytes) throw new Error('font missing');
+          await teFontMkFace(def.css, bytes, '400');
+          if (def.kind === 'google' && def.urlBold) {
+            try {
+              const bb = await teLoadFontBytes(key, true);
+              if (bb) await teFontMkFace(def.css, bb, '700');
+            } catch (e) { console.warn(e); }
+          }
           teFontReady.add(key);
+          teFontFailed.delete(key);
+          return true;
         } catch (e) {
           console.warn('미리보기 글꼴을 불러오지 못했어요', e);
+          teFontFaces.delete(key);
+          teFontFailed.add(key);
+          if (notifyUser) {
+            if (def.kind === 'google') notify('구글 폰트를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+            else if (def.kind !== 'pc') notify('글꼴을 불러오지 못했어요.');
+          }
+          return false;
         }
       })();
       teFontFaces.set(key, p);
@@ -5096,22 +5408,57 @@
       return false;
     }
 
+    // 글꼴 이름 비교용 토큰 (대문자·공백·기호·서브셋 접두어 ABCDEF+ 제거)
+    function teFontNorm(v) {
+      return String(v || '').toLowerCase().replace(/[a-z]{6}\+/g, ' ').replace(/[^a-z0-9가-힣]+/g, ' ').trim();
+    }
+
+    function teFontCatalogEntries(includePc) {
+      const out = [];
+      // 내 PC 폰트 → 구글 폰트 → 기본 글꼴 순 (먼저 맞는 쪽이 이기고, 더 긴 이름이 이긴다)
+      if (includePc !== false) {
+        tePcFonts.forEach((f) => { if (f.valid !== false && f.names && f.names.length) out.push({ key: f.key, names: f.names }); });
+      }
+      Object.keys(TE_FONTS).forEach((k) => {
+        const d = TE_FONTS[k];
+        if (d.names && d.names.length) out.push({ key: k, names: d.names });
+      });
+      return out;
+    }
+
     function teGuessFont(b) {
       const raw = String(b.fam || '').toLowerCase();
       const hasKo = TE_LANG_RE.test(String(b.text || ''));
+      // 1) PDF 에 박힌 글꼴 이름이 카탈로그(구글 폰트 + 기본 + 불러온 PC 폰트)에 있으면 그대로 고른다
+      const parts = raw.split('|').map((p) => teFontNorm(p).replace(/\s+/g, '')).filter(Boolean);
+      if (parts.length) {
+        let best = null;
+        teFontCatalogEntries(true).forEach((e) => {
+          e.names.forEach((nm) => {
+            const n = teFontNorm(nm).replace(/\s+/g, '');
+            if (n.length < 3) return;
+            if (parts.some((p) => p.includes(n)) && (!best || n.length > best.len)) best = { key: e.key, len: n.length };
+          });
+        });
+        if (best) return best.key;
+      }
+      if (!raw && !hasKo) return 'helvetica';
+      // 2) 이름이 카탈로그에 없으면 글꼴 종류로 추정한다
       if (/mono|courier|consol|menlo|monaco/.test(raw)) return 'courier';
       // 'sans-serif' 안의 'serif' 가 세리프로 잡히지 않게 먼저 떼어 낸다
       const fam = raw.replace(/sans[-_\s]?serif/g, ' ');
       // 한글 명조 계열
-      if (/(myeongjo|batang|gungsuh|ridibatang|joseon|notoserif|noto[_ ]serif|nanum[_ ]?myeongjo|kopub|hcr[_ ]?batang|전주|명조|바탕)/.test(fam)) return 'serif';
+      if (/(myeongjo|batang|gungsuh|ridibatang|joseon|notoserif|noto[_ ]serif|nanum[_ ]?myeongjo|kopub|hcr[_ ]?batang|전주|명조|바탕)/.test(fam)) return hasKo ? 'serif' : 'lora';
       // 한글 고딕 계열
-      if (/(malgun|gulim|dotum|notosans|noto[_ ]sans|pretendard|nanum[_ ]?gothic|applegothic|applesdgothic|apple[_ ]sd|spoqa|sandoll|line[_ ]seed|맑은|굴림|돋움|고딕)/.test(fam)) return hasKo ? 'gothic' : 'helvetica';
+      if (/(malgun|gulim|dotum|notosans|noto[_ ]sans|pretendard|nanum|applegothic|applesdgothic|apple[_ ]sd|spoqa|sandoll|line[_ ]seed|맑은|굴림|돋움|고딕)/.test(fam)) return hasKo ? 'gothic' : 'helvetica';
+      // 캘리브리·세고에 같은 윈도 산세리프는 Open Sans 로
+      if (/(calibri|segoe|verdana|tahoma)/.test(raw)) return hasKo ? 'gothic' : 'open_sans';
       // 라틴 세리프
-      if (/(times|roman|georgia|garamond|cambria|palatino|baskerville|bookman|minion|caslon|century|(^|[^a-z])serif([^a-z]|$))/.test(fam)) return hasKo ? 'serif' : 'times';
+      if (/(times|roman|georgia|garamond|cambria|palatino|baskerville|bookman|minion|caslon|century|(^|[^a-z])serif([^a-z]|$))/.test(fam)) return hasKo ? 'serif' : 'merriweather';
       // 라틴 산세리프
-      if (/(helvetica|arial|verdana|tahoma|segoe|calibri|roboto|inter|lato|montserrat|open[_ ]sans|source[_ ]sans|ibm[_ ]?plex|poppins|(^|[^a-z])sans([^a-z]|$))/.test(raw)) return hasKo ? 'gothic' : 'helvetica';
+      if (/(helvetica|arial|roboto|inter|lato|montserrat|open[_ ]sans|source[_ ]sans|ibm[_ ]?plex|poppins|(^|[^a-z])sans([^a-z]|$))/.test(raw)) return hasKo ? 'gothic' : 'helvetica';
       if (hasKo) return 'gothic';
-      if (/serif/.test(fam)) return 'times';
+      if (/serif/.test(fam)) return 'merriweather';
       return 'helvetica';
     }
 
@@ -5213,7 +5560,7 @@
         btn.style.height = (cover.h * scale) + 'px';
         if (rotDeg) btn.style.transform = `rotate(${rotDeg}deg)`;
         if (dirty) {
-          if (!teFontReady.has(b.font) && !teFontPending.has(b.font) && teFontDef(b.font).kind !== 'latin') {
+          if (!teFontReady.has(b.font) && !teFontPending.has(b.font) && !teFontFailed.has(b.font) && teFontDef(b.font).kind !== 'latin') {
             teFontPending.add(b.font);
             teEnsurePreviewFont(b.font).then(() => { teFontPending.delete(b.font); teRenderAll(); });
           }
@@ -5648,7 +5995,7 @@
 
     function teSyncControlsFromBlock(b) {
       tePrefs = {
-        font: (TE_FONTS[b.font] || teCustomFonts.some((f) => f.key === b.font)) ? b.font : 'gothic',
+        font: teFontKnown(b.font) ? b.font : 'gothic',
         size: teRoundSize(b.fontSize),
         bold: !!b.bold,
         color: /^#[0-9a-f]{6}$/i.test(String(b.color || '')) ? b.color : '#111111'
@@ -5671,20 +6018,30 @@
       const sel = el('teFontSel');
       if (!sel) return;
       sel.innerHTML = '';
-      Object.keys(TE_FONTS).forEach((k) => {
-        const o = document.createElement('option');
-        o.value = k;
-        o.textContent = TE_FONTS[k].label;
-        sel.appendChild(o);
-      });
-      teCustomFonts.forEach((f) => {
-        const o = document.createElement('option');
-        o.value = f.key;
-        o.textContent = `내 폰트 · ${f.label}`;
-        sel.appendChild(o);
-      });
-      const known = TE_FONTS[tePrefs.font] || teCustomFonts.some((f) => f.key === tePrefs.font);
-      sel.value = known ? tePrefs.font : 'gothic';
+      const addGroup = (label, keys, custom) => {
+        if (!keys.length) return;
+        const og = document.createElement('optgroup');
+        og.label = label;
+        keys.forEach((k) => {
+          const o = document.createElement('option');
+          if (custom) {
+            o.value = k.key;
+            o.textContent = k.label;
+          } else {
+            o.value = k;
+            o.textContent = TE_FONTS[k] ? TE_FONTS[k].label : k;
+          }
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      };
+      addGroup('기본 · 한국어', ['gothic', 'serif']);
+      addGroup('기본 · 영문', ['helvetica', 'times', 'courier']);
+      addGroup('구글 · 한국어', TE_GOOGLE_FONTS.filter((f) => f.group === 'gko').map((f) => f.key));
+      addGroup('구글 · 영문', TE_GOOGLE_FONTS.filter((f) => f.group === 'gen').map((f) => f.key));
+      addGroup('내 PC 폰트', tePcFonts, true);
+      addGroup('내 폰트', teCustomFonts, true);
+      sel.value = teFontKnown(tePrefs.font) ? tePrefs.font : 'gothic';
     }
 
     function teRefreshEditingUI(b) {
@@ -5946,10 +6303,11 @@
             if (!fontCache.has(ck)) fontCache.set(ck, await src.embedFont(PDFLib.StandardFonts[stdName]));
             return fontCache.get(ck);
           }
-          const realKey = def.kind === 'custom' ? key : (def.kind === 'latin' ? 'gothic' : key);
-          const ck = 'emb|' + realKey;
+          const baseKey = def.kind === 'latin' ? 'gothic' : key;
+          const useBoldFile = !!bold && def.kind === 'google' && !!def.urlBold;
+          const ck = 'emb|' + baseKey + (useBoldFile ? '|700' : '');
           if (!fontCache.has(ck)) {
-            const bytes = await teLoadFontBytes(realKey);
+            const bytes = def.kind === 'pc' ? await teLoadPcFontBytes(def, true) : await teLoadFontBytes(baseKey, useBoldFile);
             if (!bytes) throw new Error('글꼴 바이트를 불러오지 못했어요');
             // pdf-lib + fontkit 의 한글 글꼴 subset 은 일부 글자가 사라지는 문제가 있어 통째로 넣는다
             fontCache.set(ck, await src.embedFont(bytes, { subset: false, features: TE_EMBED_FEATURES }));
@@ -5972,9 +6330,13 @@
             const def = teFontDef(b.font);
             const text = String(b.text == null ? '' : b.text).replace(/\r/g, '');
             const fs = Math.max(3, Number(b.fontSize) || 12);
-            const stdOk = def.kind === 'latin' && tePdfTextFitsStandard(text);
-            const font = await getPdfFont(b.font, !!b.bold, stdOk);
-            const simBold = !!b.bold && !(stdOk && def.kind === 'latin');
+            // 영문 전용 구글 폰트에 한글이 섞여 있으면 기본 고딕(Noto Sans KR)으로 대신 그린다
+            const koFallback = !!def.latinOnly && TE_LANG_RE.test(text);
+            const drawKey = koFallback ? 'gothic' : b.font;
+            const drawDef = koFallback ? teFontDef('gothic') : def;
+            const stdOk = drawDef.kind === 'latin' && tePdfTextFitsStandard(text);
+            const font = await getPdfFont(drawKey, !!b.bold, stdOk);
+            const simBold = !!b.bold && !(stdOk && drawDef.kind === 'latin') && !(drawDef.kind === 'google' && drawDef.urlBold);
             // 1) 원래 글자 가리기 (새로 넣은 글자는 가릴 원본이 없다)
             if (!b.isNew) {
               const c = teOrigCoverRect(b);
@@ -6049,9 +6411,17 @@
       el('teAddBtn').setAttribute('aria-pressed', teAddMode ? 'true' : 'false');
       teSetHint(teAddMode ? '페이지에서 글자를 넣을 곳을 누르세요' : '글자를 눌러 편집하거나 새 텍스트를 추가하세요');
     });
-    el('teFontSel').addEventListener('change', (e) => {
-      tePrefs.font = e.target.value;
-      teEnsurePreviewFont(tePrefs.font);
+    el('teFontSel').addEventListener('change', async (e) => {
+      const key = e.target.value;
+      const prev = tePrefs.font;
+      tePrefs.font = key;
+      const ok = await teEnsurePreviewFont(key, true);
+      if (ok === false) {
+        // OTF(CFF)·TTC 거나 못 불러온 글꼴이면 원래 글꼴로 되돌린다
+        tePrefs.font = prev;
+        teSyncControlsUi();
+        return;
+      }
       teControlChanged('font', true);
     });
     function teSetSize(n) {
@@ -6080,6 +6450,97 @@
       tePrefs.color = e.target.value;
       teControlChanged('color', true);
     });
+    // ---------- PC에 설치된 폰트 (데스크톱 크롬/엣지: window.queryLocalFonts) ----------
+    function tePcFontSupported() {
+      if (typeof window.queryLocalFonts !== 'function') return false;
+      // 터치 중심 기기(폰)에는 PC 폰트 버튼을 띄우지 않는다
+      try { if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return false; } catch (e) {}
+      return true;
+    }
+
+    async function teRematchBlocksWithPc() {
+      let changed = 0;
+      for (const b of teBlocks) {
+        if (b.isNew || b.ocr || !b.fam) continue;
+        if (teIsDirty(b)) continue; // 이미 고친 글자는 건드리지 않는다
+        let next = teGuessFont(b);
+        let guard = 0;
+        while (next && teFontDef(next).kind === 'pc' && guard++ < 4) {
+          const pdef = teFontDef(next);
+          const ok = await teLoadPcFontBytes(pdef, false);
+          if (ok) break;
+          pdef.valid = false; // OTF/TTC 등은 매칭에서 건너뛴다
+          teRebuildFontSelect();
+          next = teGuessFont(b);
+        }
+        if (!next || next === b.font) continue;
+        if (teFontDef(next).kind === 'pc' && teFontDef(next).valid === false) continue;
+        b.font = next;
+        if (b.orig) b.orig.font = next;
+        changed++;
+      }
+      return changed;
+    }
+
+    async function teLoadPcFonts() {
+      if (!tePcFontSupported()) { notify('내 PC 폰트는 PC 크롬·엣지에서만 불러올 수 있어요.'); return; }
+      const btn = el('tePcFontBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'PC 폰트…'; }
+      try {
+        const list = await window.queryLocalFonts();
+        if (!list || !list.length) { notify('PC에서 글꼴을 찾지 못했어요.'); return; }
+        // 같은 글꼴 이름은 하나만, Regular 굵기를 우선한다
+        const byFam = new Map();
+        list.forEach((f) => {
+          const fam = String(f.family || '').trim();
+          if (!fam) return;
+          const style = String(f.style || '').trim();
+          const full = String(f.fullName || f.postscriptName || '');
+          let rank = 2;
+          if (/^regular$|^normal$/i.test(style) || (/regular/i.test(full) && !/semi|demi|ultra|extra|bold/i.test(full))) rank = 3;
+          else if (/bold|black|heavy/i.test(style) || /bold/i.test(full)) rank = 1;
+          const prev = byFam.get(fam);
+          if (!prev || rank > prev.rank) byFam.set(fam, { data: f, rank, style, full });
+        });
+        Array.from(byFam.keys()).sort((a, b) => a.localeCompare(b, 'ko')).forEach((fam) => {
+          const pick = byFam.get(fam);
+          let def = tePcFonts.find((x) => x.family === fam);
+          if (!def) {
+            const n = ++tePcSeq;
+            def = {
+              key: 'pc:' + n, family: fam, label: fam, group: 'pc', kind: 'pc', css: 'cp-te-pc-' + n,
+              data: pick.data, valid: null, bytes: null,
+              names: [fam, pick.full, (pick.data && pick.data.postscriptName) || ''].filter(Boolean)
+            };
+            tePcFonts.push(def);
+          } else {
+            def.data = pick.data;
+          }
+        });
+        teRebuildFontSelect();
+        teSyncControlsUi();
+        // 지금 문서의 아직 안 고친 글자들도 PC 폰트 이름과 맞춰 본다
+        const matched = await teRematchBlocksWithPc();
+        teRebuildFontSelect();
+        teSyncControlsUi();
+        teRenderAll();
+        teUpdateSaveState();
+        notify(`PC 폰트 ${byFam.size}개를 불러왔어요.` + (matched ? ` 글자 ${matched}곳이 PC 폰트로 맞춰졌어요.` : ''));
+      } catch (e) {
+        console.warn(e);
+        if (e && (e.name === 'SecurityError' || e.name === 'NotAllowedError')) notify('브라우저가 PC 폰트 접근을 허용하지 않았어요.');
+        else notify('PC 폰트를 불러오지 못했어요.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'PC 폰트'; }
+      }
+    }
+
+    if (tePcFontSupported()) {
+      const pcb = el('tePcFontBtn');
+      if (pcb) pcb.hidden = false;
+    }
+    el('tePcFontBtn').addEventListener('click', teLoadPcFonts);
+
     el('teFontUploadBtn').addEventListener('click', () => el('teFontInput').click());
     el('teFontInput').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0];
@@ -6099,12 +6560,13 @@
         const n = teCustomFonts.length + 1;
         const key = 'custom:' + n + ':' + Date.now().toString(36);
         const cssName = 'cp-te-custom-' + n;
-        const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        const padded = tePadFontBytes(bytes);
+        const buf = padded.buffer.slice(padded.byteOffset, padded.byteOffset + padded.byteLength);
         const face = new FontFace(cssName, buf);
         await face.load();
         document.fonts.add(face);
-        teCustomFonts.push({ key, label: f.name.replace(/\.[^.]+$/, ''), kind: 'custom', css: cssName, bytes });
-        teFontBytes.set(key, bytes);
+        teCustomFonts.push({ key, label: f.name.replace(/\.[^.]+$/, ''), kind: 'custom', css: cssName, bytes: padded });
+        teFontBytes.set(key, padded);
         teFontFaces.set(key, Promise.resolve());
         teFontReady.add(key);
         tePrefs.font = key;

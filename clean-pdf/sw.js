@@ -1,4 +1,4 @@
-const CACHE = 'pdf-viewer-v30';
+const CACHE = 'pdf-viewer-v31';
 const SHARE_CACHE = 'pdf-viewer-share';
 const ASSETS = [
   './',
@@ -10,7 +10,9 @@ const ASSETS = [
   './icon-maskable-192.png',
   './icon-maskable-512.png',
   './pdf.worker.min.js',
-  './pdf-lib.min.js'
+  './pdf-lib.min.js',
+  './fonts/Galmuri11.woff2',
+  './fonts/Galmuri11-Bold.woff2'
 ];
 
 self.addEventListener('install', (e) => {
