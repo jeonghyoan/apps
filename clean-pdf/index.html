@@ -5828,7 +5828,7 @@
 
       // 오프라인 캐시는 같은 폴더에 sw.js가 있을 때만 동작 (없으면 조용히 넘어감)
       if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
       }
 
       const installBtn = document.getElementById('installBtn');
