@@ -687,12 +687,12 @@
     body.text-edit-mode.te-add-mode .page-card { cursor: crosshair; }
     body.immersive.text-edit-mode .textbar { top: env(safe-area-inset-top); }
     body.immersive.text-edit-mode .viewer-wrap { padding-top: calc(var(--h-text) + 12px + env(safe-area-inset-top)); }
-    .tb-inner { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 1160px; margin: 0 auto; }
-    .tb-row { display: flex; align-items: center; gap: 6px; min-width: 0; height: 44px; }
-    .tb-style { flex: 0 1 auto; min-width: 0; }
-    .tb-actions { flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+    .tb-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; max-width: 1160px; margin: 0 auto; }
+    .tb-row { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; }
+    .tb-style { flex: 0 0 auto; min-width: 0; max-width: 100%; flex-wrap: nowrap; }
+    .tb-actions { flex: 1 1 auto; justify-content: flex-start; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
     .tb-select {
-      flex: 0 1 auto; width: 168px; min-width: 0; height: 38px;
+      flex: 0 0 auto; width: 168px; min-width: 0; height: 38px;
       border: 1px solid var(--border); border-radius: 10px; background-color: var(--surface-2);
       color: var(--text); font-size: 12.5px; font-weight: 400; font-family: inherit; padding: 0 28px 0 10px;
       -webkit-appearance: none; appearance: none; cursor: pointer; outline: none;
@@ -731,7 +731,8 @@
     .tb-btn.danger:not(:disabled) { color: #dc2626; border-color: rgba(220, 38, 38, 0.35); }
     @media (hover: hover) { .tb-btn.danger:hover:not(:disabled) { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.5); } }
     .tb-btn svg { width: 15px; height: 15px; display: block; flex-shrink: 0; }
-    @media (max-width: 760px) {
+    /* 좁은 화면에서는 긴 아이콘 버튼 라벨을 접어 한 줄에 들어가게 한다 */
+    @media (max-width: 1023px) {
       .tb-btn .tb-lbl { display: none; }
       .tb-btn [data-icon-only] { display: inline-flex; }
     }
@@ -743,8 +744,12 @@
     .tb-color::-webkit-color-swatch-wrapper { padding: 0; }
     .tb-color::-webkit-color-swatch { border: 0; border-radius: 6px; }
     .tb-hint {
-      flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 500; color: var(--muted);
+      flex: 1 1 0; min-width: 0; font-size: 12px; font-weight: 500; color: var(--muted);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; padding: 0 4px;
+    }
+    /* 힌트가 몇 글자도 안 나올 만큼 좁아지면 말줄임 점만 남으므로 접는다 */
+    @media (min-width: 761px) and (max-width: 820px), (min-width: 1024px) and (max-width: 1075px) {
+      .tb-hint { display: none; }
     }
     /* 페이지 위 편집 레이어 */
     .te-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
@@ -942,8 +947,9 @@
 
       /* 텍스트 편집 도구 모음 */
       .textbar { padding: 10px 24px; }
-      .tb-inner { max-width: 1280px; gap: 14px; }
-      .tb-row { gap: 8px; height: 48px; }
+      .tb-inner { max-width: 1280px; gap: 8px 14px; }
+      .tb-row { gap: 8px; min-height: 48px; }
+      .tb-actions { row-gap: 6px; }
       .tb-select { width: 220px; height: 42px; font-size: 14px; border-radius: 12px; padding: 0 32px 0 14px; }
       .tb-size { height: 42px; border-radius: 12px; }
       .tb-size .tb-btn { width: 34px; min-width: 34px; height: 36px; font-size: 18px; }
@@ -982,7 +988,7 @@
       .tile-badge svg { width: 29px; height: 29px; }
       .home-label { font-size: 16px; }
       .home-section > .section-label { font-size: 15px; }
-      .tb-inner { max-width: 1320px; }
+      .tb-inner { max-width: 1400px; }
     }
 
     /* ---------- 모바일 (≤760px) ---------- */
@@ -1068,9 +1074,10 @@
 
       /* 텍스트 편집 도구 모음 — 두 줄 + 힌트 한 줄 */
       .textbar { padding: 8px 10px 7px; }
-      .tb-inner { flex-direction: column; align-items: stretch; gap: 5px; }
-      .tb-row { height: 44px; gap: 5px; }
+      .tb-inner { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 5px; }
+      .tb-row { min-height: 44px; height: auto; gap: 5px; }
       .tb-style { width: 100%; }
+      .tb-actions { flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-start; row-gap: 3px; }
       .tb-select { flex: 1 1 auto; width: auto; height: 44px; font-size: 13px; padding-right: 26px; }
       .tb-size { height: 44px; border: 0; background: transparent; padding: 0; gap: 3px; }
       .tb-size .tb-btn { width: 44px; min-width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 17px; }
@@ -1078,7 +1085,6 @@
       .tb-btn { height: 44px; padding: 0 10px; font-size: 13px; border-radius: 12px; min-width: 44px; }
       .tb-bold { width: 44px; padding: 0; }
       .tb-color { width: 44px; height: 44px; border-radius: 12px; }
-      .tb-actions { flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-start; height: auto; row-gap: 3px; }
       .tb-hint { order: 9; flex: 1 0 100%; text-align: left; font-size: 11px; line-height: 14px; height: 14px; padding: 0 2px; }
       #teSaveBtn { margin-left: auto; }
       #teUndoBtn, #teDelBtn { padding: 0 8px; }
@@ -1107,6 +1113,12 @@
       .open-card-duo .open-card-arrow { position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; }
       .open-card-duo .open-card-arrow svg { width: 14px; height: 14px; }
       .open-card-duo .open-card-text { width: 100%; }
+    }
+    @media (max-width: 380px) {
+      /* 아주 좁은 폰에서도 둘째 줄 헤더 버튼이 화면 밖으로 넘치지 않게 */
+      #viewerBar .vb-actions { padding-left: 4px; padding-right: 4px; gap: 2px; }
+      #viewerBar .vb-actions .btn.tool-btn { padding: 0 7px; gap: 4px; }
+      #viewerBar .vb-actions .btn.icon { width: 42px; }
     }
     @media (max-width: 360px) {
       #viewerBar #openBtn .open-label { display: none; }
@@ -5269,6 +5281,20 @@
       return '#' + h(r) + h(g) + h(b);
     }
 
+    function teHexRgb255(hex) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+      if (!m) return null;
+      const v = m[1];
+      return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+    }
+
+    // 두 색의 RGB 채널 차이 합 (0 ~ 765)
+    function teColorDist(a, b) {
+      const x = teHexRgb255(a), y = teHexRgb255(b);
+      if (!x || !y) return 0;
+      return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]);
+    }
+
     // TrueType(.ttf) 만 pdf-lib + fontkit 에서 한글 글리프가 깨지지 않는다 (OTF/CFF 는 한글 깨짐)
     function teIsTtfBytes(bytes) {
       if (!bytes || bytes.length < 4) return false;
@@ -5470,9 +5496,14 @@
       return clampNum(r, 1.02, 2.6);
     }
 
+    // 줄바꿈이 가능한 폭. 기존 글자 상자는 원래 차지하던 폭(컬럼 폭)을 넘지 않게 하고,
+    // 새로 넣는 글자만 페이지 오른쪽 여백까지 쓸 수 있다(옆 컬럼·주변 도형을 침범하지 않게).
     function teAvailWidth(b, natW) {
-      const right = Math.max(b.x + b.w, natW - Math.min(Math.max(b.x, 0), 48));
-      return Math.max(24, right - b.x);
+      if (b && (b.isNew || b.kind === 'erase' || b.kind === 'cut')) {
+        const right = Math.max(b.x + b.w, natW - Math.min(Math.max(b.x, 0), 48));
+        return Math.max(24, right - b.x);
+      }
+      return Math.max(24, (Number(b && b.w) || 0) + 6);
     }
 
     function teWrapLinesText(text, maxW, measure) {
@@ -5683,7 +5714,9 @@
       const natW = natVp.width;
       const cover = teCoverRect(b, natW);
       elBlock.classList.add('edited');
-      elBlock.style.background = b.bg || '#ffffff';
+      // 기존 글자는 원래 글자가 있던 줄(origRects)만 배경색으로 덮고 상자 자체는 투명하게 둔다
+      // (상자 전체를 하나의 큰 사각형으로 칠해 주변 도형·글자를 가리지 않게)
+      elBlock.style.background = b.isNew ? (b.bg || '#ffffff') : 'transparent';
       if (!teFontReady.has(b.font) && !teFontPending.has(b.font) && !teFontFailed.has(b.font) && teFontDef(b.font).kind !== 'latin') {
         teFontPending.add(b.font);
         teEnsurePreviewFont(b.font).then(() => { teFontPending.delete(b.font); teRenderAll(); });
@@ -5773,7 +5806,8 @@
           return;
         }
         if (b.isNew) return;
-        if (!(b.deleted || teIsMoved(b))) return;
+        // 옮기거나 지운 글자, 고친 글자, 지금 편집 중인 글자 모두 원래 글자 줄 범위만 배경색으로 덮는다
+        if (!(b.deleted || teIsMoved(b) || teIsDirty(b) || b.id === teEditingId)) return;
         teEraseRectsOf(b).forEach((r) => ov.appendChild(teEraseElAt(natVp, curVp, r, b.bg, rotDeg)));
       });
       // 2) 편집 상자들
@@ -6243,6 +6277,41 @@
       }
     }
 
+    // 줄 사각형 안 픽셀의 채널별 중간값 = 그 줄 뒤의 바탕색 (글자 잉크는 소수라 중간값이 바탕색이 된다)
+    function teSampleBgHexFromHiInner(hi, rect) {
+      if (!hi || !hi.canvas || !rect) return null;
+      try {
+        const k = hi.scale, cvs = hi.canvas, W = cvs.width, H = cvs.height;
+        const x0 = Math.max(0, Math.floor(rect.x * k));
+        const y0 = Math.max(0, Math.floor(rect.y * k));
+        const x1 = Math.min(W, Math.ceil((rect.x + rect.w) * k));
+        const y1 = Math.min(H, Math.ceil((rect.y + rect.h) * k));
+        const sw = x1 - x0, sh = y1 - y0;
+        if (sw < 2 || sh < 2) return null;
+        const ctx = cvs.getContext('2d', { willReadFrequently: true });
+        const data = ctx.getImageData(x0, y0, sw, sh).data;
+        const hr = new Uint32Array(256), hg = new Uint32Array(256), hb = new Uint32Array(256);
+        let n = 0;
+        const stride = Math.max(1, Math.round(k * 0.5));
+        for (let yy = 0; yy < sh; yy += stride) {
+          for (let xx = 0; xx < sw; xx += stride) {
+            const i = (yy * sw + xx) * 4;
+            if (data[i + 3] < 128) continue;
+            hr[data[i]]++; hg[data[i + 1]]++; hb[data[i + 2]]++; n++;
+          }
+        }
+        if (!n) return null;
+        const med = (hist) => {
+          let acc = 0;
+          for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc * 2 >= n) return i; }
+          return 255;
+        };
+        return teRgbToHex(med(hr), med(hg), med(hb));
+      } catch (e) {
+        return null;
+      }
+    }
+
     function teApplySampledColors(num, list) {
       const card = pageCards[num - 1];
       const canvas = card && card.querySelector('canvas');
@@ -6409,7 +6478,32 @@
         //    - 불릿/번호로 시작하는 줄, 표 행, 짧게 끝난 문단(제목→본문)은 경계로 삼는다.
         const LIST_START_RE = /^\s*(?:[•·▪●○◦‣⁃▶►◆◇※]|[-–—*]\s+|\d{1,2}[.)]\s+|[①-⑳]|\(?\d{1,2}\)\s+|[a-zA-Z][.)]\s+|[가-힣][.)]\s+)/;
         const SENT_END_RE = /(?:[.!?。！？…]|(?:다|요|함|음)\.)\s*["'”’)\]]*\s*$/;
+        // 짧고 문장부호로 끝나지 않으며 굵거나 본문보다 큰 줄은 독립 제목·머리글로 본다 (본문과 합치지 않는다)
+        const medianH = (() => {
+          const hs = lineObjs.map((l) => l.h).sort((a, b) => a - b);
+          return hs.length ? hs[Math.floor(hs.length / 2)] : 0;
+        })();
+        const teIsHeadingLine = (ln) => {
+          const t = String((ln && ln.text) || '').trim();
+          if (!t || t.length > 24) return false;
+          if (SENT_END_RE.test(t)) return false;
+          if (LIST_START_RE.test(t)) return false;
+          if (/[,;·]$/.test(t)) return false;
+          if (/[.!?。！？…]$/.test(t)) return false;
+          if (/[→←↔▶►]/.test(t)) return false;
+          // 본문과 구분되는 제목은 굵거나 본문 중간값보다 15% 이상 큰 글자로 온다
+          return !!ln.bold || (medianH > 0 && ln.h >= medianH * 1.15);
+        };
         lineObjs.sort((a, b) => a.top - b.top || a.x - b.x);
+        // 줄마다 실제 배경색을 고해상도 렌더링에서 샘플링한다 (배경색이 다른 줄은 문단으로 합치지 않는다)
+        let hiForBg = null;
+        try { hiForBg = await teEnsureHiCanvas(num); } catch (e) { hiForBg = null; }
+        if (hiForBg) {
+          lineObjs.forEach((ln) => {
+            const bg = teSampleBgHexFromHiInner(hiForBg, { x: ln.x, y: ln.top, w: Math.max(1, ln.x2 - ln.x), h: Math.max(1, ln.bottom - ln.top) });
+            if (bg) ln.bg = bg;
+          });
+        }
         const natW = natVp.width;
         const groups = [];
         lineObjs.forEach((ln) => {
@@ -6427,9 +6521,13 @@
               if (vGap > fsBig * 1.9) continue;
               if (vGap <= 0.55 * Math.min(last.h, ln.h)) continue;
               if (ln.top - last.bottom < -fsBig * 0.6) continue;
-              // 글자 크기 차이·굵기 전환은 다른 블록
-              if (Math.abs(ln.h - last.h) > Math.max(1.2, 0.22 * fsBig)) continue;
+              // 글자 크기가 12% 이상 다르거나 굵기가 바뀌면 다른 블록
+              if (Math.abs(ln.h - last.h) >= 0.12 * fsBig) continue;
               if (!!ln.bold !== !!last.bold) continue;
+              // 배경색이 다른 줄(색 박스·헤더 바 경계)은 다른 블록
+              if (ln.bg && last.bg && teColorDist(ln.bg, last.bg) > 25) continue;
+              // 짧은 독립 제목·머리글 줄은 앞뒤 문단과 합치지 않는다
+              if (teIsHeadingLine(last) || teIsHeadingLine(ln)) continue;
               if (last.tableLike) continue;
               const lastW = last.x2 - last.x;
               // 같은 컬럼: 시작 X가 비슷하거나 가운데가 비슷하고, 가로 범위가 절반 이상 겹침
@@ -6555,19 +6653,22 @@
       ed.setAttribute('aria-label', '텍스트 편집 입력');
       ed.rows = 1;
       ed.value = b.text || '';
-      const editW = Math.max(b.w, teAvailWidth(b, natW));
+      // 편집칸 폭은 원래 글자 상자 폭(컬럼 폭)을 넘지 않게 한다 (테두리 1.5px×2는 content 폭에서 빠지므로 더해 준다)
+      const editW = b.isNew ? teAvailWidth(b, natW) : Math.max(24, b.w + 6);
       const topY = b.baselineY - fs * TE_TEXT_TOP_K;
       const pos = teNatToScreen(natVp, curVp, b.x, topY);
       ed.style.left = pos[0] + 'px';
       ed.style.top = pos[1] + 'px';
-      ed.style.width = Math.max(48, editW * scale) + 'px';
-      ed.style.minHeight = Math.max(fs * 1.2 * scale, 20) + 'px';
+      ed.style.width = Math.max(48, editW * scale + 3) + 'px';
+      // 20px 같은 고정 최소 높이를 두면 작은 글자(모바일 100% 배율)에서 아래 줄까지 편집칸이 덮으므로 줄 높이에 맞춘다
+      ed.style.minHeight = Math.max(fs * 1.2 * scale, 8) + 'px';
       ed.style.fontSize = (fs * scale) + 'px';
       ed.style.lineHeight = (lh * scale) + 'px';
       ed.style.fontFamily = teCssFamily(b.font);
       ed.style.fontWeight = b.bold ? '700' : '400';
       ed.style.color = b.color || '#111111';
-      ed.style.background = b.bg || '#ffffff';
+      // 기존 글자는 원래 줄 범위를 배경색으로 이미 덮었으므로 입력칸은 깔끔한 테두리만 둔다
+      ed.style.background = b.isNew ? (b.bg || '#ffffff') : 'transparent';
       if (rotation % 360) ed.style.transform = `rotate(${rotation % 360}deg)`;
       ov.appendChild(ed);
       teEditor = ed;
