@@ -689,7 +689,7 @@
       <select id="teFontSel" class="tb-select" aria-label="글꼴"></select>
       <div class="tb-size">
         <button type="button" id="teSizeDown" class="tb-btn" aria-label="글자 크기 줄이기">−</button>
-        <input id="teSizeInput" class="tb-num" type="number" min="6" max="96" step="1" value="12" aria-label="글자 크기" />
+        <input id="teSizeInput" class="tb-num" type="number" min="6" max="96" step="0.5" value="12" aria-label="글자 크기" />
         <button type="button" id="teSizeUp" class="tb-btn" aria-label="글자 크기 늘리기">+</button>
       </div>
       <button type="button" id="teBoldBtn" class="tb-btn tb-bold" aria-label="굵게" aria-pressed="false">B</button>
@@ -4814,14 +4814,38 @@
       return out.length ? out : [''];
     }
 
+    // 글꼴 이름에 굵기 표시가 있는지 (Bold, SemiBold, Heavy, Black, 700 ...). 'batang'·'symbol' 같은 단어에 걸리지 않게 본다
+    function teFontNameIsBold(name) {
+      const s = String(name || '').toLowerCase().replace(/^[a-z]{6}\+/, '');
+      if (!s) return false;
+      if (/bold|heavy|black/.test(s)) return true;
+      if (/(^|[^0-9])(700|800|900)([^0-9]|$)/.test(s)) return true;
+      if (/(^|[-_,\s])b($|[-_,\s])/.test(s)) return true;
+      return false;
+    }
+
     function teGuessFont(b) {
-      const fam = String(b.fam || '');
+      const raw = String(b.fam || '').toLowerCase();
       const hasKo = TE_LANG_RE.test(String(b.text || ''));
-      if (/mono|courier|consol|code/.test(fam)) return 'courier';
-      if (/serif|times|roman|myeongjo|batang|gungsuh/.test(fam) && !/sans-serif/.test(fam)) return hasKo ? 'serif' : 'times';
+      if (/mono|courier|consol|menlo|monaco/.test(raw)) return 'courier';
+      // 'sans-serif' 안의 'serif' 가 세리프로 잡히지 않게 먼저 떼어 낸다
+      const fam = raw.replace(/sans[-_\s]?serif/g, ' ');
+      // 한글 명조 계열
+      if (/(myeongjo|batang|gungsuh|ridibatang|joseon|notoserif|noto[_ ]serif|nanum[_ ]?myeongjo|kopub|hcr[_ ]?batang|전주|명조|바탕)/.test(fam)) return 'serif';
+      // 한글 고딕 계열
+      if (/(malgun|gulim|dotum|notosans|noto[_ ]sans|pretendard|nanum[_ ]?gothic|applegothic|applesdgothic|apple[_ ]sd|spoqa|sandoll|line[_ ]seed|맑은|굴림|돋움|고딕)/.test(fam)) return hasKo ? 'gothic' : 'helvetica';
+      // 라틴 세리프
+      if (/(times|roman|georgia|garamond|cambria|palatino|baskerville|bookman|minion|caslon|century|(^|[^a-z])serif([^a-z]|$))/.test(fam)) return hasKo ? 'serif' : 'times';
+      // 라틴 산세리프
+      if (/(helvetica|arial|verdana|tahoma|segoe|calibri|roboto|inter|lato|montserrat|open[_ ]sans|source[_ ]sans|ibm[_ ]?plex|poppins|(^|[^a-z])sans([^a-z]|$))/.test(raw)) return hasKo ? 'gothic' : 'helvetica';
       if (hasKo) return 'gothic';
       if (/serif/.test(fam)) return 'times';
       return 'helvetica';
+    }
+
+    function teRoundSize(v) {
+      const n = Number(v);
+      return Math.round((Number.isFinite(n) && n > 0 ? n : 12) * 10) / 10;
     }
 
     function teStyleChanged(b) {
@@ -5067,20 +5091,44 @@
         teNaturalVps.set(num, natVp);
         const content = await getTextContent(num);
         const styles = content.styles || {};
+        // PDF.js 가 읽어 둔 실제 글꼴 이름 (예: AAAAAA+NotoSansKR-Bold) — commonObjs 에서 꺼낸다
+        const fontMetaCache = new Map();
+        const fontMeta = async (fn) => {
+          if (fontMetaCache.has(fn)) return fontMetaCache.get(fn);
+          const st = styles[fn] || {};
+          let ob = null;
+          for (let i = 0; i < 10 && !ob; i++) {
+            try {
+              if (typeof page.commonObjs.has === 'function' && !page.commonObjs.has(fn)) ob = null;
+              else ob = page.commonObjs.get(fn);
+            } catch (e) { ob = null; }
+            if (!ob) await new Promise((r) => setTimeout(r, 30));
+          }
+          const realName = ob && typeof ob.name === 'string' ? ob.name : '';
+          const meta = {
+            name: realName,
+            bold: (ob && ob.bold === true) || teFontNameIsBold(realName),
+            fam: [st.fontFamily || '', fn || '', realName, (ob && ob.loadedName) || ''].join('|').toLowerCase()
+          };
+          fontMetaCache.set(fn, meta);
+          return meta;
+        };
         const raw = [];
-        (content.items || []).forEach((it) => {
-          if (!it || typeof it.str !== 'string' || !it.str.trim()) return;
+        for (const it of (content.items || [])) {
+          if (!it || typeof it.str !== 'string' || !it.str.trim()) continue;
           let m;
-          try { m = pdfjsLib.Util.transform(natVp.transform, it.transform); } catch (e) { return; }
-          const h = Math.max(4, it.height || Math.hypot(m[2], m[3]) || 10);
-          const st = styles[it.fontName] || {};
+          try { m = pdfjsLib.Util.transform(natVp.transform, it.transform); } catch (e) { continue; }
+          // 글자 크기는 변환 행렬의 세로 성분이 정확하다 (it.height 는 빠지거나 어긋날 때가 있다)
+          const mh = Math.hypot(m[2], m[3]) || Math.hypot(m[0], m[1]);
+          const h = Math.max(4, (Number.isFinite(mh) && mh > 0) ? mh : (it.height || 10));
+          const meta = await fontMeta(it.fontName);
           raw.push({
             str: it.str,
             x: m[4], x2: m[4] + Math.max(1, it.width || 0),
             base: m[5], top: m[5] - h * 0.86, bottom: m[5] + h * 0.22,
-            h, fam: String(st.fontFamily || '').toLowerCase() + '|' + String(it.fontName || '').toLowerCase()
+            h, fam: meta.fam, bold: meta.bold
           });
-        });
+        }
         if (!raw.length) return;
         // 1) 같은 줄의 조각들 묶기 (베이스라인이 가깝고 가로로 이어진 것)
         raw.sort((a, b) => a.base - b.base || a.x - b.x);
@@ -5107,7 +5155,19 @@
         // 2) 줄 정보 만들기
         const lineObjs = [];
         lines.forEach((ln) => {
-          const items = ln.items.sort((a, b) => a.x - b.x);
+          const sorted = ln.items.sort((a, b) => a.x - b.x || a.x2 - b.x2);
+          // 같은 자리에 같은 글자를 두 번 그린 '가짜 굵게' → 한 번만 남기고 굵게 표시
+          const items = [];
+          sorted.forEach((it) => {
+            const prev = items.length ? items[items.length - 1] : null;
+            if (prev && it.str === prev.str
+              && Math.abs(it.x - prev.x) <= Math.max(0.9, it.h * 0.15)
+              && Math.abs(it.x2 - prev.x2) <= Math.max(1.5, it.h * 0.3)) {
+              prev.bold = true;
+              return;
+            }
+            items.push(Object.assign({}, it));
+          });
           let text = '';
           let prevX2 = null;
           items.forEach((it) => {
@@ -5124,10 +5184,17 @@
           const hs = items.map((i) => i.h);
           const h = Math.max(...hs);
           const base = items.reduce((s, i) => s + i.base * i.h, 0) / items.reduce((s, i) => s + i.h, 0);
-          const famCount = {};
-          items.forEach((i) => { famCount[i.fam] = (famCount[i.fam] || 0) + 1; });
-          const fam = Object.keys(famCount).sort((a, b) => famCount[b] - famCount[a])[0] || '';
-          lineObjs.push({ text, x, x2, top, bottom, base, h, fam });
+          // 글꼴·굵기는 글자 수로 가중 투표
+          const famVotes = {};
+          let boldW = 0, totalW = 0;
+          items.forEach((i) => {
+            const w = Math.max(1, i.str.replace(/\s+/g, '').length);
+            famVotes[i.fam] = (famVotes[i.fam] || 0) + w;
+            if (i.bold) boldW += w;
+            totalW += w;
+          });
+          const fam = Object.keys(famVotes).sort((a, b) => famVotes[b] - famVotes[a])[0] || '';
+          lineObjs.push({ text, x, x2, top, bottom, base, h, fam, famVotes, boldW, totalW, bold: boldW * 2 > totalW });
         });
         // 3) 넓은 본문 줄들은 문단으로 묶기 (짧은 표 칸·목록 줄은 그대로 둔다)
         lineObjs.sort((a, b) => a.top - b.top || a.x - b.x);
@@ -5156,11 +5223,17 @@
               g.bottom = Math.max(g.bottom, ln.bottom);
               g.h = Math.max(g.h, ln.h);
               g.w = Math.max(g.w, ln.x2 - g.x);
+              Object.keys(ln.famVotes).forEach((k) => { g.famVotes[k] = (g.famVotes[k] || 0) + ln.famVotes[k]; });
+              g.boldW += ln.boldW;
+              g.totalW += ln.totalW;
               merged = true;
             }
           }
           if (!merged) {
-            groups.push({ lines: [ln], x: ln.x, x2: ln.x2, top: ln.top, bottom: ln.bottom, h: ln.h, w: ln.x2 - ln.x, text: ln.text, fam: ln.fam });
+            groups.push({
+              lines: [ln], x: ln.x, x2: ln.x2, top: ln.top, bottom: ln.bottom, h: ln.h, w: ln.x2 - ln.x,
+              text: ln.text, fam: ln.fam, famVotes: Object.assign({}, ln.famVotes), boldW: ln.boldW, totalW: ln.totalW
+            });
           }
         });
         const added = [];
@@ -5171,11 +5244,14 @@
             const span = (g.lines[g.lines.length - 1].base - first.base) / (g.lines.length - 1);
             lhRatio = clampNum(span / Math.max(4, g.h), 1.02, 2.4);
           }
+          const fam = Object.keys(g.famVotes).sort((a, b) => g.famVotes[b] - g.famVotes[a])[0] || g.fam;
+          const bold = g.boldW * 2 > g.totalW;
           const b = teMakeBlock(num, {
             x: g.x, y: g.top, w: Math.max(2, g.w), h: Math.max(2, g.bottom - g.top),
             baselineY: first.base, fontSize: g.h, lhRatio,
-            text: g.text, origText: g.text, fam: g.fam,
-            font: teGuessFont({ fam: g.fam, text: g.text })
+            text: g.text, origText: g.text, fam,
+            font: teGuessFont({ fam, text: g.text }),
+            bold
           });
           added.push(b);
         });
@@ -5204,7 +5280,7 @@
       b._preEditText = b.text;
       teSyncControlsFromBlock(b);
       teEnsurePreviewFont(b.font).then(() => {
-        if (teEditingId === b.id) teRenderPage(b.page, pageCards[b.page - 1]);
+        if (teEditingId === b.id) teRefreshEditingUI(b);
       });
       teRenderPage(b.page, card);
       const ov = teOverlayFor(card);
@@ -5291,7 +5367,7 @@
       }
       if (pageCards[b.page - 1]) teRenderPage(b.page, pageCards[b.page - 1]);
       if (!removed) {
-        tePrefs = { font: b.font, size: Math.round(Number(b.fontSize) || 12), bold: !!b.bold, color: b.color || '#111111' };
+        tePrefs = { font: b.font, size: teRoundSize(b.fontSize), bold: !!b.bold, color: b.color || '#111111' };
         teSyncControlsUi();
       }
       teUpdateSaveState();
@@ -5301,7 +5377,7 @@
     function teSyncControlsFromBlock(b) {
       tePrefs = {
         font: (TE_FONTS[b.font] || teCustomFonts.some((f) => f.key === b.font)) ? b.font : 'gothic',
-        size: Math.round(Number(b.fontSize) || 12),
+        size: teRoundSize(b.fontSize),
         bold: !!b.bold,
         color: /^#[0-9a-f]{6}$/i.test(String(b.color || '')) ? b.color : '#111111'
       };
@@ -5359,7 +5435,7 @@
       const b = teBlocks.find((x) => x.id === teSelectedId);
       if (b) {
         if (kind === 'font') { b.font = tePrefs.font; teEnsurePreviewFont(b.font).then(() => teRefreshEditingUI(b)); }
-        else if (kind === 'size') b.fontSize = clampNum(tePrefs.size, 6, 96);
+        else if (kind === 'size') b.fontSize = Math.round(clampNum(tePrefs.size, 6, 96) * 10) / 10;
         else if (kind === 'bold') b.bold = !!tePrefs.bold;
         else if (kind === 'color') b.color = tePrefs.color;
         teRefreshEditingUI(b);
@@ -5707,14 +5783,14 @@
       teControlChanged('font', true);
     });
     function teSetSize(n) {
-      tePrefs.size = clampNum(Math.round(Number(n) || 12), 6, 96);
+      tePrefs.size = clampNum(Math.round((Number(n) || 12) * 10) / 10, 6, 96);
       const si = el('teSizeInput');
       if (si) si.value = String(tePrefs.size);
       teControlChanged('size', true);
     }
     el('teSizeInput').addEventListener('input', (e) => {
       const v = Number(e.target.value);
-      if (Number.isFinite(v) && v >= 6 && v <= 96) { tePrefs.size = Math.round(v); teControlChanged('size'); }
+      if (Number.isFinite(v) && v >= 6 && v <= 96) { tePrefs.size = Math.round(v * 10) / 10; teControlChanged('size'); }
     });
     el('teSizeInput').addEventListener('change', (e) => teSetSize(e.target.value));
     el('teSizeDown').addEventListener('click', () => teSetSize(tePrefs.size - 1));
