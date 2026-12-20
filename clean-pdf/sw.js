@@ -1,4 +1,4 @@
-const CACHE = 'pdf-viewer-v33';
+const CACHE = 'pdf-viewer-v34';
 const SHARE_CACHE = 'pdf-viewer-share';
 const ASSETS = [
   './',
