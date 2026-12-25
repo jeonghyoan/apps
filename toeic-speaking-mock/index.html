@@ -529,6 +529,17 @@ table.sched td.time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gem-run-status:empty { display: none; }
 .gem-run-status[data-state="err"] { color: var(--danger); }
 .gem-run-status[data-state="ok"] { color: var(--accent); }
+.gem-prog { display: flex; flex-direction: column; gap: 8px; }
+.gem-prog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.gem-prog-step { font-size: 14px; font-weight: 600; color: var(--ink); min-width: 0; }
+.gem-prog-eta { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.gem-prog-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.gem-prog-bar i { display: block; height: 100%; width: 0%; background: var(--accent); border-radius: 4px; transition: width .5s ease; }
+.gem-run-actions { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+.gem-run-actions .btn-primary { flex: 1 1 180px; }
+.gem-run-actions .btn-secondary { flex: 0 0 auto; }
+.gem-run-hint { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.gem-run-card.is-graded .gem-run-hint { flex-basis: 100%; }
 
 /* question accordion */
 .result-questions-block .block-title { margin-bottom: 8px; }
@@ -2594,7 +2605,8 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
       const attempt = readJSON('ts_attempt_' + graded.id, null) || graded;
       const ev = normalizeEval(readEval(graded.id), attempt);
       let html = `<button type="button" class="eval-card" data-open-result="${esc(graded.id)}">`;
-      html += `<div class="eval-card-top"><span class="eval-card-label">${ev.engine === 'gemini' ? 'Gemini AI 음성 채점' : '공식 기준 채점'}</span>${ev.grade ? `<span class="grade-pill">${esc(ev.grade)}</span>` : ''}</div>`;
+      const evSilent = ev.engine === 'silence';
+      html += `<div class="eval-card-top"><span class="eval-card-label">${evSilent ? '음성 감지 실패 · 판정 불가' : (ev.engine === 'gemini' ? 'Gemini AI 음성 채점' : '공식 기준 채점')}</span>${(!evSilent && ev.grade) ? `<span class="grade-pill">${esc(ev.grade)}</span>` : ''}</div>`;
       if (ev.score !== null) html += `<div class="eval-score-row"><span class="eval-score">${esc(ev.score)}</span><span class="eval-unit">/ 200</span></div>`;
       html += `<div class="eval-meta">${esc(attemptSetLabel({ set: attempt.set || graded.set || '', set_name: attempt.set_name || graded.set_name || '' }))} · ${esc(modeLabel(String(attempt.mode || graded.mode || 'full')))} · ${esc(fmtDate(graded.finished_at || graded.started_at))}</div>`;
       if (ev.summary) html += `<p class="eval-summary">${esc(ev.summary)}</p>`;
@@ -2630,6 +2642,7 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
   }
 
   function showHome() {
+    if (gemState.running) cancelGeminiGrading();
     releaseMic();
     state.session = null;
     state.result = null;
@@ -3293,6 +3306,7 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
       if (typeof p === 'string') { out.questions[n] = { feedback: p, corrected: '', upgraded: '', score: null, max: null, transcript: '', pronunciation: '', intonation: '', fluency: '', part: null }; return; }
       if (!p || typeof p !== 'object') return;
       out.questions[n] = {
+        silent: p.silent === true,
         score: num(p.score != null ? p.score : p.points),
         max: num(p.max != null ? p.max : p.max_score),
         part: p.part != null ? parseQNum(p.part) : null,
@@ -3388,7 +3402,8 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
     const packAttempt = isPackKey(attempt.set);
     const drillPart = attempt.drill_part ? Number(attempt.drill_part) : null;
     const isGem = !!(ev && ev.engine === 'gemini');
-    const gradeLabel = ev ? (isGem ? 'AI 채점 완료' : '채점 완료') : '채점 전';
+    const isSilentEval = !!(ev && ev.engine === 'silence');
+    const gradeLabel = ev ? (isSilentEval ? '판정 불가 (무음)' : (isGem ? 'AI 채점 완료' : '채점 완료')) : '채점 전';
 
     // summary card
     $('result-head').innerHTML = `
@@ -3408,14 +3423,15 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
     if (ev) {
       let html = `<div class="eval-block">`;
       html += `<div class="eval-top"><div>`;
-      html += `<div class="eval-kicker">${isGem ? 'Gemini AI 음성 채점' : '공식 기준 채점'}</div>`;
+      html += `<div class="eval-kicker">${isSilentEval ? '음성 감지 실패 · 채점 안 함' : (isGem ? 'Gemini AI 음성 채점' : '공식 기준 채점')}</div>`;
       if (ev.score !== null) html += `<div class="eval-score-line"><span class="eval-score-big">${esc(ev.score)}</span><span class="eval-unit-big">/ 200</span></div>`;
       html += `</div><div>`;
       if (ev.grade) html += `<div class="eval-grade-big">${esc(ev.grade)}</div>`;
       const gn = gradeName(ev.grade);
-      html += `<div class="eval-grade-sub">${ev.level ? `Level ${esc(ev.level)}` : ''}${ev.level && gn ? ' · ' : ''}${esc(gn)}</div>`;
+      if (isSilentEval) html += `<div class="eval-grade-sub">음성이 감지되지 않았어요</div>`;
+      else html += `<div class="eval-grade-sub">${ev.level ? `Level ${esc(ev.level)}` : ''}${ev.level && gn ? ' · ' : ''}${esc(gn)}</div>`;
       html += `</div></div>`;
-      if (ev.raw_score !== null && ev.raw_max) html += `<div class="eval-raw">원점수 ${esc(ev.raw_score)} / ${esc(ev.raw_max)}</div>`;
+      if (!isSilentEval && ev.raw_score !== null && ev.raw_max) html += `<div class="eval-raw">원점수 ${esc(ev.raw_score)} / ${esc(ev.raw_max)}</div>`;
       if (ev.summary) html += `<p class="eval-summary">${esc(ev.summary)}</p>`;
 
       if (ev.delivery && (ev.delivery.pronunciation || ev.delivery.intonation || ev.delivery.fluency)) {
@@ -3427,7 +3443,7 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
       }
 
       const pKeys = Object.keys(ev.parts).map(Number).filter(function (n) { return n >= 1 && n <= 5; }).sort(function (a, b) { return a - b; });
-      if (pKeys.length) {
+      if (pKeys.length && !isSilentEval) {
         html += `<div class="parts">`;
         pKeys.forEach(function (pn) {
           const p = ev.parts[pn];
@@ -3440,7 +3456,9 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
         });
         html += `</div>`;
       }
-      const note = (isGem ? 'Gemini가 실제 녹음을 듣고 ETS 2022 개정 기준으로 추정 채점했어요' : '음성 인식 텍스트 기반 채점이라 발음·억양·휴지 속도는 제외했어요') + '. 예상 환산 점수는 10점 단위 추정값이에요.';
+      const note = isSilentEval
+        ? (ev.note || '실제 음성이 거의 녹음되지 않아 Gemini AI 채점을 하지 않았어요. 마이크나 이어폰을 확인한 뒤 다시 녹음해 주세요.')
+        : (isGem ? 'Gemini가 실제 녹음을 듣고 ETS 2022 개정 기준으로 추정 채점했어요' : '음성 인식 텍스트 기반 채점이라 발음·억양·휴지 속도는 제외했어요') + '. 예상 환산 점수는 10점 단위 추정값이에요.';
       html += `<p class="eval-note">${esc(note)}${isGem && ev.model ? ' 모델: ' + esc(ev.model) : ''}${ev.graded_at ? ' · ' + esc(fmtDate(ev.graded_at)) : ''}</p>`;
       html += `</div>`;
       evalWrap.innerHTML = html;
@@ -3454,14 +3472,17 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
       const qdef = resolveQdef(attempt, aq, setDef) || { model: [], template: [], tips: [], type: aq.type, partName: aq.partName || '' };
       const qlabel = drillPart ? ('P' + drillPart + '-' + aq.q) : ('Q' + aq.q);
       const evq = ev && ev.questions ? ev.questions[aq.q] : null;
-      const scoreBadge = evq && evq.score !== null && evq.score !== undefined
+      const silentQ = !!(evq && evq.silent);
+      const scoreBadge = (evq && !silentQ && evq.score !== null && evq.score !== undefined)
         ? `<span class="score-badge">${esc(evq.score)} / ${esc(evq.max || aq.max || qMaxDefault(aq.q))}</span>` : '';
       const recBucket = recordings[attempt.id] || {};
       const rec = recBucket[i];
       const recMs = rec ? (rec.ms || 0) : (aq.rec_ms != null ? aq.rec_ms : null);
       const recSec = recMs != null ? Math.max(1, Math.round(recMs / 1000)) : null;
       const durText = recMs != null ? ('녹음 ' + recSec + '초') : '녹음 없음';
-      const shortWarn = (recMs != null && recMs < 3000) ? `<span class="warn-badge">녹음이 너무 짧아요</span>` : '';
+      const shortWarn = silentQ
+        ? `<span class="warn-badge">음성 없음 · 마이크 확인</span>`
+        : ((recMs != null && recMs < 3000) ? `<span class="warn-badge">녹음이 너무 짧아요</span>` : '');
       let status;
       if (aq.answer && aq.answer.trim()) status = '메모 ' + aq.answer.trim().length + '자';
       else if (rec || aq.recorded) status = '녹음됨';
@@ -3493,10 +3514,11 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
 
       let fbHTML = '';
       if (evq) {
+        const trLabel = silentQ ? '녹음 상태' : '실제 들린 전사 (Gemini)';
         if (evq.transcript) {
-          fbHTML += `<div class="fb fb-transcript"><div class="fb-label">실제 들린 전사 (Gemini)</div><div class="fb-text en">${esc(evq.transcript)}</div></div>`;
+          fbHTML += `<div class="fb fb-transcript"><div class="fb-label">${trLabel}</div><div class="fb-text en">${esc(evq.transcript)}</div></div>`;
         } else if (evq.score !== null && (evq.pronunciation || evq.intonation || evq.fluency || evq.feedback)) {
-          fbHTML += `<div class="fb fb-transcript"><div class="fb-label">실제 들린 전사 (Gemini)</div><div class="fb-text">뚜렷하게 인식된 발화가 없어요.</div></div>`;
+          fbHTML += `<div class="fb fb-transcript"><div class="fb-label">${trLabel}</div><div class="fb-text">뚜렷하게 인식된 발화가 없어요.</div></div>`;
         }
         const dRows = [];
         if (evq.pronunciation) dRows.push(`<div class="deliv-row"><span class="deliv-key">발음</span><span class="deliv-val">${esc(evq.pronunciation)}</span></div>`);
@@ -4055,8 +4077,22 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
   const GEM_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
   const GEM_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   const GEM_SPLIT_DEFAULT = 15 * 1024 * 1024;
-  const GEM_MAX_OUTPUT = 16384;
-  const gemState = { running: false, error: '', status: '', mode: '' };
+  const GEM_MAX_OUTPUT = 32768;
+  const GEM_TIMEOUT_DEFAULT = 90000;
+  const GEM_HINT_MODEL = '응답이 지연되면 설정에서 Gemini 3.6 Flash 또는 3.5 Flash-Lite로 바꿔 보세요.';
+  const SILENT_TRANSCRIPT = '(음성이 감지되지 않았습니다)';
+  const SILENT_FEEDBACK = '소리가 거의 녹음되지 않았어요. 마이크나 이어폰 연결을 확인한 뒤 다시 녹음해 주세요.';
+  const SILENT_ALL_MSG = '음성이 감지되지 않았어요. 마이크나 이어폰이 연결되어 있는지 확인하고 다시 녹음해 주세요.';
+  const SILENT_ALL_SHORT = '음성이 감지되지 않았어요';
+  // 클라이언트 무음 감지 기준 (Web Audio 디코드 기반). 셋 중 하나라도 해당하면 무음 처리.
+  const GEM_SILENCE = { peak: 0.015, rms: 0.0025, activeSec: 0.35, frameSec: 0.02, frameRms: 0.01 };
+  const gemSilenceCache = new WeakMap();
+  const gemState = {
+    running: false, error: '', status: '', mode: '', notice: '', hint: '',
+    phase: '', step: '', eta: '', progress: 0, creepCap: 0,
+    prepDone: 0, prepTotal: 0,
+    abort: null, cancelled: false, timedOut: false, tickId: 0
+  };
 
   function getGemKey() { const k = lsGet('ts_gemini_api_key'); return k ? String(k).trim() : ''; }
   function getGemModel() { const m = lsGet('ts_gemini_model'); return (m && GEM_MODELS.indexOf(m) >= 0) ? m : GEM_DEFAULT_MODEL; }
@@ -4192,6 +4228,10 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
   /* ---------------- 채점 프롬프트 (ETS 2022 개정 기준) ---------------- */
   function gemCriteriaText() {
     return [
+      '[CRITICAL ANTI-HALLUCINATION RULE — 최우선 규칙]',
+      'Evaluate ONLY the actual human speech present in each attached audio file. Do NOT read the question/prompt, the passage, the photo, the table, or sample answers and pretend the user said them. If an audio clip is silent, blank, only background noise, unintelligible, or contains no English speech, you MUST return score: 0, transcript: "" (empty string), and state in Korean feedback that no English speech was detected. NEVER award AH/AL or positive points for missing, silent, or blank audio.',
+      '[환각 금지 규칙 — 반드시 지킬 것] 첨부된 오디오에서 실제로 들리는 사람의 말만 평가하라. 질문·지문·사진·도표·모범답안을 읽고 응시자가 말한 것처럼 지어내지 말 것. 오디오가 무음·빈 파일·배경 소음뿐·알아들을 수 없음·영어 발화 없음이면 반드시 score 0, transcript ""(빈 문자열), 한국어 피드백에 "영어 음성이 감지되지 않았습니다"라고 적어라. 누락·무음·빈 오디오에 AH/AL이나 양의 점수, 지어낸 전사를 절대 주지 말 것. 오디오 첨부가 없고 텍스트 답변도 없으면 미응답(0점)으로 처리하라.',
+      '',
       '당신은 ETS·한국토익위원회 토익스피킹(TOEIC Speaking) 2022년 개정 공식 채점 기준에 정통한 채점관이다. 아래 응시자의 문항별 답변을 냉정하고 구체적으로 채점하라.',
       '음성이 첨부된 문항은 반드시 그 오디오를 직접 들어서 발음·억양·강세·유창성·내용을 평가하라. 전사만 보고 추측하지 말 것.',
       '',
@@ -4254,6 +4294,7 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
   }
   function gemSynthesisPrompt() {
     return [
+      '[CRITICAL ANTI-HALLUCINATION RULE] Summarize ONLY the grading results given below. Do NOT invent transcripts, scores, or answers for questions that are not present. [환각 금지] 아래 부분 채점 결과에 없는 내용은 지어내지 마라.',
       '[종합 총평 요청] 아래는 한 응시자의 토익스피킹 파트별·문항별 채점 결과다.',
       '이를 종합해 (1) 전체 총평 summary(한국어 3~5문장: 점수대의 핵심 이유, 강점, 가장 먼저 고칠 점)와',
       '(2) 전달력 요약 delivery(pronunciation 발음 / intonation 억양·강세 / fluency 유창성·휴지·속도)를 JSON으로만 답하라.',
@@ -4282,32 +4323,85 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
     if (a >= 0 && b > a) { try { const v = JSON.parse(t.slice(a, b + 1)); return (v && typeof v === 'object') ? v : null; } catch (e) {} }
     return null;
   }
+  function gemGenConfig(model) {
+    // 공식 문서 기준(2026-12): Gemini 3.x는 thinking이 기본 켜짐이고 생각 토큰도 maxOutputTokens에 포함된다.
+    // gemini-3.8-flash는 LOW/MEDIUM/HIGH만 지원(MINIMAL은 오류), 3.6 Flash도 LOW 지원.
+    // 3.5 Flash-Lite는 기본이 MINIMAL이라 thinking 설정을 넣지 않는다.
+    const cfg = { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: GEM_MAX_OUTPUT };
+    if (model === 'gemini-3.8-flash' || model === 'gemini-3.6-flash') cfg.thinkingConfig = { thinkingLevel: 'low' };
+    return cfg;
+  }
+  function gemTimeoutMs() {
+    const v = (typeof window.TS_GEMINI_TIMEOUT_MS === 'number' && window.TS_GEMINI_TIMEOUT_MS > 0) ? window.TS_GEMINI_TIMEOUT_MS : GEM_TIMEOUT_DEFAULT;
+    return v;
+  }
+  function gemTimeoutMessage() {
+    const sec = Math.max(1, Math.round(gemTimeoutMs() / 1000));
+    return 'Gemini 응답이 ' + sec + '초 안에 오지 않아 채점을 멈췄어요. 잠시 후 다시 시도해 주세요.';
+  }
+  function gemCancelError() {
+    const err = new Error('채점을 취소했어요.');
+    err.cancelled = true;
+    return err;
+  }
   async function callGemini(key, model, parts) {
+    const ms = gemTimeoutMs();
+    const ctrl = gemState.abort;
+    let timedOut = false;
+    const timerId = setTimeout(function () {
+      timedOut = true;
+      gemState.timedOut = true;
+      try { if (ctrl) ctrl.abort(); } catch (e) {}
+    }, ms);
+    const isTimeout = function () { return timedOut || gemState.timedOut; };
     let res;
     try {
       res = await fetch(gemEndpoint(model), {
         method: 'POST',
         headers: gemHeaders(key),
+        signal: ctrl ? ctrl.signal : undefined,
         body: JSON.stringify({
           contents: [{ role: 'user', parts: parts }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: GEM_MAX_OUTPUT }
+          generationConfig: gemGenConfig(model)
         })
       });
     } catch (e) {
-      throw new Error('네트워크 연결을 확인하고 다시 시도해 주세요.');
+      clearTimeout(timerId);
+      if (isTimeout()) { const err = new Error(gemTimeoutMessage()); err.timeout = true; err.hintable = true; throw err; }
+      if (gemState.cancelled || (e && e.name === 'AbortError')) throw gemCancelError();
+      const err = new Error('네트워크 연결을 확인하고 다시 시도해 주세요.'); err.hintable = true; throw err;
     }
     if (!res.ok) {
+      clearTimeout(timerId);
       const info = await gemReadError(res);
       const err = new Error(gemErrorMessage(res.status, info));
       err.httpCode = res.status;
+      err.infoMsg = (info && info.msg) || '';
+      if (res.status === 429 || res.status >= 500) err.hintable = true;
+      if (res.status === 413 || (res.status === 400 && /too large|exceed|payload|size|length/i.test(err.infoMsg) && !/API key/i.test(err.infoMsg))) err.fallbackSplit = true;
       throw err;
     }
     let data;
-    try { data = await res.json(); } catch (e) { throw new Error('Gemini 응답을 읽지 못했어요. 다시 시도해 주세요.'); }
+    try {
+      data = await res.json();
+    } catch (e) {
+      clearTimeout(timerId);
+      if (isTimeout()) { const err = new Error(gemTimeoutMessage()); err.timeout = true; err.hintable = true; throw err; }
+      if (gemState.cancelled || (e && e.name === 'AbortError')) throw gemCancelError();
+      throw new Error('Gemini 응답을 읽지 못했어요. 다시 시도해 주세요.');
+    }
+    clearTimeout(timerId);
+    if (gemState.cancelled) throw gemCancelError();
+    if (isTimeout()) { const err = new Error(gemTimeoutMessage()); err.timeout = true; err.hintable = true; throw err; }
     const ex = gemExtractText(data);
     if (ex.blocked) throw new Error('안전 필터로 응답이 차단됐어요. 잠시 후 다시 시도해 주세요.');
     const obj = gemParseJson(ex.text);
-    if (!obj) throw new Error(ex.reason === 'MAX_TOKENS' ? '응답이 길어 중간에 잘렸어요. 다시 시도해 주세요.' : '채점 결과를 해석하지 못했어요. 다시 시도해 주세요.');
+    if (!obj) {
+      const err = new Error(ex.reason === 'MAX_TOKENS' ? '응답이 길어 중간에 잘렸어요. 다시 시도해 주세요.' : '채점 결과를 해석하지 못했어요. 다시 시도해 주세요.');
+      err.truncated = true;
+      err.fallbackSplit = true;
+      throw err;
+    }
     return { obj: obj, text: ex.text };
   }
 
@@ -4384,17 +4478,159 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
     });
     return n;
   }
-  async function gemPartsForItems(items) {
-    const parts = [];
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      parts.push({ text: '\n\n========== 문항 ==========\n' + gemItemText(it) });
-      if (it.rec && it.rec.blob) {
-        const data = await blobToBase64(it.rec.blob);
-        parts.push({ inlineData: { mimeType: pureMime(it.rec), data: data } });
+  function gemSilenceCheckEnabled() {
+    // 테스트 전용 훅. 실제 사용에서는 항상 켜져 있다.
+    return !window.TS_DISABLE_SILENCE_CHECK;
+  }
+  function gemAnalyzeBlob(blob) {
+    // 녹음 Blob을 Web Audio로 디코드해 무음 여부를 판정한다.
+    // 디코드 실패(합성/mock blob 등)는 통과(무음 아님)로 처리한다.
+    if (!blob) return Promise.resolve({ silent: false, decoded: false, reason: 'noblob' });
+    if (gemSilenceCache.has(blob)) return gemSilenceCache.get(blob);
+    const p = (async function () {
+      let ab = null;
+      try { ab = await blob.arrayBuffer(); } catch (e) { return { silent: false, decoded: false, reason: 'read' }; }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return { silent: false, decoded: false, reason: 'noaudio' };
+      let ac = null;
+      try {
+        ac = new AC();
+        const buf = await ac.decodeAudioData(ab.slice(0));
+        const chans = [];
+        for (let c = 0; c < buf.numberOfChannels; c++) chans.push(buf.getChannelData(c));
+        const n = buf.length;
+        if (!n) return { silent: true, decoded: true, peak: 0, rms: 0, activeSec: 0, duration: 0 };
+        let peak = 0, sum = 0;
+        for (let c = 0; c < chans.length; c++) {
+          const d = chans[c];
+          for (let i = 0; i < n; i++) { const v = d[i]; const a = v < 0 ? -v : v; if (a > peak) peak = a; sum += v * v; }
+        }
+        const rms = Math.sqrt(sum / (n * chans.length));
+        const sr = buf.sampleRate || 44100;
+        const fl = Math.max(1, Math.round(sr * GEM_SILENCE.frameSec));
+        let active = 0;
+        const d0 = chans[0];
+        for (let i = 0; i + fl <= n; i += fl) {
+          let s = 0;
+          for (let j = 0; j < fl; j++) { const v = d0[i + j]; s += v * v; }
+          if (Math.sqrt(s / fl) > GEM_SILENCE.frameRms) active++;
+        }
+        const activeSec = active * GEM_SILENCE.frameSec;
+        const duration = buf.duration || (n / sr);
+        const silent = peak < GEM_SILENCE.peak || rms < GEM_SILENCE.rms || activeSec < GEM_SILENCE.activeSec;
+        return { silent: silent, decoded: true, peak: peak, rms: rms, activeSec: activeSec, duration: duration };
+      } catch (e) {
+        return { silent: false, decoded: false, reason: 'decode' };
+      } finally {
+        try { if (ac && ac.close) ac.close(); } catch (e) {}
       }
+    })();
+    gemSilenceCache.set(blob, p);
+    return p;
+  }
+  async function gemPrepareAll(items) {
+    // 1단계: 녹음마다 무음 검사 + 전송용 base64 준비. 무음 문항은 Gemini로 보내지 않는다.
+    const partsByIndex = {};
+    for (let k = 0; k < items.length; k++) {
+      if (gemState.cancelled) throw gemCancelError();
+      const it = items[k];
+      it.silent = false;
+      it.silence = null;
+      if (it.rec && it.rec.blob && gemSilenceCheckEnabled()) {
+        const a = await gemAnalyzeBlob(it.rec.blob);
+        if (gemState.cancelled) throw gemCancelError();
+        if (a && a.silent) { it.silent = true; it.silence = a; }
+      }
+      if (!it.silent) {
+        const arr = [{ text: '\n\n========== 문항 ==========\n' + gemItemText(it) }];
+        if (it.rec && it.rec.blob) {
+          const data = await blobToBase64(it.rec.blob);
+          if (gemState.cancelled) throw gemCancelError();
+          arr.push({ inlineData: { mimeType: pureMime(it.rec), data: data } });
+        }
+        partsByIndex[it.i] = arr;
+      }
+      gemState.prepDone = k + 1;
+      gemState.step = '1/3 녹음 파일 준비 중… (' + gemState.prepDone + '/' + gemState.prepTotal + ')';
+      gemState.progress = Math.max(gemState.progress, 5 + (10 * gemState.prepDone) / gemState.prepTotal);
+      gemUpdateProgressDom();
     }
-    return parts;
+    return partsByIndex;
+  }
+  function gemFlattenParts(prepared, items) {
+    const out = [];
+    items.forEach(function (it) { (prepared[it.i] || []).forEach(function (p) { out.push(p); }); });
+    return out;
+  }
+  function gemPartGroups(items) {
+    const byPart = {};
+    items.forEach(function (it) {
+      const p = it.aq.part || qPartDefault(it.aq.q);
+      (byPart[p] || (byPart[p] = [])).push(it);
+    });
+    return Object.keys(byPart).map(Number).sort(function (a, b) { return a - b; }).map(function (p) { return { part: p, items: byPart[p] }; });
+  }
+  function buildSilentEval(items, model) {
+    // 모든 시도 문항이 무음일 때 Gemini를 부르지 않고 만드는 결과 (0 / 200 · 판정 불가).
+    const qs = [];
+    const byPart = {};
+    items.forEach(function (it) {
+      const n = it.aq.q;
+      const part = it.aq.part || qPartDefault(n);
+      const m = num(it.aq.max);
+      const max = (m !== null && m !== undefined) ? m : qMaxDefault(n);
+      qs.push({ q: n, part: part, score: 0, max: max, transcript: SILENT_TRANSCRIPT, pronunciation: '', intonation: '', fluency: '', feedback: SILENT_FEEDBACK, corrected: '', upgraded: '', silent: true });
+      if (!byPart[part]) byPart[part] = { max: 0 };
+      byPart[part].max += max;
+    });
+    qs.sort(function (a, b) { return a.q - b.q; });
+    const parts = Object.keys(byPart).map(Number).sort(function (a, b) { return a - b; }).map(function (pn) {
+      return { part: pn, score: 0, max: byPart[pn].max, comment: '음성이 감지되지 않아 평가하지 않았어요.' };
+    });
+    const rawMax = qs.reduce(function (a, q) { return a + q.max; }, 0);
+    return {
+      engine: 'silence', model: model || '', graded_at: new Date().toISOString(),
+      score: 0, grade: '판정 불가', level: '', raw_score: 0, raw_max: rawMax,
+      summary: SILENT_ALL_MSG, delivery: { pronunciation: '', intonation: '', fluency: '' },
+      parts: parts, questions: qs, silent_count: qs.length,
+      note: '실제 음성이 거의 녹음되지 않아 Gemini AI 채점을 하지 않았어요. 마이크나 이어폰을 확인한 뒤 다시 녹음해 주세요.'
+    };
+  }
+  function applySilentItems(finalObj, items) {
+    // 일부만 무음인 경우: 무음 문항은 Gemini 응답을 버리고 0점·무음 안내로 덮어쓰고, 합계·등급을 다시 계산한다.
+    const silentByQ = {};
+    items.forEach(function (it) { if (it.silent) silentByQ[it.aq.q] = it; });
+    if (!Object.keys(silentByQ).length) return finalObj;
+    (finalObj.questions || []).forEach(function (q) {
+      if (!silentByQ[q.q]) return;
+      q.score = 0;
+      q.transcript = SILENT_TRANSCRIPT;
+      q.pronunciation = ''; q.intonation = ''; q.fluency = '';
+      q.feedback = SILENT_FEEDBACK;
+      q.corrected = ''; q.upgraded = '';
+      q.silent = true;
+    });
+    const qList = finalObj.questions || [];
+    const rawScore = qList.reduce(function (a, q) { return a + (q.score || 0); }, 0);
+    const rawMax = qList.reduce(function (a, q) { return a + (q.max || 0); }, 0);
+    let score = rawMax > 0 ? Math.round(((rawScore / rawMax) * 200) / 10) * 10 : null;
+    if (score !== null) score = Math.max(0, Math.min(200, score));
+    finalObj.raw_score = rawScore;
+    finalObj.raw_max = rawMax;
+    finalObj.score = score;
+    if (score !== null) finalObj.grade = gradeForScore(score);
+    finalObj.level = (score !== null) ? String(levelForScore(score)) : '';
+    (finalObj.parts || []).forEach(function (p) {
+      const own = qList.filter(function (q) { return (q.part || qPartDefault(q.q)) === p.part; });
+      if (own.length) {
+        p.score = own.reduce(function (a, q) { return a + (q.score || 0); }, 0);
+        p.max = own.reduce(function (a, q) { return a + (q.max || 0); }, 0);
+        if (own.every(function (q) { return q.silent; })) p.comment = '이 파트는 음성이 감지되지 않아 평가하지 않았어요.';
+        else if (own.some(function (q) { return q.silent; })) p.comment = ((p.comment ? p.comment + ' ' : '') + '일부 문항은 음성이 감지되지 않아 0점 처리했어요.').trim();
+      }
+    });
+    finalObj.silent_count = Object.keys(silentByQ).length;
+    return finalObj;
   }
 
   /* ---------------- 결과 정규화 ---------------- */
@@ -4508,22 +4744,89 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
     };
   }
 
-  async function gemSplitGrade(key, model, items) {
-    const byPart = {};
-    items.forEach(function (it) {
-      const p = it.aq.part || qPartDefault(it.aq.q);
-      (byPart[p] || (byPart[p] = [])).push(it);
-    });
-    const groups = Object.keys(byPart).map(Number).sort(function (a, b) { return a - b; }).map(function (p) { return { part: p, items: byPart[p] }; });
+  /* ---------------- 채점 진행 UI (단계·예상 소요 시간·진행 막대) ---------------- */
+  function gemStopTick() {
+    if (gemState.tickId) { clearInterval(gemState.tickId); gemState.tickId = 0; }
+  }
+  function gemStartTick() {
+    gemStopTick();
+    gemState.tickId = setInterval(function () {
+      if (!gemState.running) { gemStopTick(); return; }
+      // Gemini 응답을 기다리는 동안 막대를 상한까지만 천천히 채운다 (숫자 %는 표시하지 않음).
+      if (gemState.phase === 'gemini' && gemState.creepCap > gemState.progress) {
+        gemState.progress = Math.min(gemState.creepCap, gemState.progress + Math.max(0.3, (gemState.creepCap - gemState.progress) * 0.03));
+        gemUpdateProgressDom();
+      }
+    }, 1000);
+  }
+  function gemUpdateProgressDom() {
+    const step = $('gem-prog-step'); if (step) step.textContent = gemState.step || '';
+    const eta = $('gem-prog-eta'); if (eta) eta.textContent = gemState.eta || '';
+    const fill = $('gem-prog-fill'); if (fill) fill.style.width = Math.max(0, Math.min(100, gemState.progress || 0)) + '%';
+    const bar = $('gem-prog-bar'); if (bar) { bar.setAttribute('aria-valuenow', String(Math.round(gemState.progress || 0))); bar.setAttribute('aria-valuetext', gemState.step || ''); }
+  }
+  function gemEtaBase(n) {
+    if (n <= 3) return [10, 20];
+    if (n <= 6) return [15, 30];
+    return [25, 60];
+  }
+  function gemEtaText(n, frac) {
+    const base = gemEtaBase(n);
+    const f = Math.max(0.34, Math.min(1, frac));
+    const lo = Math.max(5, Math.round(base[0] * f / 5) * 5);
+    const hi = Math.max(lo + 5, Math.round(base[1] * f / 5) * 5);
+    return '예상 소요 시간: 약 ' + lo + '~' + hi + '초';
+  }
+  function gemResetRun() {
+    gemStopTick();
+    gemState.running = false;
+    gemState.abort = null;
+    gemState.cancelled = false;
+    gemState.timedOut = false;
+    gemState.phase = '';
+    gemState.step = '';
+    gemState.eta = '';
+    gemState.progress = 0;
+    gemState.creepCap = 0;
+    gemState.prepDone = 0;
+    gemState.prepTotal = 0;
+  }
+  function cancelGeminiGrading() {
+    if (!gemState.running) return;
+    gemState.cancelled = true;
+    try { if (gemState.abort) gemState.abort.abort(); } catch (e) {}
+  }
+
+  async function gemGradeFull(key, model, items, prepared, attempt) {
+    gemState.phase = 'gemini';
+    gemState.step = '2/3 Gemini 음성 분석 중…';
+    gemState.eta = gemEtaText(items.length, 1);
+    gemState.progress = Math.max(20, gemState.progress);
+    gemState.creepCap = 85;
+    renderGemRunUI();
+    const parts = gemFlattenParts(prepared, items);
+    const res = await callGemini(key, model, [{ text: gemFullPrompt(attempt) }].concat(parts));
+    return res.obj;
+  }
+
+  async function gemSplitGrade(key, model, gradable, prepared, allItems) {
+    const groups = gemPartGroups(gradable);
+    const total = groups.length + 1; // 파트별 채점 요청 + 마지막 종합 총평 요청
     const allQs = [];
     const allParts = {};
     for (let gi = 0; gi < groups.length; gi++) {
+      if (gemState.cancelled) throw gemCancelError();
       const g = groups[gi];
-      gemState.status = '녹음 용량이 커서 파트별로 나눠 채점하고 있어요… (' + (gi + 1) + '/' + groups.length + ')';
+      gemState.phase = 'gemini';
+      gemState.step = '2/3 Gemini 음성 분석 중… · 파트 ' + g.part + ' 채점 중 (' + (gi + 1) + '/' + total + ')';
+      gemState.eta = gemEtaText(allItems.length, (total - gi) / total);
+      gemState.progress = Math.max(20 + (62 * gi) / total, gemState.progress);
+      gemState.creepCap = 20 + (62 * (gi + 1)) / total - 2;
       renderGemRunUI();
-      const parts = await gemPartsForItems(g.items);
+      const parts = gemFlattenParts(prepared, g.items);
       const prompt = gemSubsetPrompt(PART_NAMES[g.part] || ('Part ' + g.part));
       const res = await callGemini(key, model, [{ text: prompt }].concat(parts));
+      if (gemState.cancelled) throw gemCancelError();
       const o = res.obj || {};
       const qs = Array.isArray(o.questions) ? o.questions : (o.questions && typeof o.questions === 'object' ? Object.keys(o.questions).map(function (k) { const v = o.questions[k] || {}; if (v.q == null) v.q = parseQNum(k); return v; }) : []);
       qs.forEach(function (q) { if (q && typeof q === 'object') allQs.push(q); });
@@ -4534,7 +4837,7 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
       parts: Object.keys(allParts).map(function (k) { return allParts[k]; }),
       questions: allQs, summary: '', delivery: {}
     };
-    const pre = finalizeGemEval(base, items, model);
+    const pre = finalizeGemEval(base, allItems, model);
     try {
       const lines = [];
       lines.push('원점수: ' + pre.raw_score + ' / ' + pre.raw_max + ' · 예상 환산: ' + pre.score + ' / 200 · 등급: ' + pre.grade);
@@ -4542,13 +4845,20 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
       pre.questions.forEach(function (q) {
         lines.push('Q' + q.q + ' (' + q.score + '/' + q.max + ') 전사: ' + (q.transcript || '(없음)') + ' | 발음: ' + (q.pronunciation || '-') + ' | 억양: ' + (q.intonation || '-') + ' | 유창성: ' + (q.fluency || '-') + ' | 종합: ' + (q.feedback || '-'));
       });
-      gemState.status = '총평과 전달력 요약을 정리하고 있어요…';
+      if (gemState.cancelled) throw gemCancelError();
+      gemState.phase = 'gemini';
+      gemState.step = '2/3 Gemini 음성 분석 중… · 총평 정리 (' + total + '/' + total + ')';
+      gemState.eta = '예상 소요 시간: 곧 끝나요';
+      gemState.progress = Math.max(20 + (62 * (total - 1)) / total, gemState.progress);
+      gemState.creepCap = 90;
       renderGemRunUI();
       const sres = await callGemini(key, model, [{ text: gemSynthesisPrompt() + '\n\n[부분 채점 결과]\n' + lines.join('\n') }]);
+      if (gemState.cancelled) throw gemCancelError();
       const so = sres.obj || {};
       base.summary = str(so.summary).trim();
       base.delivery = (so.delivery && typeof so.delivery === 'object') ? so.delivery : {};
     } catch (e) {
+      if (gemState.cancelled || (e && (e.cancelled || e.timeout || e.truncated))) throw e;
       base.summary = pre.parts.map(function (p) { return p.comment; }).filter(Boolean).join(' ');
       base.delivery = { pronunciation: '', intonation: '', fluency: '' };
     }
@@ -4570,38 +4880,125 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
     const setDef = getSetDef(attempt.set) || { questions: [] };
     const items = collectGemItems(attempt, setDef);
     const hasAny = items.some(function (it) { return !!it.rec || String(it.aq.answer || '').trim().length > 0; });
-    if (!hasAny) { gemState.error = '채점할 녹음이 없어요. 녹음으로 시험을 풀고 다시 시도해 주세요.'; renderGemRunUI(); return; }
+    if (!hasAny) {
+      gemState.error = '채점할 녹음이 없어요. 녹음으로 시험을 풀고 다시 시도해 주세요.';
+      gemState.notice = ''; gemState.hint = ''; gemState.phase = '';
+      renderGemRunUI(); return;
+    }
 
     const model = getGemModel();
-    gemState.running = true; gemState.error = ''; gemState.mode = '';
-    gemState.status = 'Gemini가 실제 녹음을 듣고 채점하고 있어요…';
+    gemResetRun();
+    gemState.running = true;
+    gemState.error = ''; gemState.notice = ''; gemState.hint = ''; gemState.mode = ''; gemState.status = '';
+    gemState.phase = 'prep';
+    gemState.prepDone = 0; gemState.prepTotal = items.length;
+    gemState.progress = 5;
+    gemState.creepCap = 15;
+    gemState.step = '1/3 녹음 파일 준비 중… (0/' + items.length + ')';
+    gemState.eta = gemEtaText(items.length, 1);
+    gemState.abort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    gemStartTick();
     renderGemRunUI();
 
     try {
+      // 1/3 — 무음 검사 + 전송 준비
+      const prepared = await gemPrepareAll(items);
+      if (gemState.cancelled) throw gemCancelError();
+      gemState.step = '1/3 녹음 파일 준비 중… (' + items.length + '/' + items.length + ')';
+      gemState.progress = Math.max(gemState.progress, 15);
+      gemState.creepCap = 0;
+
+      const silentItems = items.filter(function (it) { return !!it.silent; });
+      const gradable = items.filter(function (it) { return !it.silent; });
+      const hasAnswerable = gradable.some(function (it) { return (it.rec && !it.silent) || String(it.aq.answer || '').trim().length > 0; });
+
+      // 모든 시도 문항이 무음 → Gemini를 부르지 않고 즉시 무음 결과 (0 / 200 · 판정 불가)
+      if (silentItems.length > 0 && !hasAnswerable) {
+        gemStopTick();
+        const silentEval = buildSilentEval(items, model);
+        lsSet('ts_eval_' + attempt.id, JSON.stringify(silentEval));
+        const sameResult = !!(state.result && state.result.id === attempt.id);
+        if (sameResult) state.result.eval = silentEval;
+        gemResetRun();
+        gemState.error = ''; gemState.hint = ''; gemState.status = '';
+        gemState.notice = SILENT_ALL_MSG;
+        if (sameResult && document.body.dataset.screen === 'result') renderResult();
+        return;
+      }
+      renderGemRunUI();
+
       const threshold = (typeof window.TS_GEMINI_SPLIT_BYTES === 'number' && window.TS_GEMINI_SPLIT_BYTES > 0) ? window.TS_GEMINI_SPLIT_BYTES : GEM_SPLIT_DEFAULT;
-      const totalBytes = gemPayloadBytes(items);
+      const totalBytes = gemPayloadBytes(gradable);
+      const groups = gemPartGroups(gradable);
       let obj;
       if (totalBytes <= threshold) {
-        const parts = await gemPartsForItems(items);
-        const res = await callGemini(key, model, [{ text: gemFullPrompt(attempt) }].concat(parts));
-        obj = res.obj;
+        try {
+          obj = await gemGradeFull(key, model, gradable, prepared, attempt);
+        } catch (e) {
+          if (e && e.fallbackSplit && !gemState.cancelled && !gemState.timedOut && groups.length >= 2) {
+            // 한 번에 처리하지 못한 큰 요청은 파트별로 나눠 자동 재시도
+            gemState.mode = 'split';
+            gemState.status = '한 번에 처리하지 못해 파트별로 나눠 다시 시도하고 있어요…';
+            obj = await gemSplitGrade(key, model, gradable, prepared, items);
+          } else throw e;
+        }
       } else {
         gemState.mode = 'split';
-        gemState.status = '녹음 용량이 커서 파트별로 나눠 채점하고 있어요…';
-        renderGemRunUI();
-        obj = await gemSplitGrade(key, model, items);
+        obj = await gemSplitGrade(key, model, gradable, prepared, items);
       }
-      const finalObj = finalizeGemEval(obj, items, model);
-      lsSet('ts_eval_' + attempt.id, JSON.stringify(finalObj));
-      state.result.eval = finalObj;
-      gemState.running = false;
-      gemState.status = 'AI 음성 채점을 마쳤어요.';
-      gemState.error = '';
-      renderResult();
-    } catch (e) {
-      gemState.running = false;
-      gemState.error = (e && e.message) ? e.message : 'AI 채점 중 문제가 생겼어요. 다시 시도해 주세요.';
+      if (gemState.cancelled) throw gemCancelError();
+
+      // 3/3 — 결과 정리 및 저장
+      gemState.phase = 'save';
+      gemState.creepCap = 0;
+      gemState.step = '3/3 결과 정리 중…';
+      gemState.eta = '예상 소요 시간: 곧 끝나요';
+      gemState.progress = Math.max(gemState.progress, 95);
       gemState.status = '';
+      renderGemRunUI();
+      await new Promise(function (resolve) { setTimeout(resolve, 160); });
+      if (gemState.cancelled) throw gemCancelError();
+
+      const finalObj = applySilentItems(finalizeGemEval(obj, items, model), items);
+      lsSet('ts_eval_' + attempt.id, JSON.stringify(finalObj));
+      if (gemState.cancelled) throw gemCancelError();
+      const sameResult = !!(state.result && state.result.id === attempt.id);
+      if (sameResult) state.result.eval = finalObj;
+
+      // 완료 (100% 잠깐 보여준 뒤 결과 블록 렌더)
+      gemStopTick();
+      gemState.running = false;
+      gemState.abort = null;
+      gemState.phase = 'done';
+      gemState.creepCap = 0;
+      gemState.step = '채점 완료';
+      gemState.eta = '';
+      gemState.progress = 100;
+      gemState.status = 'AI 음성 채점을 마쳤어요.';
+      gemState.error = ''; gemState.notice = ''; gemState.hint = '';
+      renderGemRunUI();
+      setTimeout(function () {
+        if (gemState.phase !== 'done') return;
+        gemState.phase = ''; gemState.step = ''; gemState.eta = ''; gemState.progress = 0; gemState.status = '';
+        const cur = state.result;
+        if (cur && cur.id === attempt.id && document.body.dataset.screen === 'result') renderResult();
+        else if (document.body.dataset.screen === 'home') renderHome();
+      }, 600);
+    } catch (e) {
+      const wasCancelled = gemState.cancelled || !!(e && e.cancelled);
+      const wasTimeout = !!(e && e.timeout) || gemState.timedOut;
+      gemResetRun();
+      gemState.progress = 0;
+      if (wasCancelled) {
+        gemState.error = ''; gemState.hint = ''; gemState.status = '';
+        gemState.notice = '채점을 취소했어요. 다시 시도하거나 설정에서 다른 모델을 골라 보세요.';
+        renderGemRunUI();
+        return;
+      }
+      gemState.notice = '';
+      gemState.status = '';
+      gemState.error = (e && e.message) ? e.message : 'AI 채점 중 문제가 생겼어요. 다시 시도해 주세요.';
+      gemState.hint = ((e && e.hintable) || wasTimeout) && model === GEM_DEFAULT_MODEL ? GEM_HINT_MODEL : '';
       renderGemRunUI();
     }
   }
@@ -4623,15 +5020,23 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
     const hasMemo = (r.attempt.questions || []).some(function (q) { return String(q.answer || '').trim().length > 0; });
     const hasKey = hasGemKey();
     const running = gemState.running;
+    const doneFlash = !running && gemState.phase === 'done';
+    const showRun = running || doneFlash;
     const isGem = !!(ev && ev.engine === 'gemini');
+    const isSilentEval = !!(ev && ev.engine === 'silence');
+    const gradedCompact = isGem && !showRun;
     let pill = '대기', pillState = 'idle';
     if (running) { pill = '채점 중'; pillState = 'busy'; }
+    else if (doneFlash) { pill = '채점 완료'; pillState = 'ok'; }
     else if (gemState.error) { pill = '오류'; pillState = 'err'; }
+    else if (isSilentEval) { pill = '음성 없음'; pillState = 'err'; }
     else if (isGem) { pill = '채점 완료'; pillState = 'ok'; }
     else if (!hasKey) { pill = '키 없음'; pillState = 'idle'; }
     let sub = '';
     if (isGem) {
       sub = ((ev.model ? ev.model + ' · ' : '') + (ev.graded_at ? fmtDate(ev.graded_at) + ' · ' : '') + '이 기기에 저장됨');
+    } else if (isSilentEval) {
+      sub = '녹음에서 음성이 감지되지 않아 AI 채점을 하지 않았어요.';
     } else if (!hasKey) {
       sub = 'Gemini API 키를 저장하면 이 녹음을 실제로 듣고 채점해요.';
     } else if (!hasRec && !hasMemo) {
@@ -4641,21 +5046,48 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
     } else {
       sub = 'Gemini가 녹음된 실제 목소리를 듣고 발음·억양·유창성을 평가해요.';
     }
-    let btnLabel = running ? '채점 중…' : (isGem ? '다시 AI 채점' : 'AI 채점 시작');
-    const disabled = running || (hasKey && !hasRec && (isGem || !hasMemo));
+    let btnLabel = showRun ? (running ? '채점 중…' : '다시 AI 채점') : ((isGem || isSilentEval) ? '다시 AI 채점' : 'AI 채점 시작');
+    const disabled = running || doneFlash || (hasKey && !hasRec && (isGem || isSilentEval || !hasMemo));
     let statusText = '', statusState = '';
-    if (running) { statusText = gemState.status || 'Gemini가 실제 녹음을 듣고 채점하고 있어요…'; }
+    if (running) { statusText = gemState.status || ''; }
+    else if (doneFlash) { statusText = gemState.status || ''; statusState = 'ok'; }
     else if (gemState.error) { statusText = gemState.error; statusState = 'err'; }
-    else if (hasKey && !hasRec && !isGem && !hasMemo) { statusText = '녹음 파일이 없어 다시 채점할 수 없어요.'; }
-    wrap.innerHTML = `<section class="card gem-run-card${isGem ? ' is-graded' : ''}" id="gem-run-card">
+    else if (gemState.notice) { statusText = gemState.notice; }
+    else if (hasKey && !hasRec && !isGem && !isSilentEval && !hasMemo) { statusText = '녹음 파일이 없어 다시 채점할 수 없어요.'; }
+
+    let progHTML = '';
+    if (showRun) {
+      const p = Math.max(0, Math.min(100, gemState.progress || 0));
+      const stepTxt = gemState.step || (running ? '채점 준비 중…' : '채점 완료');
+      progHTML = `<div class="gem-prog" id="gem-prog">
+        <div class="gem-prog-head">
+          <span class="gem-prog-step" id="gem-prog-step">${esc(stepTxt)}</span>
+          <span class="gem-prog-eta" id="gem-prog-eta">${esc(gemState.eta || '')}</span>
+        </div>
+        <div class="gem-prog-bar" id="gem-prog-bar" role="progressbar" aria-label="AI 채점 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-valuetext="${esc(stepTxt)}"><i id="gem-prog-fill" style="width:${p}%"></i></div>
+      </div>`;
+    }
+    let actionHTML;
+    if (showRun) {
+      actionHTML = `<div class="gem-run-actions">
+        <button type="button" class="btn-primary btn-small" id="btn-gem-grade" disabled aria-busy="${running ? 'true' : 'false'}">${esc(btnLabel)}</button>
+        ${running ? '<button type="button" class="btn-secondary btn-small" id="btn-gem-cancel">채점 취소</button>' : ''}
+      </div>`;
+    } else {
+      actionHTML = `<button type="button" class="btn-primary ${(isGem || isSilentEval) ? 'btn-small' : 'btn-lg'}" id="btn-gem-grade"${disabled ? ' disabled' : ''} aria-busy="false">${esc(btnLabel)}</button>`;
+    }
+    const hintHTML = gemState.hint ? `<p class="gem-run-hint" id="gem-run-hint">${esc(gemState.hint)}</p>` : '';
+    wrap.innerHTML = `<section class="card gem-run-card${gradedCompact ? ' is-graded' : ''}" id="gem-run-card">
       <div class="gem-run-head">
         <div>
           <div class="gem-run-title">AI 채점</div>
           <div class="gem-run-sub" id="gem-run-sub">${esc(sub)}</div>
         </div>
         <span class="gem-run-pill" id="gem-run-pill" data-state="${pillState}">${esc(pill)}</span></div>
-      <button type="button" class="btn-primary ${isGem ? 'btn-small' : 'btn-lg'}" id="btn-gem-grade"${disabled ? ' disabled' : ''} aria-busy="${running ? 'true' : 'false'}">${esc(btnLabel)}</button>
+      ${progHTML}
+      ${actionHTML}
       <p class="gem-run-status" id="gem-run-status" data-state="${statusState}" role="status">${esc(statusText)}</p>
+      ${hintHTML}
     </section>`;
   }
 
@@ -4988,6 +5420,7 @@ details.qcard-memo > summary, details.study > summary { font-size: 14px; font-we
     // result controls
     const rGem = $('result-gemini');
     if (rGem) rGem.addEventListener('click', function (e) {
+      if (e.target.closest('#btn-gem-cancel')) { cancelGeminiGrading(); return; }
       const btn = e.target.closest('#btn-gem-grade'); if (!btn) return;
       runGeminiGrading();
     });
