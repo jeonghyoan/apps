@@ -1,1550 +1,651 @@
 <!doctype html>
-<html lang="ko" data-wide>
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F2F2F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D0D0F" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F7F8FA">
 <title>토스 실전 모의고사 · 녹음 모의고사</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
 <style>
 :root {
-  color-scheme: light dark;
-  /* B&W glassmorphism: cool monochrome canvas, frosted white glass surfaces */
-  --paper: #F2F2F5;
-  --ground: var(--paper);
-  --backdrop: radial-gradient(620px 480px at 8% -6%, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0) 70%), radial-gradient(720px 560px at 96% 10%, rgba(196, 200, 212, .5), rgba(196, 200, 212, 0) 70%), radial-gradient(680px 560px at 78% 98%, rgba(178, 183, 198, .42), rgba(178, 183, 198, 0) 72%), radial-gradient(520px 420px at 16% 74%, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0) 70%), linear-gradient(145deg, #F8F8FA 0%, #ECECEF 50%, #F2F2F5 100%);
-  --glass-fx: blur(18px) saturate(140%);
-  --card: rgba(255, 255, 255, .72);
-  --glass-strong: rgba(255, 255, 255, .86);
-  --glass-border: rgba(255, 255, 255, .85);
-  --fill: rgba(17, 17, 17, .045);
-  --fill-2: rgba(17, 17, 17, .03);
-  --text: #0F0F10;
-  --ink: #0F0F10;
-  --quiet: #4B4B50;
-  --muted: #76767C;
-  --faint: #9C9CA3;
-  --line: rgba(17, 17, 17, .08);
-  --line-soft: rgba(17, 17, 17, .06);
-  --line-dash: rgba(17, 17, 17, .2);
-  --key: #141416;
-  --key-hover: #232326;
-  --on-key: #FFFFFF;
-  --on-key-quiet: rgb(255 255 255 / .66);
-  --track: rgba(17, 17, 17, .1);
+  color-scheme: light;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --ink: #171A21;
+  --ink-2: #5B6270;
+  --line: #E3E6EC;
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-soft: #EEF2FF;
   --danger: #DC2626;
-  --danger-bg: rgba(220, 38, 38, .08);
-  --rec: #E11D48;
-  --rec-bg: rgba(225, 29, 72, .08);
-  --rec-line: rgba(225, 29, 72, .28);
-  --warn: #B45309;
-  --warn-bg: rgba(245, 158, 11, .12);
-  --ok: #3F6B57;
-  --ok-bg: rgba(63, 107, 87, .1);
-  --ok-line: rgba(63, 107, 87, .26);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 0 0 1px rgba(17, 17, 17, .06), 0 8px 28px rgba(0, 0, 0, .05);
-  --shadow-key: 0 10px 24px -10px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .16);
-  --shadow-sheet: 0 24px 64px -16px rgba(0, 0, 0, .45);
-  --font-ui: "Plus Jakarta Sans", "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --r-card: 18px;
+  --danger-soft: #FEF2F2;
+  --danger-line: #F5C2C2;
+  --muted-icon: #5B6270;
+  --r-ctl: 8px;
+  --r-card: 12px;
+  --font: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0D0D0F;
-    --backdrop: radial-gradient(620px 480px at 8% -6%, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 70%), radial-gradient(720px 560px at 96% 10%, rgba(120, 126, 150, .16), rgba(120, 126, 150, 0) 70%), radial-gradient(680px 560px at 78% 98%, rgba(90, 95, 115, .16), rgba(90, 95, 115, 0) 72%), linear-gradient(145deg, #0A0A0B 0%, #141416 100%);
-    --card: rgba(28, 28, 30, .72);
-    --glass-strong: rgba(28, 28, 30, .88);
-    --glass-border: rgba(255, 255, 255, .1);
-    --fill: rgba(255, 255, 255, .07);
-    --fill-2: rgba(255, 255, 255, .045);
-    --text: #F5F5F7;
-    --ink: #F5F5F7;
-    --quiet: #C4C4CA;
-    --muted: #8E8E95;
-    --faint: #63636A;
-    --line: rgba(255, 255, 255, .1);
-    --line-soft: rgba(255, 255, 255, .07);
-    --line-dash: rgba(255, 255, 255, .22);
-    --key: #F5F5F7;
-    --key-hover: #FFFFFF;
-    --on-key: #0F0F10;
-    --on-key-quiet: rgb(15 15 16 / .62);
-    --track: rgba(255, 255, 255, .12);
-    --danger: #FF8A8A;
-    --danger-bg: rgba(255, 107, 107, .12);
-    --rec: #FB7185;
-    --rec-bg: rgba(251, 113, 133, .14);
-    --rec-line: rgba(251, 113, 133, .36);
-    --warn: #FFC56B;
-    --warn-bg: rgba(255, 197, 107, .12);
-    --ok: #8FD3B2;
-    --ok-bg: rgba(143, 211, 178, .12);
-    --ok-line: rgba(143, 211, 178, .28);
-    --shadow-card: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 0 0 1px rgba(0, 0, 0, .4), 0 12px 28px -12px rgba(0, 0, 0, .7);
-    --shadow-key: 0 14px 28px -12px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .5);
-    --shadow-sheet: 0 24px 64px -16px rgba(0, 0, 0, .8);
-  }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background-color: var(--paper);
-  background-image: var(--backdrop);
-  background-attachment: fixed;
-  min-height: 100vh;
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  word-break: keep-all;
-  overflow-wrap: break-word;
-  -webkit-tap-highlight-color: transparent;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
   font-size: 15px;
   line-height: 1.55;
-  letter-spacing: -.005em;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-button, textarea, input, select { font: inherit; color: inherit; }
-h1, h2, h3, p { margin: 0; }
 [hidden] { display: none !important; }
-.screen {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 22px 18px calc(34px + env(safe-area-inset-bottom));
-}
-#screen-home { max-width: 640px; }
-#screen-test { padding-top: 12px; }
-.mono, .q-pos, .timer, .rec-elapsed, .eval-score, .eval-score-big, .stat-num, .set-name, .mode-tag, .grade-pill, .score-badge, .dp-item-no, .page-head .eyebrow, .ets-badge, .static-pill, .gem-key-pill, .gem-run-pill, .eval-kicker, .recent-go, .eval-raw { font-family: var(--font-mono); }
+h1, h2, h3, p, dl, dd, dt, ul { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+img { max-width: 100%; }
 
-/* ================= HOME ================= */
-.page-head {
-  position: relative;
-  padding: 4px 2px 18px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 22px;
-}
-.page-head .eyebrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 12px;
-}
-.page-head .eyebrow .no { color: var(--text); font-weight: 800; }
-.page-head h1 {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -.04em;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-.page-head .sub {
-  font-size: 13.5px;
-  color: var(--quiet);
-  margin-top: 7px;
-  line-height: 1.5;
-}
-.ets-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 13px;
-  padding: 5px 11px 5px 9px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: .02em;
-  color: var(--text);
-  box-shadow: 0 1px 0 rgb(20 20 19 / .04);
-}
-.ets-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--key); flex: 0 0 auto; }
-.ets-badge .sep { width: 1px; height: 10px; background: var(--line); }
-.ets-badge .dim { color: var(--muted); }
-
-.home-grid { margin-top: 0; }
-.col { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
-.block { min-width: 0; }
-.block-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  margin-bottom: 10px;
-}
-.block-title::before { content: ''; width: 12px; height: 2px; border-radius: 2px; background: var(--key); flex: 0 0 auto; }
-.block + .block { margin-top: 26px; }
-.col > .block + .block { margin-top: 0; }
-/* CTA leads the right column now; on mobile keep the old col-a → col-b spacing (50px above, 0 below) */
-.col-b { gap: 0; }
-.col-b > .block + .block { margin-top: 26px; }
-
-/* set cards */
-.set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.set-card {
-  appearance: none;
-  position: relative;
-  cursor: pointer;
-  text-align: left;
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 14px 15px 15px;
-  min-height: 108px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  box-shadow: var(--shadow-card);
-  transition: transform .12s ease-out, background-color .16s ease-out, color .16s ease-out, border-color .16s ease-out, box-shadow .16s ease-out;
-}
-.set-card:hover { border-color: var(--line-dash); }
-.set-card:active { transform: scale(.975); }
-.set-name { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.set-theme { font-size: 17px; font-weight: 800; letter-spacing: -.025em; line-height: 1.3; margin-top: 3px; }
-.set-desc { font-size: 12px; color: var(--quiet); line-height: 1.45; margin-top: 3px; }
-.set-card::after {
-  content: '';
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1.5px solid var(--line);
-  background: transparent;
-  transition: background-color .16s ease-out, border-color .16s ease-out, box-shadow .16s ease-out;
-}
-.set-card[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); box-shadow: var(--shadow-key); }
-.set-card[aria-pressed="true"] .set-name,
-.set-card[aria-pressed="true"] .set-desc { color: var(--on-key-quiet); }
-.set-card[aria-pressed="true"]::after { background: var(--on-key); border-color: var(--on-key); box-shadow: inset 0 0 0 4px var(--key); }
-
-/* mode grid: 응시 범위 */
-.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.mode-chip {
-  appearance: none;
-  position: relative;
-  cursor: pointer;
-  text-align: left;
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 11px 13px 12px;
-  min-height: 84px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 1px;
-  box-shadow: var(--shadow-card);
-  transition: transform .12s ease-out, background-color .16s ease-out, color .16s ease-out, border-color .16s ease-out, box-shadow .16s ease-out;
-}
-.mode-chip:hover { border-color: var(--line-dash); }
-.mode-chip:active { transform: scale(.975); }
-.mode-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: .09em;
-  line-height: 1;
-  padding: 4px 6px;
-  border-radius: 5px;
-  background: var(--fill);
-  color: var(--quiet);
-  margin-bottom: 6px;
-}
-.mode-chip .m { font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
-.mode-chip .s { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-top: 1px; }
-.mode-chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); box-shadow: var(--shadow-key); }
-.mode-chip[aria-pressed="true"] .mode-tag { background: rgb(255 255 255 / .14); color: var(--on-key); }
-.mode-chip[aria-pressed="true"] .s { color: var(--on-key-quiet); }
-
-/* primary & secondary buttons */
-.home-cta { margin-top: 50px; }
-.btn-primary {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  text-decoration: none;
-  background: var(--key);
-  color: var(--on-key);
-  border-radius: 15px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  box-shadow: var(--shadow-key);
-  transition: transform .12s ease-out, background-color .15s ease-out, opacity .15s ease-out;
-}
-.btn-primary:hover { background: var(--key-hover); }
-.btn-primary:active { transform: scale(.985); }
-.btn-primary[disabled] { box-shadow: none; }
-.btn-fill {
-  appearance: none;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  text-decoration: none;
-  background: var(--fill-2);
-  color: var(--text);
-  border-radius: 15px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  transition: transform .12s ease-out, background-color .15s ease-out, border-color .15s ease-out;
-}
-.btn-fill:hover { border-color: var(--line-dash); background: var(--fill); }
-.btn-fill:active { transform: scale(.985); }
-.btn-danger {
-  appearance: none;
+/* ---------- buttons ---------- */
+.btn-primary, .btn-secondary, .btn-quiet, .btn-danger, .btn-fill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 8px 16px;
+  border-radius: var(--r-ctl);
   border: 1px solid transparent;
-  cursor: pointer;
-  background: var(--danger-bg);
-  color: var(--danger);
-  border-radius: 15px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  transition: transform .12s ease-out;
+  font-size: 15px; font-weight: 600; line-height: 1.3;
+  text-decoration: none;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
-.btn-danger:active { transform: scale(.985); }
-.btn-quiet {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  background: transparent;
-  color: var(--quiet);
-  border-radius: 12px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform .12s ease-out;
-}
-.btn-quiet:active { transform: scale(.97); }
-.btn-xl { width: 100%; min-height: 56px; padding: 0 18px; font-size: 16.5px; }
-.btn-lg { width: 100%; min-height: 52px; padding: 0 16px; font-size: 15.5px; }
-.btn-small { min-height: 42px; padding: 0 12px; font-size: 13px; }
-.cta-summary { font-size: 12.5px; color: var(--quiet); text-align: center; margin-top: 10px; line-height: 1.5; }
-.hint-line {
-  font-size: 12.5px;
-  color: var(--quiet);
-  line-height: 1.6;
-  background: var(--fill-2);
-  border: 1px solid var(--line-soft);
-  border-radius: 14px;
-  padding: 11px 13px;
-  margin-top: 10px;
-}
-#home-msg { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); font-weight: 700; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-primary:disabled { background: #C5C8DC; border-color: #C5C8DC; color: #FFFFFF; cursor: not-allowed; }
+.btn-secondary, .btn-fill { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.btn-secondary:hover, .btn-fill:hover { background: #F1F3F7; border-color: #CBD0DA; }
+.btn-secondary:disabled, .btn-fill:disabled { color: #9AA0AD; background: #F3F4F7; cursor: not-allowed; }
+.btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn-quiet:hover { background: #ECEEF3; color: var(--ink); }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
+.btn-danger:hover { background: #B91C1C; border-color: #B91C1C; }
+.btn-small { min-height: 34px; padding: 6px 12px; font-size: 14px; }
+.btn-lg { min-height: 48px; padding: 10px 20px; font-size: 16px; }
+.btn-xl { min-height: 52px; padding: 12px 24px; font-size: 17px; width: 100%; }
+.btn-primary:disabled:hover { background: #C5C8DC; }
 
-/* options cards + switches */
-.options-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  padding: 2px 16px;
-  box-shadow: var(--shadow-card);
+/* icon button */
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--r-ctl);
+  background: transparent; color: var(--muted-icon);
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 10px 0; }
-.switch-row + .switch-row { border-top: 1px solid var(--line-soft); }
-.switch-label { font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; }
-.switch-help { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+.icon-btn:hover { background: #ECEEF3; color: var(--ink); }
+.icon-btn.danger-hover:hover, .icon-btn.danger-hover:focus-visible { color: var(--danger); background: var(--danger-soft); border-color: var(--danger-line); }
+.icon-btn svg, .btn-quiet svg { width: 18px; height: 18px; display: block; }
+
+/* ---------- badges ---------- */
+.status-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface);
+  font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap;
+  color: var(--ink-2);
+}
+.status-badge[data-state="no"] { color: var(--danger); background: var(--danger-soft); border-color: var(--danger-line); }
+.status-badge[data-state="err"] { color: var(--danger); background: var(--danger-soft); border-color: var(--danger-line); }
+.status-badge[data-state="ok"] { color: var(--accent); background: var(--accent-soft); border-color: #C7D2FE; }
+.status-badge[data-state="ok"]::before, .grade-pill::before, .warn-badge::before {
+  content: ""; width: 13px; height: 13px; flex: none; background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.warn-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--danger-soft); border: 1px solid var(--danger-line);
+  color: var(--danger); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.grade-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.score-badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+
+/* selected mark */
+.set-card::after, .mode-chip::after, .custom-card::after {
+  content: ""; position: absolute; top: 10px; right: 10px;
+  width: 18px; height: 18px; background-color: var(--accent); opacity: 0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.set-card[aria-pressed="true"]::after, .mode-chip[aria-pressed="true"]::after, .custom-card[aria-pressed="true"]::after { opacity: 1; }
+
+/* ---------- switch ---------- */
 .switch {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  width: 54px;
-  height: 44px;
-  min-width: 54px;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 30px; padding: 0; flex: none;
+  border: 1px solid var(--line); border-radius: 999px; background: #E9EBF0;
+  transition: background-color .15s ease, border-color .15s ease;
 }
-.switch .track {
-  width: 50px;
-  height: 30px;
-  border-radius: 999px;
-  background: var(--track);
-  box-shadow: inset 0 0 0 1px rgb(20 20 19 / .07);
-  position: relative;
-  transition: background-color .18s ease-out;
-}
+.switch .track { position: relative; width: 100%; height: 100%; display: block; }
 .switch .knob {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  box-shadow: 0 1px 3px rgb(20 20 19 / .32);
-  transition: transform .2s cubic-bezier(.3, 1.3, .5, 1);
+  position: absolute; top: 3px; left: 3px; width: 22px; height: 22px;
+  border-radius: 50%; background: #FFFFFF; border: 1px solid #D4D8E1;
+  transition: transform .15s ease;
 }
-.switch[aria-checked="true"] .track { background: var(--key); box-shadow: inset 0 0 0 1px var(--key); }
-.switch[aria-checked="true"] .knob { transform: translateX(20px); background: var(--on-key); }
-.switch[disabled] { cursor: default; opacity: .4; }
-.static-pill {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  color: var(--quiet);
-  background: var(--fill);
-  border-radius: 7px;
-  padding: 4px 8px;
-  white-space: nowrap;
-  flex: 0 0 auto;
-}
+.switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked="true"] .knob { transform: translateX(18px); border-color: #FFFFFF; }
+.switch:disabled { opacity: .5; cursor: not-allowed; }
 
-/* home graded result card */
-.eval-card {
-  appearance: none;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  text-align: left;
-  width: 100%;
-  background: var(--card);
-  color: var(--text);
-  border-radius: var(--r-card);
-  padding: 18px;
-  display: block;
-  box-shadow: var(--shadow-card);
-  transition: transform .12s ease-out, border-color .15s ease-out;
+/* ---------- screens ---------- */
+.screen { width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px 24px 72px; }
+.page-head { margin-bottom: 28px; }
+.page-head h1 { font-size: 28px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+.page-head .sub { margin-top: 6px; font-size: 15px; color: var(--ink-2); }
+.block { margin-top: 28px; }
+.block:first-child { margin-top: 0; }
+.block-title { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; line-height: 1.4; margin-bottom: 12px; }
+.step-no {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700;
 }
-.eval-card:hover { border-color: var(--line-dash); }
-.eval-card:active { transform: scale(.985); }
-.eval-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.eval-card-label { font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: var(--muted); }
-.grade-pill { background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 700; letter-spacing: .04em; border-radius: 7px; padding: 4px 9px; white-space: nowrap; }
-.eval-score-row { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
-.eval-score { font-size: 42px; font-weight: 800; line-height: 1.05; letter-spacing: -.05em; }
-.eval-unit { font-size: 13px; font-weight: 600; color: var(--muted); }
-.eval-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.eval-summary { font-size: 13.5px; line-height: 1.6; margin-top: 8px; }
-.eval-more { display: inline-block; font-size: 12.5px; font-weight: 700; margin-top: 10px; border-bottom: 1px solid var(--text); padding-bottom: 1px; }
+.sub-col-title { margin: 20px 0 8px; font-size: 15px; font-weight: 700; }
+.empty-line { font-size: 14px; color: var(--ink-2); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 20px; }
 
-/* recent list */
-.recent-list { display: flex; flex-direction: column; gap: 8px; }
-.recent-row {
-  appearance: none;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  text-align: left;
-  width: 100%;
-  background: var(--card);
-  color: var(--text);
-  border-radius: 14px;
-  min-height: 56px;
-  padding: 11px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  box-shadow: var(--shadow-card);
-  transition: transform .12s ease-out, border-color .15s ease-out;
+/* ---------- HOME ---------- */
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
+.col-a { min-width: 0; }
+.col-b { position: sticky; top: 24px; min-width: 0; }
+.col-a > .block + .block, .col-a > details + .block, .col-a > .block + details { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 24px; }
+
+.set-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.set-card, .custom-card, .mode-chip, .pool-chip, .count-chip, .part-chip, .ed-mode-btn, .mat-tab {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctl);
+  transition: border-color .15s ease, background-color .15s ease;
 }
-.recent-row:hover { border-color: var(--line-dash); }
-.recent-row:active { transform: scale(.985); }
-.recent-main { font-size: 13.5px; font-weight: 700; }
-.recent-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
-.recent-side { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-.recent-go { font-size: 10.5px; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
-.empty-line { font-size: 12.5px; color: var(--muted); padding: 4px 2px; line-height: 1.5; }
-
-/* custom sets & drill packs */
-.custom-sets { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.set-card:hover, .custom-card:hover, .mode-chip:hover, .pool-chip:hover, .count-chip:hover, .part-chip:hover, .ed-mode-btn:hover, .mat-tab:hover { border-color: #B9BECC; }
+.set-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; text-align: left; }
+.set-card[aria-pressed="true"], .mode-chip[aria-pressed="true"], .custom-card[aria-pressed="true"], .pool-chip[aria-pressed="true"], .count-chip[aria-pressed="true"], .part-chip[aria-pressed="true"], .ed-mode-btn[aria-pressed="true"], .mat-tab[aria-selected="true"] {
+  border-color: var(--accent); background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.set-name { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.set-theme { font-size: 16px; font-weight: 700; color: var(--ink); }
+.set-desc { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.custom-sets { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .custom-sets:empty { display: none; }
-.custom-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 6px;
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-  min-width: 0;
-  box-shadow: var(--shadow-card);
-  transition: background-color .16s ease-out, border-color .16s ease-out, box-shadow .16s ease-out, color .16s ease-out;
-}
-.custom-card[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); box-shadow: var(--shadow-key); }
-.custom-main {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  border-radius: 12px;
-  padding: 9px 11px;
-  min-height: 60px;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  justify-content: center;
-  transition: transform .12s ease-out;
-}
-.custom-main:active { transform: scale(.985); }
-.custom-main .set-name { font-size: 10px; }
-.custom-main .set-theme { overflow-wrap: anywhere; }
-.custom-card .set-desc { font-size: 11.5px; margin-top: 2px; }
-.custom-card[aria-pressed="true"] .set-name,
-.custom-card[aria-pressed="true"] .set-desc { color: var(--on-key-quiet); }
-.custom-actions { display: flex; flex-direction: column; justify-content: center; gap: 4px; flex: 0 0 auto; }
-.custom-mini {
-  appearance: none;
-  border: 1px solid transparent;
-  cursor: pointer;
-  background: var(--fill);
-  color: var(--quiet);
-  border-radius: 9px;
-  min-height: 30px;
-  padding: 0 11px;
-  font-size: 11.5px;
-  font-weight: 700;
-  transition: transform .12s ease-out, background-color .15s ease-out;
-}
-.custom-mini:hover { border-color: var(--line); }
-.custom-mini:active { transform: scale(.96); }
-.custom-mini.danger { color: var(--danger); }
-.custom-card[aria-pressed="true"] .custom-mini { background: rgb(255 255 255 / .10); border-color: rgb(255 255 255 / .16); color: var(--on-key); }
-.custom-card[aria-pressed="true"] .custom-mini.danger { color: #FFB3AB; }
-.btn-add-custom { width: 100%; min-height: 48px; margin-top: 8px; font-size: 13.5px; border-radius: 14px; }
-.btn-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-.btn-add-row .btn-add-custom { margin-top: 0; padding: 4px 8px; line-height: 1.25; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
-.btn-add-row .btn-add-custom:hover { background: var(--fill-2); border-color: var(--line-dash); }
-.sub-col-title { font-size: 12.5px; font-weight: 700; color: var(--quiet); margin: 20px 2px 0; letter-spacing: -.005em; }
+.custom-card { position: relative; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; }
+.custom-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: none; border: 0; padding: 0; text-align: left; }
+.custom-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+.btn-add-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
-/* drill controls */
-.drill-controls {
-  margin-top: 10px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  min-width: 0;
-  box-shadow: var(--shadow-card);
-}
-.drill-row { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.drill-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.drill-row-label { font-size: 12px; font-weight: 700; color: var(--quiet); letter-spacing: .01em; }
-.drill-avail { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-.pool-seg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  background: var(--fill);
-  border: 1px solid var(--line-soft);
-  border-radius: 13px;
-}
-.pool-chip, .count-chip {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  background: transparent;
-  color: var(--quiet);
-  border-radius: 10px;
-  min-height: 38px;
-  padding: 4px 8px;
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 1.25;
-  transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out;
-}
-.pool-chip:active, .count-chip:active { transform: scale(.97); }
-.pool-chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); box-shadow: 0 2px 6px rgb(20 20 19 / .2); }
-.count-chips {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr));
-  gap: 6px;
-}
-.count-chips .count-chip {
-  background: var(--fill);
-  color: var(--text);
-  border: 1px solid transparent;
-  border-radius: 11px;
-  min-width: 0;
-  padding: 0 4px;
-  min-height: 40px;
-  white-space: nowrap;
-}
-.count-chips .count-chip:hover { border-color: var(--line); }
-.count-chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); box-shadow: 0 2px 6px rgb(20 20 19 / .2); }
-.count-chip[disabled] { opacity: .34; cursor: default; }
-.drill-shuffle-row { flex-direction: row; align-items: center; justify-content: space-between; min-height: 44px; padding-top: 2px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mode-chip { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; text-align: left; }
+.mode-chip .m { font-size: 15px; font-weight: 700; color: var(--ink); }
+.mode-chip .s { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.drill-controls { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); padding: 4px 16px; }
+.drill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; }
+.drill-row + .drill-row { border-top: 1px solid var(--line); }
+.drill-row-label { font-size: 14px; font-weight: 600; color: var(--ink); flex: none; }
+.drill-row-head { display: flex; align-items: baseline; gap: 8px; width: 100%; }
+.drill-avail { font-size: 13px; color: var(--ink-2); }
+.pool-seg, .count-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pool-chip, .count-chip, .part-chip { min-height: 36px; padding: 6px 12px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.count-chip { min-width: 44px; }
+.pool-chip[aria-pressed="true"], .count-chip[aria-pressed="true"], .part-chip[aria-pressed="true"], .ed-mode-btn[aria-pressed="true"], .mat-tab[aria-selected="true"] { color: var(--accent); font-weight: 700; }
+.count-chip:disabled, .pool-chip:disabled { opacity: .45; cursor: not-allowed; }
+.drill-shuffle-row { justify-content: space-between; }
 
-/* ================= TEST / EXAM ================= */
-.test-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; }
-.q-pos { font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
-.q-partlabel { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; letter-spacing: .01em; }
-.test-top-actions { display: flex; gap: 6px; }
-.test-top-actions .btn-quiet, .editor-top .btn-quiet, .result-top .btn-quiet {
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--text);
-  border-radius: 11px;
-  min-height: 38px;
-  padding: 0 12px;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-.test-top-actions .btn-quiet:hover, .editor-top .btn-quiet:hover, .result-top .btn-quiet:hover { border-color: var(--line-dash); }
-.progress { height: 5px; background: var(--track); border-radius: 999px; overflow: hidden; margin-top: 10px; }
-.progress-fill { height: 100%; background: var(--key); width: 0%; border-radius: 999px; transition: width .25s linear; }
+.mic-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; }
+.mic-status-row { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; }
+.mic-help { font-size: 14px; color: var(--ink-2); }
+.mic-help[data-state="ok"] { color: var(--ink); }
+.mic-help[data-state="err"] { color: var(--danger); }
+#btn-mic[data-state="ok"] { color: var(--accent); border-color: #C7D2FE; background: var(--accent-soft); }
 
-.phase-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 15px 18px 18px;
-  margin-top: 12px;
-  box-shadow: var(--shadow-card);
+/* settings accordion */
+.settings-acc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.settings-acc > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; cursor: pointer; list-style: none; }
+.settings-acc > summary::-webkit-details-marker { display: none; }
+.settings-title { font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+.settings-title::before {
+  content: ""; width: 18px; height: 18px; background-color: var(--ink-2);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.phase-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.phase-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .01em;
-  background: var(--fill);
-  color: var(--text);
-  border-radius: 8px;
-  padding: 5px 11px;
-  white-space: nowrap;
-}
-.phase-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .85; }
-.phase-badge[data-phase="answer"] { background: var(--rec-bg); color: var(--danger); }
-.phase-badge[data-phase="answer"]::before { background: var(--rec); opacity: 1; animation: rec-blink 1.1s ease-in-out infinite; }
-.phase-badge[data-phase="reading"],
-.phase-badge[data-phase="question"] { background: var(--key); color: var(--on-key); }
-.phase-note { font-size: 11.5px; color: var(--muted); text-align: right; font-weight: 600; }
-.timer {
-  font-size: 58px;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -.05em;
-  margin-top: 8px;
-  color: var(--text);
-  transition: color .2s ease-out;
-}
-.timer[data-phase="question"] { font-size: 29px; line-height: 1.6; color: var(--muted); letter-spacing: -.01em; }
-.timer[data-level="warn"] { color: var(--warn); }
-.timer[data-level="danger"] { color: var(--rec); }
-.phase-track { height: 5px; background: var(--track); border-radius: 999px; overflow: hidden; margin-top: 12px; }
-.phase-fill { height: 100%; width: 100%; background: var(--key); border-radius: 999px; transition: width .1s linear, background-color .2s ease-out; }
-#screen-test[data-phase="answer"] .phase-fill { background: var(--rec); }
-#screen-test[data-phase="reading"] .phase-fill,
-#screen-test[data-phase="prep"] .phase-fill { background: var(--key); }
-#screen-test[data-phase="question"] .phase-fill { background: var(--muted); }
+.settings-hint { font-size: 13px; color: var(--ink-2); text-align: right; }
+.settings-acc[open] > summary { border-bottom: 1px solid var(--line); }
+.settings-body { padding: 4px 16px 16px; }
+.settings-group { padding-top: 16px; }
+.settings-sub { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
+.switch-row + .switch-row { border-top: 1px solid var(--line); }
+.switch-label { font-size: 15px; font-weight: 600; }
+.switch-help { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  box-shadow: var(--shadow-card);
+.gem-card { border: 0; }
+.gem-card > .gem-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); cursor: pointer; list-style: none; background: var(--surface); }
+.gem-card > .gem-summary::-webkit-details-marker { display: none; }
+.gem-summary-main { font-size: 15px; font-weight: 600; }
+.gem-key-pill { font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--ink-2); }
+.gem-key-pill[data-state="ok"] { background: var(--accent-soft); border-color: #C7D2FE; color: var(--accent); }
+.gem-body { padding: 14px 2px 2px; display: flex; flex-direction: column; gap: 8px; }
+.gem-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.gem-key-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.gem-input, .gem-select, .editor-input, .editor-textarea, .dp-select {
+  width: 100%; min-height: 42px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface);
+  font-size: 15px; color: var(--ink);
 }
-.question-card { padding: 18px; margin-top: 12px; min-width: 0; border-radius: 20px; }
-.q-instruction { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 10px; letter-spacing: .01em; line-height: 1.5; }
-.passage { font-size: 18.5px; line-height: 1.72; font-weight: 500; letter-spacing: -.005em; }
-.photo { width: 100%; height: auto; display: block; border-radius: 14px; background: var(--fill); border: 1px solid var(--line-soft); }
-.photo-caption { font-size: 12px; color: var(--muted); margin-top: 8px; }
-.prompt-en { font-size: 19px; line-height: 1.5; font-weight: 700; letter-spacing: -.015em; }
-.reading-hint { font-size: 13.5px; color: var(--quiet); line-height: 1.65; margin-top: 12px; }
-.q-prompt-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
-.q-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.q-tool {
-  appearance: none;
-  border: 1px solid var(--line-soft);
-  cursor: pointer;
-  background: var(--fill-2);
-  color: var(--text);
-  border-radius: 999px;
-  min-height: 44px;
-  padding: 0 16px;
-  font-size: 12.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  transition: transform .12s ease-out, border-color .15s ease-out;
-}
-.q-tool:hover { border-color: var(--line-dash); }
-.q-tool:active { transform: scale(.97); }
-
-.sched-head { margin-bottom: 2px; }
-.sched-title { font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
-.sched-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
-.table-wrap { overflow-x: auto; margin-top: 12px; min-width: 0; -webkit-overflow-scrolling: touch; border: 1px solid var(--line-soft); border-radius: 12px; }
-table.sched { width: 100%; border-collapse: collapse; font-size: 12px; }
-table.sched th { font-size: 10.5px; letter-spacing: .04em; color: var(--muted); font-weight: 700; text-align: left; padding: 8px 10px; white-space: nowrap; background: var(--fill-2); border-bottom: 1px solid var(--line-soft); }
-table.sched td { padding: 8px 10px; vertical-align: top; line-height: 1.45; border-bottom: 1px solid var(--line-soft); }
-table.sched tr:last-child td { border-bottom: 0; }
-table.sched td.time { font-weight: 700; white-space: nowrap; font-family: var(--font-mono); font-size: 11.5px; }
-table.sched td.session { font-weight: 700; min-width: 92px; }
-table.sched td.speaker { color: var(--quiet); min-width: 56px; }
-
-.answer-area { margin-top: 12px; }
-.answer-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-.answer-input {
-  display: block;
-  width: 100%;
-  min-height: 108px;
-  resize: vertical;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--card);
-  color: var(--text);
-  padding: 13px 14px;
-  font-size: 16px;
-  line-height: 1.5;
-  outline: none;
-}
-.answer-input:focus { border-color: var(--key); box-shadow: 0 0 0 3px rgb(20 20 19 / .08); }
-.answer-input::placeholder { color: var(--faint); }
-.answer-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--quiet); margin-top: 6px; }
-.test-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: var(--glass-fx);
-  backdrop-filter: var(--glass-fx);
-  padding: 12px 0 calc(10px + env(safe-area-inset-bottom));
-  margin-top: 12px;
-  box-shadow: 0 -12px 24px -18px rgba(0, 0, 0, .35);
-}
-
-/* recording card (answer area) */
-.rec-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 15px 16px;
-  box-shadow: var(--shadow-card);
-  transition: background-color .22s ease-out, border-color .22s ease-out, box-shadow .22s ease-out;
-}
-.rec-wait { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 13.5px; font-weight: 600; color: var(--quiet); }
-.rec-wait-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: 0 0 auto; }
-.rec-card[data-mode="wait"] .rec-live, .rec-card[data-mode="wait"] .rec-level, .rec-card[data-mode="wait"] .rec-note { display: none; }
-.rec-card[data-mode="answer"] .rec-wait { display: none; }
-.rec-live { display: flex; align-items: center; gap: 8px; min-height: 28px; }
-.rec-live .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); flex: 0 0 auto; }
-.rec-state { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
-.rec-elapsed { margin-left: auto; font-size: 21px; font-weight: 800; letter-spacing: -.04em; }
-.rec-card[data-state="on"] { background: var(--rec-bg); border-color: var(--rec-line); animation: rec-card-glow 1.6s ease-in-out infinite; }
-.rec-card[data-state="on"] .rec-dot { background: var(--rec); animation: rec-pulse 1.05s ease-in-out infinite; box-shadow: 0 0 0 4px rgb(217 56 41 / .18); }
-.rec-card[data-state="on"] .rec-state { color: var(--danger); }
-.rec-level { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; margin-top: 12px; }
-.rec-level > i { display: block; height: 100%; width: 0%; background: var(--key); border-radius: 999px; transition: width .08s linear, background-color .2s ease-out; }
-.rec-card[data-state="on"] .rec-level > i { background: var(--rec); }
-.rec-note { font-size: 11.5px; color: var(--quiet); line-height: 1.5; margin-top: 9px; }
-@keyframes rec-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .42; transform: scale(.8); } }
-@keyframes rec-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-@keyframes rec-card-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(217 56 41 / 0), var(--shadow-card); }
-  50% { box-shadow: 0 0 0 4px rgb(217 56 41 / .07), var(--shadow-card); }
-}
-
-/* overlays */
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgb(10 10 12 / .46);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.overlay-panel {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: var(--shadow-sheet);
-  padding: 24px;
-  width: 100%;
-  max-width: 360px;
-  text-align: center;
-}
-.overlay-title { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
-.pause-remaining { font-family: var(--font-mono); font-size: 46px; font-weight: 800; letter-spacing: -.05em; line-height: 1.1; margin: 8px 0 4px; }
-.overlay-text { font-size: 13px; color: var(--quiet); line-height: 1.55; margin-bottom: 16px; }
-.overlay-panel .btn-primary, .overlay-panel .btn-fill { margin-top: 8px; }
-.overlay-sheet { align-items: flex-end; padding: 0; }
-.sheet {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: 22px 22px 0 0;
-  box-shadow: var(--shadow-sheet);
-  padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
-.sheet-title { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
-.sheet-text { font-size: 13.5px; color: var(--quiet); line-height: 1.6; margin: 8px 0 16px; }
-.sheet .btn-danger, .sheet .btn-fill { margin-top: 8px; }
-
-/* ================= RESULT ================= */
-.result-top { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 10px; }
-.result-top-title { font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; }
-.result-head { padding: 18px; }
-.result-set { font-size: 19px; font-weight: 800; letter-spacing: -.025em; line-height: 1.3; }
-.result-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.result-stats { display: flex; gap: 24px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); flex-wrap: wrap; }
-.stat-num { font-size: 23px; font-weight: 800; line-height: 1.15; letter-spacing: -.04em; }
-.stat-num small { font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
-.stat-label { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-
-.eval-block { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-top: 12px; box-shadow: var(--shadow-card); }
-.eval-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.eval-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line-soft); }
-.eval-score-line { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
-.eval-score-big { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -.06em; }
-.eval-unit-big { font-size: 14px; font-weight: 600; color: var(--muted); }
-.eval-grade-big { font-family: var(--font-mono); font-size: 21px; font-weight: 800; letter-spacing: .02em; background: var(--key); color: var(--on-key); border-radius: 12px; padding: 9px 16px; white-space: nowrap; box-shadow: var(--shadow-key); }
-.eval-grade-sub { font-size: 11.5px; color: var(--muted); margin-top: 8px; text-align: right; line-height: 1.4; }
-.eval-raw { font-size: 11.5px; color: var(--muted); margin-top: 10px; letter-spacing: -.01em; }
-.eval-summary { font-size: 14px; line-height: 1.65; margin-top: 12px; white-space: pre-line; }
-.parts { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
-.part-row { min-width: 0; }
-.part-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; }
-.part-name { font-weight: 700; }
-.part-score { font-weight: 800; white-space: nowrap; font-family: var(--font-mono); font-size: 13px; }
-.part-score small { font-size: 11.5px; font-weight: 600; color: var(--muted); }
-.part-bar { height: 8px; background: var(--track); border-radius: 999px; overflow: hidden; margin-top: 6px; }
-.part-bar > i { display: block; height: 100%; background: var(--ink); border-radius: 999px; }
-.part-comment { font-size: 12px; color: var(--quiet); line-height: 1.55; margin-top: 5px; white-space: pre-line; }
-.eval-note { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 14px; }
-
-.pregrade { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-top: 12px; box-shadow: var(--shadow-card); }
-.pregrade-title { font-size: 15px; font-weight: 800; }
-.pregrade-text { font-size: 13px; color: var(--quiet); line-height: 1.6; margin-top: 4px; }
-
-.qlist { display: flex; flex-direction: column; gap: 12px; }
-.qcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px 16px 18px; min-width: 0; box-shadow: var(--shadow-card); }
-.qcard-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.qcard-q { font-family: var(--font-mono); font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
-.qcard-part { font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: var(--quiet); background: var(--fill); border-radius: 6px; padding: 3px 7px; }
-.qcard-status { margin-left: auto; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-.score-badge { display: inline-flex; align-items: center; background: var(--key); color: var(--on-key); border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0; }
-.qcard-prompt { font-size: 13.5px; line-height: 1.6; margin-top: 10px; white-space: pre-line; }
-.qcard-prompt.quote { background: var(--fill-2); border: 1px solid var(--line-soft); border-radius: 12px; padding: 11px 13px; }
-.qcard-prompt-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; letter-spacing: .03em; }
-.qcard-photo { width: 100%; height: auto; display: block; border-radius: 14px; margin-top: 10px; background: var(--fill); border: 1px solid var(--line-soft); }
-.qcard-edit {
-  display: block;
-  width: 100%;
-  min-height: 88px;
-  resize: vertical;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--fill-2);
-  color: var(--text);
-  padding: 11px 12px;
-  font-size: 15px;
-  line-height: 1.5;
-  outline: none;
-  margin-top: 10px;
-}
-.qcard-edit:focus { border-color: var(--key); box-shadow: 0 0 0 3px rgb(20 20 19 / .08); }
-.qcard-edit::placeholder { color: var(--faint); }
-.fb { margin-top: 10px; background: var(--fill-2); border: 1px solid var(--line-soft); border-radius: 12px; padding: 11px 12px; }
-.fb-label { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
-.fb-text { font-size: 13.5px; line-height: 1.6; white-space: pre-line; }
-.fb-text.en { overflow-wrap: anywhere; }
-.study { margin-top: 12px; background: var(--fill-2); border: 1px solid var(--line-soft); border-radius: 12px; padding: 0 12px; }
-.study summary {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-.study summary::-webkit-details-marker { display: none; }
-.study summary::after { content: '+'; font-family: var(--font-mono); font-size: 18px; font-weight: 600; color: var(--muted); line-height: 1; }
-.study[open] summary::after { content: '−'; }
-.study-body { padding: 0 0 14px; display: flex; flex-direction: column; gap: 10px; }
-.model-line { display: flex; flex-direction: column; gap: 1px; }
-.model-tag { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: .03em; }
-.model-en { font-size: 13.5px; line-height: 1.6; }
-.model-ko { font-size: 12px; color: var(--muted); line-height: 1.5; }
-.study-block-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; letter-spacing: .03em; }
-.bullet-list { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.65; }
-.bullet-list li + li { margin-top: 2px; }
-.qcard-memo { margin-top: 10px; background: var(--fill-2); border: 1px solid var(--line-soft); border-radius: 12px; padding: 0 12px; }
-.qcard-memo summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; list-style: none; }
-.qcard-memo summary::-webkit-details-marker { display: none; }
-.qcard-memo summary::after { content: '+'; font-family: var(--font-mono); font-size: 16px; font-weight: 600; line-height: 1; }
-.qcard-memo[open] summary::after { content: '−'; }
-.qcard-memo .qcard-edit { margin-top: 0; margin-bottom: 12px; background: var(--card); }
-.qcard-audio { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; background: var(--fill-2); border: 1px solid var(--line-soft); border-radius: 14px; padding: 11px 12px; }
-.qcard-audio audio { width: 100%; height: 40px; display: block; border-radius: 10px; }
-.qcard-audio-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.qcard-audio-label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
-.qcard-audio-gone { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
-.dl-link {
-  appearance: none;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 9px;
-  background: var(--card);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  transition: transform .12s ease-out, border-color .15s ease-out;
-}
-.dl-link:hover { border-color: var(--line-dash); }
-.dl-link:active { transform: scale(.97); }
-
-.submit-card { padding: 18px; margin-top: 12px; }
-.submit-text { font-size: 13px; color: var(--quiet); line-height: 1.6; margin: 6px 0 12px; }
-.submit-meta { font-size: 11.5px; color: var(--muted); margin-top: 10px; font-family: var(--font-mono); }
-.copy-status { font-size: 12px; color: var(--ok); font-weight: 700; margin-top: 8px; min-height: 18px; }
-.copy-preview { margin-top: 8px; }
-.copy-preview summary { font-size: 12.5px; font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; list-style: none; }
-.copy-preview summary::-webkit-details-marker { display: none; }
-.copy-preview summary::after { content: '+'; margin-left: auto; font-family: var(--font-mono); font-size: 17px; font-weight: 600; color: var(--muted); }
-.copy-preview[open] summary::after { content: '−'; }
-.copy-preview textarea {
-  display: block;
-  width: 100%;
-  min-height: 220px;
-  resize: vertical;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--fill-2);
-  color: var(--text);
-  padding: 11px 12px;
-  font-size: 12px;
-  line-height: 1.6;
-  outline: none;
-}
-.criteria-card { padding: 18px; margin-top: 12px; }
-.criteria-title { font-size: 14.5px !important; font-weight: 800 !important; }
-.criteria-note { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
-table.crit { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; table-layout: fixed; }
-table.crit th { font-size: 10.5px; letter-spacing: .03em; color: var(--muted); font-weight: 700; text-align: left; padding: 4px 6px 7px 0; border-bottom: 1px solid var(--line); }
-table.crit td { padding: 9px 6px 9px 0; vertical-align: top; line-height: 1.45; border-bottom: 1px solid var(--line-soft); }
-table.crit tr:last-child td { border-bottom: 0; }
-table.crit th:last-child, table.crit td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
-table.crit col.c-part { width: 46px; }
-table.crit col.c-q { width: 50px; }
-table.crit col.c-score { width: 50px; }
-.grade-bands { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px 12px; font-size: 11.5px; margin-top: 10px; font-family: var(--font-mono); }
-.grade-bands b { font-weight: 800; margin-right: 4px; color: var(--text); }
-.grade-bands span { color: var(--muted); }
-.subhead { font-size: 12.5px; font-weight: 700; margin-top: 14px; color: var(--quiet); }
-.result-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
-
-/* ================= EDITOR ================= */
-.editor-top { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 8px; }
-.editor-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px 16px 18px; margin-top: 12px; box-shadow: var(--shadow-card); }
-.editor-part { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 800; letter-spacing: -.025em; margin-bottom: 12px; }
-.editor-part::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--key); flex: 0 0 auto; }
-.editor-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); margin: 14px 0 7px; letter-spacing: -.005em; }
-.editor-part + .editor-label { margin-top: 0; }
-.editor-input, .editor-textarea {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--fill-2);
-  color: var(--text);
-  padding: 11px 13px;
-  font: inherit;
-  font-size: 16px;
-  line-height: 1.5;
-  outline: none;
-  transition: border-color .15s ease-out, background-color .15s ease-out, box-shadow .15s ease-out;
-}
-.editor-input:focus, .editor-textarea:focus { background: var(--card); border-color: var(--key); box-shadow: 0 0 0 3px rgb(20 20 19 / .08); }
-.editor-textarea { resize: vertical; min-height: 72px; }
-.editor-input::placeholder, .editor-textarea::placeholder { color: var(--faint); }
-.photo-field { display: flex; flex-direction: column; gap: 8px; }
-.photo-preview { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; background: var(--fill); display: block; border: 1px solid var(--line-soft); }
-.photo-file { font-size: 13px; color: var(--quiet); max-width: 100%; }
-.photo-file::file-selector-button {
-  appearance: none;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  background: var(--fill-2);
-  color: var(--text);
-  border-radius: 10px;
-  min-height: 40px;
-  padding: 0 14px;
-  margin-right: 10px;
-  font: inherit;
-  font-weight: 700;
-}
-.photo-del { align-self: flex-start; background: transparent; color: var(--danger); border: 1px solid var(--line); border-radius: 999px; min-height: 32px; padding: 0 12px; font-size: 11.5px; font-weight: 700; }
-.photo-del:hover { background: var(--danger-bg); border-color: rgb(180 35 24 / .24); }
-.editor-error { margin-top: 12px; background: var(--danger-bg); color: var(--danger); border: 1px solid rgb(180 35 24 / .2); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
-.editor-help { font-size: 11.5px; color: var(--muted); line-height: 1.65; margin-top: 14px; padding: 0 2px; }
-.editor-ai-link { width: 100%; min-height: 48px; margin-top: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.45; }
-.result-audio-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
-.material-text { font-size: 15.5px; line-height: 1.65; white-space: pre-line; font-weight: 500; }
-
-/* editor mode switch */
-.ed-mode {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  background: var(--fill);
-  border: 1px solid var(--line-soft);
-  border-radius: 14px;
-  padding: 4px;
-  margin-top: 10px;
-}
-.ed-mode-btn {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  background: transparent;
-  color: var(--quiet);
-  border-radius: 11px;
-  min-height: 44px;
-  padding: 6px 8px;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -.01em;
-  transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out;
-}
-.ed-mode-btn:active { transform: scale(.98); }
-.ed-mode-btn[aria-pressed="true"] { background: var(--key); color: var(--on-key); box-shadow: 0 2px 6px rgb(20 20 19 / .2); }
-
-/* upload dropzone (replaces native file input look) */
-.upload-zone {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  text-align: left;
-  width: 100%;
-  background: var(--fill-2);
-  border: 1.5px dashed var(--line-dash);
-  border-radius: 15px;
-  padding: 15px 14px;
-  min-height: 76px;
-  transition: border-color .15s ease-out, background-color .15s ease-out, box-shadow .15s ease-out;
-}
-.upload-zone:hover { border-color: var(--key); background: var(--fill); }
-.upload-zone:active { transform: scale(.99); }
-.upload-zone:focus-within { border-color: var(--key); box-shadow: 0 0 0 3px rgb(20 20 19 / .08); }
-.upload-icon {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 auto;
-  border-radius: 12px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-  box-shadow: 0 1px 0 rgb(20 20 19 / .04);
-}
-.upload-icon svg { width: 20px; height: 20px; display: block; }
-.upload-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.upload-title { font-size: 14px; font-weight: 800; letter-spacing: -.015em; color: var(--text); }
-.upload-sub { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
-.upload-zone .photo-file {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-  opacity: 0;
-}
-.upload-zone-sm { padding: 11px 12px; min-height: 64px; border-radius: 13px; gap: 10px; }
-.upload-zone-sm .upload-icon { width: 34px; height: 34px; border-radius: 10px; }
-.upload-zone-sm .upload-icon svg { width: 17px; height: 17px; }
-.upload-zone-sm .upload-title { font-size: 13px; }
-.upload-zone-sm .upload-sub { font-size: 11px; }
-
-/* part editor */
-.part-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.part-chip {
-  appearance: none;
-  border: 1px solid transparent;
-  cursor: pointer;
-  background: var(--fill);
-  color: var(--text);
-  border-radius: 11px;
-  min-height: 42px;
-  padding: 0 4px;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: -.01em;
-  white-space: nowrap;
-  min-width: 0;
-  transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out;
-}
-.part-chip:hover { border-color: var(--line); }
-.part-chip:active { transform: scale(.97); }
-.part-chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); box-shadow: 0 2px 6px rgb(20 20 19 / .2); }
-.dp-hint { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin-top: 8px; }
-.dp-status { font-size: 11.5px; color: var(--quiet); font-weight: 600; margin-top: 8px; min-height: 0; }
-.dp-status:empty { display: none; }
-.dp-p2-side { display: contents; }
-.dp-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; min-width: 0; }
-.dp-list:empty { display: none; }
-.dp-photo-card {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 10px;
-  min-width: 0;
-  box-shadow: 0 1px 0 rgb(20 20 19 / .03);
-}
-.dp-thumb {
-  width: 84px;
-  height: 84px;
-  flex: 0 0 auto;
-  object-fit: cover;
-  border-radius: 12px;
-  background: var(--fill);
-  border: 1px solid var(--line-soft);
-  display: block;
-}
-.dp-photo-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; justify-content: center; align-items: flex-start; }
-.dp-photo-side .editor-input { font-size: 14px; padding: 9px 11px; background: var(--fill-2); }
-.dp-photo-side .editor-input:focus { background: var(--card); }
-.dp-item { background: var(--fill-2); border: 1px solid var(--line-soft); border-radius: 14px; padding: 12px; min-width: 0; }
-.dp-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.dp-item-no { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
-.dp-item .editor-textarea, .dp-item .editor-input { background: var(--card); border-color: var(--line); }
-.dp-item-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--quiet); margin: 10px 0 5px; }
-.dp-item-label:first-of-type { margin-top: 4px; }
-.dp-inline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
-.dp-inline label { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
-.dp-select {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--text);
-  border-radius: 10px;
-  min-height: 40px;
-  padding: 0 12px;
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
-}
-.dp-mat-preview { width: 100%; max-height: 160px; object-fit: cover; border-radius: 12px; display: block; margin-top: 6px; background: var(--card); border: 1px solid var(--line-soft); }
-.dp-del, .btn-quiet.dp-del {
-  background: transparent;
-  color: var(--danger);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  min-height: 30px;
-  padding: 0 11px;
-  font-size: 11.5px;
-  font-weight: 700;
-  width: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-}
-.dp-del:hover, .btn-quiet.dp-del:hover { background: var(--danger-bg); border-color: rgb(180 35 24 / .24); }
-.dp-add-btn { width: 100%; min-height: 46px; margin-top: 10px; font-size: 13px; background: var(--card); border: 1.5px dashed var(--line-dash); }
-.dp-add-btn:hover { background: var(--fill-2); border-color: var(--key); }
-@media (max-width: 360px) {
-  .dp-photo-card { gap: 10px; padding: 8px; }
-  .dp-thumb { width: 72px; height: 72px; }
-  .btn-add-row { grid-template-columns: 1fr 1fr; }
-  .part-chip { font-size: 11.5px; }
-}
-
-/* ================= GEMINI SETTINGS ================= */
-.gem-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
-.gem-summary { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; cursor: pointer; list-style: none; }
-.gem-summary::-webkit-details-marker { display: none; }
-.gem-summary-main { font-size: 14.5px; font-weight: 800; letter-spacing: -.015em; min-width: 0; }
-.gem-summary-side { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.gem-summary-side::after { content: '+'; font-family: var(--font-mono); font-size: 19px; font-weight: 600; color: var(--muted); line-height: 1; }
-.gem-card[open] .gem-summary-side::after { content: '−'; }
-.gem-key-pill { font-size: 10.5px; font-weight: 700; letter-spacing: .01em; border-radius: 7px; padding: 4px 9px; background: var(--fill); color: var(--muted); white-space: nowrap; }
-.gem-key-pill[data-state="ok"] { background: var(--ok-bg); color: var(--ok); }
-.gem-key-pill[data-state="ok"]::before { content: '● '; font-size: 7px; vertical-align: 1px; }
-.gem-body { padding: 2px 16px 16px; }
-.gem-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--quiet); margin: 12px 0 6px; }
-.gem-key-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.gem-input {
-  flex: 1 1 100%;
-  min-width: 0;
-  width: 100%;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--fill-2);
-  color: var(--text);
-  padding: 11px 13px;
-  font: inherit;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 1.4;
-  outline: none;
-}
-.gem-input:focus { background: var(--card); border-color: var(--key); box-shadow: 0 0 0 3px rgb(20 20 19 / .08); }
-.gem-input::placeholder { color: var(--faint); }
-.gem-mini { flex: 1 1 0; min-height: 44px; padding: 0 10px; font-size: 12.5px; border-radius: 11px; }
-.gem-mini.danger { color: var(--danger); }
-.gem-note { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
-.gem-note a { color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
-.gem-select {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--fill-2);
-  color: var(--text);
-  padding: 10px 12px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  outline: none;
-  min-height: 44px;
-}
-.gem-select:focus { background: var(--card); border-color: var(--key); box-shadow: 0 0 0 3px rgb(20 20 19 / .08); }
-.gem-actions { display: flex; gap: 8px; margin-top: 12px; }
-.gem-actions .btn-fill { flex: 1 1 0; }
-.gem-status { font-size: 12px; line-height: 1.5; margin-top: 8px; color: var(--quiet); white-space: pre-line; }
+.gem-input { flex: 1 1 180px; width: auto; min-width: 0; }
+.editor-textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.gem-input:focus, .gem-select:focus, .editor-input:focus, .editor-textarea:focus, .dp-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.gem-mini { min-height: 42px; padding: 8px 12px; font-size: 14px; flex: none; }
+.gem-actions { display: flex; gap: 8px; }
+.gem-save { color: var(--accent); border-color: #C7D2FE; background: var(--accent-soft); font-weight: 700; }
+.gem-save:hover { background: #E0E7FF; border-color: var(--accent); }
+.btn-fill.gem-mini.danger { color: var(--danger); }
+.btn-fill.gem-mini.danger:hover { background: var(--danger-soft); border-color: var(--danger-line); }
+.gem-note { font-size: 13px; color: var(--ink-2); }
+.gem-status { font-size: 13px; color: var(--ink-2); min-height: 0; }
 .gem-status:empty { display: none; }
-.gem-status[data-state="ok"] { color: var(--ok); font-weight: 600; }
-.gem-status[data-state="err"] { color: var(--danger); font-weight: 600; }
+.gem-status[data-state="ok"] { color: var(--accent); }
+.gem-status[data-state="err"] { color: var(--danger); }
 
-/* ================= RESULT: GEMINI ================= */
-.gem-run-card { padding: 16px 18px; margin-top: 12px; }
-.gem-run-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.gem-run-title { font-size: 14.5px; font-weight: 800; letter-spacing: -.015em; }
-.gem-run-sub { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
-.gem-run-pill { font-size: 10.5px; font-weight: 700; border-radius: 7px; padding: 4px 9px; background: var(--fill); color: var(--muted); white-space: nowrap; flex: 0 0 auto; }
-.gem-run-pill[data-state="ok"] { background: var(--ok-bg); color: var(--ok); }
-.gem-run-pill[data-state="busy"] { background: var(--key); color: var(--on-key); }
-.gem-run-pill[data-state="err"] { background: var(--danger-bg); color: var(--danger); }
-.gem-run-card .btn-primary { margin-top: 12px; }
-.gem-run-card .btn-primary[disabled] { opacity: .5; cursor: default; }
-.gem-run-status { font-size: 12px; line-height: 1.55; margin-top: 8px; color: var(--quiet); white-space: pre-line; }
+.recent-list { display: flex; flex-direction: column; gap: 8px; }
+.recent-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctl); }
+.recent-row:hover { border-color: #B9BECC; background: #FCFCFE; }
+.recent-main { font-size: 15px; font-weight: 600; }
+.recent-sub { font-size: 13px; color: var(--ink-2); }
+.recent-side { flex: none; }
+.recent-go { font-size: 13px; font-weight: 600; color: var(--accent); }
+
+/* summary column */
+.summary-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 20px; box-shadow: 0 6px 20px rgba(23, 26, 33, .05); }
+.summary-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.summary-list { display: flex; flex-direction: column; }
+.summary-list > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.summary-list > div + div { border-top: 1px solid var(--line); }
+.summary-list dt { font-size: 13px; color: var(--ink-2); flex: none; }
+.summary-list dd { font-size: 15px; font-weight: 600; text-align: right; min-width: 0; }
+.summary-card .btn-primary { margin-top: 16px; }
+.cta-summary { display: none; }
+.hint-line { margin-top: 10px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+#home-msg { color: var(--danger); font-weight: 600; }
+
+/* eval home card */
+.eval-card { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; }
+.eval-card:hover { border-color: #B9BECC; }
+.eval-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.eval-card-label { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.eval-score-row { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; }
+.eval-score { font-size: 32px; font-weight: 700; color: var(--accent); line-height: 1.2; }
+.eval-unit { font-size: 14px; color: var(--ink-2); }
+.eval-meta { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.eval-summary { font-size: 14px; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.eval-more { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--accent); }
+
+/* ---------- EDITOR ---------- */
+#screen-editor { max-width: 1180px; padding-bottom: 140px; }
+.editor-top { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.result-top-title, #editor-title { font-size: 20px; font-weight: 700; }
+.icon-back { padding-left: 8px; }
+.ed-mode { display: inline-flex; gap: 6px; padding: 4px; background: #ECEEF3; border-radius: var(--r-ctl); margin-bottom: 20px; }
+.ed-mode-btn { border-color: transparent; background: transparent; min-height: 38px; padding: 6px 16px; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.ed-mode-btn[aria-pressed="true"] { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+
+.ed-full-wrap { display: grid; grid-template-columns: 190px minmax(0, 760px); gap: 28px; justify-content: center; align-items: start; }
+.ed-nav { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 4px; }
+.ed-nav-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--r-ctl); background: transparent; text-align: left; }
+.ed-nav-item:hover { background: #ECEEF3; }
+.ed-nav-item.is-active { background: var(--surface); border-color: var(--line); }
+.ed-nav-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.ed-nav-count { font-size: 13px; color: var(--ink-2); }
+.ed-nav-item.is-done .ed-nav-count { color: var(--accent); font-weight: 700; }
+.ed-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+#ed-part { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.editor-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 20px; scroll-margin-top: 24px; }
+.editor-part { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.editor-label, .dp-item-label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin: 14px 0 6px; }
+.editor-label:first-child, .dp-item-label:first-child { margin-top: 0; }
+.editor-textarea + .editor-label, .editor-input + .editor-label, .photo-field + .editor-label { margin-top: 16px; }
+.editor-card > .editor-label:first-of-type { margin-top: 0; }
+
+.photo-field { position: relative; }
+.photo-preview { display: block; max-height: 280px; max-width: 100%; border-radius: var(--r-ctl); border: 1px solid var(--line); background: #F3F4F7; object-fit: contain; }
+.photo-del { position: absolute; top: 8px; right: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 50%; width: 34px; height: 34px; }
+.photo-del:hover { background: var(--danger-soft); }
+.upload-zone {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px; border: 1px dashed #B9BECC; border-radius: var(--r-ctl); background: #FAFBFD;
+  cursor: pointer; user-select: none;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.upload-zone:hover, .upload-zone.is-drag { border-color: var(--accent); background: var(--accent-soft); }
+.upload-zone:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.upload-icon { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-ctl); background: var(--accent-soft); color: var(--accent); flex: none; }
+.upload-icon svg { width: 20px; height: 20px; }
+.upload-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.upload-title { font-size: 15px; font-weight: 600; color: var(--accent); }
+.upload-sub { font-size: 13px; color: var(--ink-2); }
+.photo-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.upload-zone:focus-within .photo-file { pointer-events: auto; }
+
+.mat-tabs { display: inline-flex; gap: 6px; padding: 4px; background: #ECEEF3; border-radius: var(--r-ctl); margin-bottom: 10px; }
+.mat-tab { border-color: transparent; background: transparent; min-height: 36px; padding: 6px 16px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.mat-tab[aria-selected="true"] { background: var(--surface); }
+.mat-panel { padding-top: 4px; }
+
+#ed-part .editor-card { padding: 20px; }
+.part-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.dp-list { display: flex; flex-direction: column; gap: 0; margin-top: 8px; }
+.dp-list:empty { display: none; }
+.dp-photo-card { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; }
+.dp-photo-card + .dp-photo-card { border-top: 1px solid var(--line); }
+.dp-thumb { width: 112px; height: 84px; object-fit: cover; border-radius: var(--r-ctl); border: 1px solid var(--line); flex: none; background: #F3F4F7; }
+.dp-photo-side { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.dp-photo-side .editor-input { min-height: 38px; }
+.dp-del.icon-btn { flex: none; }
+.dp-item { padding: 16px 0; }
+.dp-item + .dp-item { border-top: 1px solid var(--line); }
+.dp-item-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.dp-item-no { font-size: 14px; font-weight: 700; color: var(--ink); }
+.dp-inline { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.dp-inline label { font-size: 14px; font-weight: 600; }
+.dp-select { width: auto; min-width: 96px; min-height: 38px; }
+.dp-mat-preview { display: block; max-height: 200px; max-width: 100%; border-radius: var(--r-ctl); border: 1px solid var(--line); margin-bottom: 8px; }
+.dp-hint { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.dp-status { font-size: 13px; color: var(--accent); font-weight: 600; margin-top: 4px; min-height: 0; background: none; border: 0; padding: 0; }
+.dp-add-btn { align-self: flex-start; margin-top: 12px; }
+.dp-p2-side { display: flex; flex-direction: column; gap: 0; }
+#dp-p2 .upload-zone { margin-top: 4px; }
+
+.ed-foot { max-width: 760px; margin: 20px auto 0; }
+.editor-error { background: var(--danger-soft); border: 1px solid var(--danger-line); color: var(--danger); border-radius: var(--r-ctl); padding: 10px 14px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.editor-help { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+
+.save-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(23, 26, 33, .06); }
+.save-bar-inner { max-width: 1180px; margin: 0 auto; padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.save-bar-note { font-size: 13px; color: var(--ink-2); }
+.save-bar .btn-primary { min-width: 160px; }
+
+/* ---------- TEST ---------- */
+.screen-test:not([hidden]) { display: flex; flex-direction: column; justify-content: center; max-width: 880px; min-height: 100vh; min-height: 100dvh; padding-top: 20px; padding-bottom: 28px; }
+.test-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.test-top-info { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.q-pos { font-size: 18px; font-weight: 700; }
+.q-partlabel { font-size: 14px; color: var(--ink-2); font-weight: 600; }
+.test-top-actions { display: flex; align-items: center; gap: 16px; flex: none; }
+.test-top-actions #btn-pause { order: 1; }
+.test-top-actions #btn-stop { order: 3; color: var(--danger); }
+.test-top-actions #btn-stop:hover { background: var(--danger-soft); color: var(--danger); }
+.test-top-gap { display: none; }
+.test-top-actions::after { content: ""; order: 2; width: 1px; height: 18px; background: var(--line); }
+
+.progress { display: flex; gap: 4px; margin-top: 12px; }
+.progress-seg { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.progress-seg > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
+.progress-seg.is-done > i { width: 100%; }
+.progress-seg.is-current { background: #D7DBF5; }
+
+.phase-card { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 20px 24px; transition: border-color .2s ease; }
+#screen-test[data-phase="prep"] .phase-card, #screen-test[data-phase="reading"] .phase-card { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+#screen-test[data-phase="answer"] .phase-card { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.phase-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.phase-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+.phase-badge[data-phase="answer"] { background: var(--danger-soft); color: var(--danger); }
+.phase-badge[data-phase="question"] { background: #ECEEF3; color: var(--ink-2); }
+.phase-note { font-size: 13px; color: var(--ink-2); }
+.timer { margin-top: 6px; font-size: 52px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.timer[data-phase="answer"] { color: var(--danger); }
+.timer[data-phase="prep"], .timer[data-phase="reading"] { color: var(--accent); }
+.timer[data-level="warn"] { color: #B45309; }
+.timer[data-level="danger"] { color: var(--danger); }
+.phase-track { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.phase-fill { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
+#screen-test[data-phase="answer"] .phase-fill { background: var(--danger); }
+.answer-area { margin-top: 14px; }
+.rec-card { border-top: 1px solid var(--line); padding-top: 14px; }
+.rec-wait { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.rec-wait-dot { width: 8px; height: 8px; border-radius: 50%; background: #B9BECC; flex: none; }
+.rec-live { display: none; align-items: center; gap: 8px; }
+.rec-card[data-mode="answer"] .rec-wait { display: none; }
+.rec-card[data-mode="answer"] .rec-live { display: flex; }
+.rec-card[data-mode="wait"] .rec-level { display: none; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); flex: none; }
+.rec-card[data-state="on"] .rec-dot { animation: recpulse 1s ease-in-out infinite; }
+@keyframes recpulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.rec-state { font-size: 15px; font-weight: 700; color: var(--danger); }
+.rec-card[data-state="paused"] .rec-state, .rec-card[data-state="idle"] .rec-state { color: var(--ink-2); }
+.rec-card[data-state="paused"] .rec-dot, .rec-card[data-state="idle"] .rec-dot { background: #B9BECC; }
+.rec-elapsed { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rec-level { height: 6px; margin-top: 10px; border-radius: 3px; background: #F6DADA; overflow: hidden; }
+.rec-level i { display: block; height: 100%; width: 0; background: var(--danger); border-radius: 3px; transition: width .08s linear; }
+.rec-note { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+
+.question-card { margin-top: 16px; padding: 24px; }
+.question-card:empty { display: none; }
+.q-instruction { font-size: 14px; font-weight: 600; color: var(--ink-2); margin-bottom: 10px; }
+.passage { font-size: 17px; line-height: 1.8; color: var(--ink); }
+.prompt-en { font-size: 18px; font-weight: 600; line-height: 1.6; color: var(--ink); }
+.photo { display: block; width: 100%; max-height: 420px; object-fit: contain; border-radius: var(--r-ctl); background: #F3F4F7; }
+.material-text { white-space: pre-wrap; font-size: 15px; line-height: 1.7; }
+.reading-hint { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.q-prompt-wrap { margin-top: 16px; }
+.q-tools { margin-top: 14px; display: flex; }
+.q-tool { min-height: 36px; padding: 6px 14px; font-size: 14px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid #C7D2FE; border-radius: var(--r-ctl); }
+.q-tool:hover { background: #E0E7FF; }
+
+.sched-head { margin-bottom: 12px; }
+.sched-title { font-size: 18px; font-weight: 700; }
+.sched-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
+.sched-meta span { font-size: 13px; color: var(--ink-2); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-ctl); }
+table.sched { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.sched th { text-align: left; font-size: 13px; font-weight: 700; color: var(--ink-2); background: #F3F4F7; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.sched td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.sched tr:last-child td { border-bottom: 0; }
+table.sched td.time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.test-actions { margin-top: 20px; display: flex; justify-content: center; }
+.test-actions #btn-primary { width: auto; min-width: 220px; }
+
+/* overlays / modals */
+.overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(23, 26, 33, .48); }
+.overlay-panel, .sheet, .modal { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 24px; box-shadow: 0 18px 44px rgba(23, 26, 33, .2); }
+.overlay-title, .sheet-title, .modal-title { font-size: 18px; font-weight: 700; }
+.overlay-text, .sheet-text, .modal-text { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+.pause-remaining { margin-top: 12px; font-size: 40px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.overlay-panel .btn-primary, .overlay-panel .btn-fill, .sheet .btn-primary, .sheet .btn-fill, .sheet .btn-danger, .modal .btn-primary, .modal .btn-fill, .modal .btn-danger { width: 100%; margin-top: 10px; }
+.overlay-panel > .btn-primary { margin-top: 18px; }
+.modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.modal-actions .btn-secondary, .modal-actions .btn-danger { width: 100%; }
+
+/* ---------- RESULT ---------- */
+#screen-result { max-width: 880px; }
+.result-top { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.result-wrap { display: flex; flex-direction: column; gap: 16px; }
+.result-head { padding: 20px; }
+.result-set { font-size: 18px; font-weight: 700; }
+.result-meta { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.result-stats { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.stat-num { font-size: 22px; font-weight: 700; line-height: 1.3; }
+.stat-num small { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.stat-label { font-size: 13px; color: var(--ink-2); }
+.result-audio-note { margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.result-actions .btn-secondary { flex: 1 1 140px; }
+
+/* eval block (top) */
+.eval-block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 20px; }
+.eval-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.eval-kicker { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.eval-score-line { display: flex; align-items: baseline; gap: 4px; }
+.eval-score-big { font-size: 44px; font-weight: 700; line-height: 1.1; color: var(--accent); letter-spacing: -0.02em; }
+.eval-unit-big { font-size: 15px; color: var(--ink-2); }
+.eval-grade-big { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.eval-grade-sub { font-size: 13px; color: var(--ink-2); }
+.eval-raw { margin-top: 0; font-size: 13px; color: var(--ink-2); }
+.eval-summary { margin-top: 8px; font-size: 15px; line-height: 1.6; }
+.delivery { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.delivery-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.delivery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.delivery-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.delivery-text { font-size: 14px; }
+.parts { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; }
+.part-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.part-name { font-size: 15px; font-weight: 600; }
+.part-score { font-size: 15px; font-weight: 700; }
+.part-score small { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.part-bar { height: 6px; margin-top: 4px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.part-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.part-comment { margin-top: 3px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.eval-note { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+
+.gem-run-card { display: flex; flex-direction: column; gap: 12px; }
+.gem-run-card.is-graded { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 14px 20px; }
+.gem-run-card.is-graded .gem-run-head { flex: 1 1 260px; align-items: center; }
+.gem-run-card.is-graded .gem-run-title { font-size: 15px; }
+.gem-run-card.is-graded .gem-run-status { flex-basis: 100%; }
+.gem-run-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.gem-run-title { font-size: 18px; font-weight: 700; }
+.gem-run-sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.gem-run-pill { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); white-space: nowrap; }
+.gem-run-pill[data-state="ok"] { background: var(--accent-soft); border-color: #C7D2FE; color: var(--accent); }
+.gem-run-pill[data-state="busy"] { background: var(--accent-soft); border-color: #C7D2FE; color: var(--accent); }
+.gem-run-pill[data-state="err"] { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger); }
+.gem-run-status { font-size: 13px; color: var(--ink-2); }
 .gem-run-status:empty { display: none; }
-.gem-run-status[data-state="err"] { color: var(--danger); font-weight: 600; }
-.gem-run-status[data-state="ok"] { color: var(--ok); font-weight: 600; }
+.gem-run-status[data-state="err"] { color: var(--danger); }
+.gem-run-status[data-state="ok"] { color: var(--accent); }
 
-/* delivery summary */
-.delivery { margin-top: 14px; background: var(--fill-2); border: 1px solid var(--line-soft); border-radius: 14px; padding: 12px 14px; }
-.delivery-title { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; }
-.delivery-grid { display: flex; flex-direction: column; gap: 9px; }
-.delivery-item { min-width: 0; }
-.delivery-label { font-size: 11.5px; font-weight: 700; }
-.delivery-text { font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
-.deliv-rows { display: flex; flex-direction: column; gap: 6px; }
-.deliv-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; font-size: 12.5px; line-height: 1.5; }
-.deliv-key { font-weight: 700; color: var(--muted); }
-.deliv-val { white-space: pre-line; min-width: 0; }
+/* question accordion */
+.result-questions-block .block-title { margin-bottom: 8px; }
+.qlist { display: flex; flex-direction: column; gap: 8px; }
+details.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+details.qcard[open] { border-color: #C7CCD8; }
+.qcard-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 14px 16px; cursor: pointer; list-style: none; }
+.qcard-head::-webkit-details-marker { display: none; }
+.qcard-q { font-size: 16px; font-weight: 700; min-width: 30px; }
+.qcard-part { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.qcard-dur { font-size: 13px; color: var(--ink-2); }
+.qcard-status { font-size: 13px; color: var(--ink-2); }
+.qcard-head .score-badge { margin-left: auto; }
+.qcard-chevron { display: inline-flex; color: var(--ink-2); transition: transform .15s ease; margin-left: 2px; }
+.qcard-head .score-badge + .qcard-chevron { margin-left: 0; }
+.qcard-head .score-badge:last-child, .qcard-status + .qcard-chevron { margin-left: auto; }
+.qcard-chevron svg { width: 18px; height: 18px; }
+details.qcard[open] .qcard-chevron { transform: rotate(180deg); }
+.qcard-body { padding: 0 16px 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.qcard-body > :first-child { margin-top: 14px; }
+.qcard-prompt-label { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.qcard-prompt { font-size: 15px; line-height: 1.65; white-space: pre-wrap; }
+.qcard-photo { display: block; max-height: 300px; border-radius: var(--r-ctl); border: 1px solid var(--line); }
+.qcard-audio { display: flex; flex-direction: column; gap: 8px; }
+.qcard-audio-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.qcard-audio-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.qcard-audio audio { width: 100%; height: 40px; }
+.qcard-audio-gone { font-size: 13px; color: var(--ink-2); }
+.dl-icon { border: 1px solid var(--line); background: var(--surface); }
+.fb { border-left: 2px solid var(--line); padding-left: 12px; }
+.fb-label { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 2px; }
+.fb-text { font-size: 15px; line-height: 1.65; white-space: pre-wrap; }
+.fb-text.en { color: var(--ink); }
+.deliv-rows { display: flex; flex-direction: column; gap: 4px; }
+.deliv-row { display: flex; gap: 8px; font-size: 14px; }
+.deliv-key { flex: none; min-width: 64px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.deliv-val { min-width: 0; }
+details.qcard-memo { margin-top: 2px; }
+details.qcard-memo > summary, details.study > summary { font-size: 14px; font-weight: 600; color: var(--accent); cursor: pointer; padding: 4px 0; }
+.qcard-edit { width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); font-size: 14px; line-height: 1.6; resize: vertical; min-height: 72px; }
+.study-body { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
+.model-line { font-size: 14px; }
+.model-tag { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.model-en { display: inline; font-size: 14px; line-height: 1.6; }
+.model-ko { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.study-block-label { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+.bullet-list { padding-left: 18px; font-size: 14px; line-height: 1.6; }
+.bullet-list li + li { margin-top: 2px; }
 
-:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
-input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
-#btn-mic { white-space: nowrap; flex: 0 0 auto; padding: 0 12px; min-height: 42px; font-size: 12.5px; }
+/* submit card */
+.submit-card { display: flex; flex-direction: column; gap: 10px; }
+.submit-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.submit-head .block-title { margin-bottom: 0; }
+.submit-text { font-size: 14px; color: var(--ink-2); }
+.btn-copy { flex: none; border-color: var(--accent); color: var(--accent); background: var(--surface); font-weight: 700; }
+.btn-copy:hover { background: var(--accent-soft); border-color: var(--accent); }
+.copy-status { font-size: 13px; color: var(--accent); font-weight: 600; }
+.copy-status:empty { display: none; }
+.copy-preview > summary { font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.copy-preview textarea { width: 100%; min-height: 160px; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); font-size: 13px; line-height: 1.5; background: var(--bg); }
+.submit-meta { font-size: 13px; color: var(--ink-2); }
 
-/* ================= RESULT: mobile flow (wrappers neutral) ================= */
-#screen-result { display: flex; flex-direction: column; }
-.result-grid, .result-left, .result-right { display: contents; }
-#screen-result > .result-top { order: 0; }
-#screen-result #result-head { order: 1; }
-#screen-result #result-gemini { order: 2; }
-#screen-result #result-eval { order: 3; }
-#screen-result .result-questions-block { order: 4; }
-#screen-result #submit-card { order: 5; }
-#screen-result .criteria-card { order: 6; }
-#screen-result .result-actions { order: 7; }
+/* criteria */
+.criteria-card .criteria-title { font-size: 15px; font-weight: 700; }
+.crit { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+.crit th, .crit td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.crit th { color: var(--ink-2); font-weight: 700; }
+.crit .c-part { width: 60px; }
+.crit .c-q { width: 60px; }
+.crit .c-score { width: 76px; }
+.criteria-note { font-size: 13px; color: var(--ink-2); line-height: 1.6; margin-top: 8px; }
+.subhead { font-size: 15px; font-weight: 700; margin-top: 16px; }
+.grade-bands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.grade-bands span { display: inline-flex; gap: 4px; padding: 3px 8px; border: 1px solid var(--line); border-radius: var(--r-ctl); font-size: 13px; color: var(--ink-2); }
+.grade-bands b { color: var(--ink); }
 
-/* ================= B&W GLASSMORPHISM SURFACES ================= */
-.set-card, .mode-chip, .options-card, .eval-card, .recent-row, .custom-card, .drill-controls,
-.card, .phase-card, .rec-card, .editor-card, .gem-card, .eval-block, .pregrade, .qcard, .dp-photo-card,
-.overlay-panel, .sheet, .ets-badge, .upload-icon, .dl-link, .btn-add-row .btn-add-custom,
-.test-top-actions .btn-quiet, .editor-top .btn-quiet, .result-top .btn-quiet {
-  -webkit-backdrop-filter: var(--glass-fx);
-  backdrop-filter: var(--glass-fx);
-  border-color: var(--glass-border);
+/* ---------- responsive ---------- */
+@media (max-width: 959px) {
+  .home-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .col-b { position: static; }
+  .col-b .summary-card { box-shadow: none; }
+  .ed-full-wrap { display: block; }
+  .ed-nav {
+    position: sticky; top: 0; z-index: 20;
+    flex-direction: row; gap: 6px; overflow-x: auto;
+    background: var(--bg); padding: 8px 0; margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    -webkit-overflow-scrolling: touch;
+  }
+  .ed-nav-item { flex: none; border-color: var(--line); background: var(--surface); padding: 6px 10px; }
+  .ed-nav-name { font-size: 13px; }
+  .editor-card { scroll-margin-top: 64px; }
+  .save-bar-inner { padding-left: 16px; padding-right: 16px; }
+  .save-bar .btn-primary { min-width: 120px; }
+  .screen { padding: 24px 16px 64px; }
+  #screen-editor { padding-bottom: 128px; }
+  .screen-test:not([hidden]) { padding-left: 16px; padding-right: 16px; }
 }
-.overlay-panel, .sheet { background: var(--glass-strong); }
-.dp-photo-card { box-shadow: var(--shadow-card); }
-.dp-add-btn { -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx); }
-.btn-primary, .set-card[aria-pressed="true"], .mode-chip[aria-pressed="true"], .custom-card[aria-pressed="true"],
-.ed-mode-btn[aria-pressed="true"], .pool-chip[aria-pressed="true"], .count-chip[aria-pressed="true"], .part-chip[aria-pressed="true"],
-.eval-grade-big, .grade-pill, .score-badge, .gem-run-pill[data-state="busy"] {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0));
-}
-
-/* ================= DESKTOP (>= 900px): WIDE TWO-COLUMN WORKSTATION LAYOUT ================= */
-@media (min-width: 900px) {
-  .screen { max-width: 1120px; padding: 26px 32px 56px; }
-  #screen-home { max-width: 1120px; }
-  #screen-editor { max-width: 1120px; }
-  #screen-result { max-width: 1120px; display: block; }
-  #screen-test { max-width: 1160px; padding: 14px 28px 20px; }
-
-  /* ---------- HOME ---------- */
-  .page-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 28px;
-    align-items: end;
-    padding: 4px 4px 20px;
-    margin-bottom: 24px;
-  }
-  .page-head .eyebrow { grid-column: 1 / -1; margin-bottom: 12px; }
-  .page-head h1 { font-size: 36px; }
-  .page-head .sub { font-size: 14px; margin-top: 6px; }
-  .page-head .ets-badge { grid-column: 2; grid-row: 2 / span 2; align-self: end; margin: 0 0 4px; }
-
-  .home-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.9fr);
-    gap: 24px;
-    align-items: start;
-  }
-  .col { gap: 24px; }
-  .col-b { gap: 22px; position: sticky; top: 24px; min-width: 0; }
-  .col-b > .block + .block { margin-top: 0; }
-  .home-cta {
-    margin-top: 0;
-    background: var(--card);
-    border: 1px solid var(--glass-border);
-    border-radius: 22px;
-    padding: 18px;
-    box-shadow: var(--shadow-card);
-    -webkit-backdrop-filter: var(--glass-fx);
-    backdrop-filter: var(--glass-fx);
-  }
-  .home-cta #btn-start { min-height: 60px; font-size: 17px; border-radius: 17px; }
-  .home-cta .cta-summary { margin-top: 12px; }
-  .home-cta .hint-line { font-size: 11.5px; padding: 10px 12px; }
-  .home-cta #home-msg { margin-top: 10px; }
-
-  .set-card { min-height: 104px; }
-  .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .mode-chip { min-height: 78px; padding: 10px 12px 11px; }
-  #drill-pack-list:has(> :nth-child(2)), #custom-set-list:has(> :nth-child(2)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .drill-controls { padding: 14px 16px; gap: 12px; }
-  .eval-card { padding: 16px 18px; }
-  .col-b .switch-row { min-height: 54px; padding: 9px 0; }
-
-  /* ---------- EDITOR ---------- */
-  #screen-editor .editor-top { min-height: 46px; margin-bottom: 4px; }
-  #screen-editor .ed-mode { max-width: 460px; margin-top: 12px; }
-  #ed-full { columns: 2; column-gap: 24px; margin-top: 16px; }
-  #ed-full > .editor-card { margin-top: 0; margin-bottom: 16px; break-inside: avoid; -webkit-column-break-inside: avoid; }
-
-  #ed-part {
-    display: grid;
-    grid-template-columns: 360px minmax(0, 1fr);
-    column-gap: 24px;
-    align-items: start;
-    --ed-meta-h: 207px;
-  }
-  #ed-part > .editor-card:first-child {
-    grid-column: 1; grid-row: 1; margin-top: 16px;
-    position: sticky; top: 16px; z-index: 3;
-  }
-  #dp-p2 { display: contents; }
-  #dp-p2 > .dp-p2-side {
-    grid-column: 1; grid-row: 1;
-    display: flex; flex-direction: column;
-    margin-top: calc(16px + var(--ed-meta-h) + 12px);
-    background: var(--card);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--r-card);
-    padding: 16px 16px 18px;
-    box-shadow: var(--shadow-card);
-    -webkit-backdrop-filter: var(--glass-fx);
-    backdrop-filter: var(--glass-fx);
-    position: sticky;
-    top: calc(16px + var(--ed-meta-h) + 12px);
-    z-index: 2;
-  }
-  #dp-p2 > .dp-p2-side .dp-hint { margin-top: 10px; }
-  #dp-p2 > #dp-photo-list {
-    grid-column: 2; grid-row: 1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    align-content: start;
-    margin-top: 16px;
-  }
-  #dp-text { grid-column: 2; grid-row: 1; margin-top: 16px; }
-  .dp-thumb { width: 92px; height: 92px; }
-  #screen-editor #editor-error { max-width: 360px; }
-  #screen-editor .editor-help { max-width: 360px; margin-top: 16px; }
-  #screen-editor .test-actions {
-    width: 360px;
-    margin-top: 16px;
-    padding: 8px;
-    bottom: 16px;
-    background: var(--glass-strong);
-    border: 1px solid var(--glass-border);
-    border-radius: 20px;
-    box-shadow: var(--shadow-card);
-    -webkit-backdrop-filter: var(--glass-fx);
-    backdrop-filter: var(--glass-fx);
-    z-index: 6;
-  }
-  #screen-editor .test-actions .btn-primary { min-height: 52px; }
-
-  /* ---------- EXAM ROOM (fits 1280x800 without scrolling) ---------- */
-  #screen-test {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
-    grid-template-rows: auto auto auto auto minmax(0, 1fr);
-    column-gap: 28px;
-    row-gap: 14px;
-    align-items: start;
-  }
-  #screen-test .test-top { grid-column: 1 / -1; grid-row: 1; min-height: 46px; }
-  #screen-test .progress { grid-column: 1 / -1; grid-row: 2; margin-top: 0; height: 6px; }
-  #screen-test .question-card {
-    grid-column: 1;
-    grid-row: 3 / span 3;
-    margin-top: 0;
-    padding: 24px 26px;
-    border-radius: 24px;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 0;
-  }
-  #screen-test .question-card .photo { max-height: 56vh; object-fit: contain; border-radius: 16px; margin: 0 auto; }
-  #screen-test .question-card .passage { font-size: 23px; line-height: 1.68; }
-  #screen-test .question-card .prompt-en { font-size: 25px; line-height: 1.42; letter-spacing: -.02em; }
-  #screen-test .question-card .q-instruction { font-size: 12.5px; margin-bottom: 12px; }
-  #screen-test .question-card .q-prompt-wrap { margin-top: 18px; padding-top: 16px; }
-  #screen-test .question-card .material-text { font-size: 17px; }
-  #screen-test .question-card table.sched { font-size: 13.5px; }
-  #screen-test .phase-card {
-    grid-column: 2; grid-row: 3;
-    margin-top: 0;
-    padding: 20px 22px 22px;
-    border-radius: 24px;
-  }
-  #screen-test .phase-badge { font-size: 12.5px; padding: 6px 12px; }
-  #screen-test .phase-note { font-size: 12px; }
-  #screen-test .timer { font-size: 104px; line-height: 1; letter-spacing: -.06em; margin-top: 10px; }
-  #screen-test .timer[data-phase="question"] { font-size: 40px; line-height: 1.35; }
-  #screen-test .phase-track { height: 6px; margin-top: 16px; }
-  #screen-test .answer-area { grid-column: 2; grid-row: 4; margin-top: 0; }
-  #screen-test .rec-card { padding: 18px 20px 20px; border-radius: 22px; }
-  #screen-test .rec-wait { min-height: 52px; }
-  #screen-test .rec-state { font-size: 16px; }
-  #screen-test .rec-elapsed { font-size: 32px; }
-  #screen-test .rec-level { height: 8px; margin-top: 14px; }
-  #screen-test .rec-note { font-size: 12px; margin-top: 10px; }
-  #screen-test .test-actions {
-    grid-column: 2; grid-row: 5;
-    align-self: start;
-    position: static;
-    z-index: auto;
-    margin-top: 0;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  #screen-test #btn-primary { min-height: 62px; font-size: 17.5px; border-radius: 18px; }
-
-  /* ---------- RESULT ---------- */
-  #screen-result .result-top { margin-bottom: 16px; }
-  .result-grid {
-    display: grid;
-    grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.35fr);
-    gap: 24px;
-    align-items: start;
-  }
-  .result-left {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    position: sticky;
-    top: 16px;
-    max-height: calc(100vh - 32px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 2px 4px 2px 2px;
-    scrollbar-width: thin;
-  }
-  .result-left > * { margin-top: 0; }
-  .result-left .gem-run-card, .result-left .eval-block, .result-left .pregrade { margin-top: 0; }
-  .result-left .result-head { padding: 18px 20px; }
-  .result-left .result-actions { margin-top: 4px; flex-direction: row; }
-  .result-left .result-actions .btn-primary, .result-left .result-actions .btn-fill { flex: 1 1 0; min-height: 48px; font-size: 14px; padding: 0 10px; }
-  .result-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .result-right .result-questions-block { margin-top: 0 !important; }
-  .result-right .submit-card, .result-right .criteria-card { margin-top: 0; }
-  .result-right .qlist { gap: 14px; }
-  .result-right .qcard { padding: 18px 20px 20px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+@media (max-width: 520px) {
+  .page-head h1 { font-size: 26px; }
+  .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .set-grid { grid-template-columns: minmax(0, 1fr); }
+  .timer { font-size: 44px; }
+  .eval-score-big { font-size: 40px; }
+  .question-card { padding: 18px 16px; }
+  .phase-card { padding: 16px; }
+  .save-bar-note { display: none; }
+  .save-bar .btn-primary { width: 100%; }
+  .crit .c-score { width: 64px; }
+  .test-top-actions { gap: 8px; }
+  .qcard-head { padding: 12px 14px; }
+  .qcard-body { padding: 0 14px 14px; }
+  .dp-photo-card { flex-direction: column; }
+  .dp-thumb { width: 100%; height: 140px; }
+  .dp-photo-side { width: 100%; }
+  .eval-top { gap: 8px; }
+  .parts { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
@@ -1553,21 +654,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 <!-- ===================== HOME ===================== -->
 <section id="screen-home" class="screen" hidden>
   <header class="page-head">
-    <p class="eyebrow"><span>TOEIC SPEAKING · MOCK TEST</span><span class="no">11Q / 200</span></p>
     <h1>토스 실전 모의고사</h1>
-    <p class="sub">토익스피킹 11문항 · 실제 시험처럼 자동으로 진행돼요</p>
-    <p class="ets-badge">ETS 2022 개정 기준<span class="sep" aria-hidden="true"></span><span class="dim">음성 녹음 모의고사</span></p>
+    <p class="sub">토익스피킹 11문항 · ETS 2022 개정 기준 · 실제 시험처럼 자동으로 진행돼요</p>
   </header>
 
   <div class="home-grid">
     <div class="col col-a">
-      <section class="block" id="eval-home-block" hidden>
-        <h2 class="block-title">공식 기준 채점 결과</h2>
-        <div id="eval-home-card"></div>
-      </section>
-
-      <section class="block">
-        <h2 class="block-title">시험 세트</h2>
+      <section class="block" id="block-set">
+        <h2 class="block-title"><span class="step-no" aria-hidden="true">1</span>시험 세트</h2>
         <div class="set-grid" role="group" aria-label="시험 세트 선택">
           <button type="button" class="set-card" id="set-A" data-set="A" aria-pressed="true">
             <span class="set-name">Set A</span>
@@ -1582,23 +676,23 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
         </div>
         <div class="custom-sets" id="custom-set-list" role="group" aria-label="내 모의고사 목록"></div>
         <div class="btn-add-row">
-          <button type="button" id="btn-custom-add" class="btn-fill btn-add-custom">+ 내 모의고사 추가</button>
-          <button type="button" id="btn-drill-add" class="btn-fill btn-add-custom">+ 파트 모음 추가</button>
+          <button type="button" id="btn-custom-add" class="btn-secondary">+ 내 모의고사 추가</button>
+          <button type="button" id="btn-drill-add" class="btn-secondary">+ 파트 모음 추가</button>
         </div>
         <h3 class="sub-col-title">파트별 모음</h3>
         <div class="custom-sets" id="drill-pack-list" role="group" aria-label="내 파트 모음 목록"></div>
         <p id="drill-pack-empty" class="empty-line" style="margin-top:8px">아직 저장한 파트 모음이 없어요. Part 2 사진을 여러 장 모아 두고 연속으로 연습해 보세요.</p>
       </section>
 
-      <section class="block">
-        <h2 class="block-title">응시 범위</h2>
+      <section class="block" id="block-range">
+        <h2 class="block-title"><span class="step-no" aria-hidden="true">2</span>응시 범위</h2>
         <div class="mode-grid" id="mode-grid" role="group" aria-label="응시 범위 선택">
-          <button type="button" class="mode-chip" data-mode="full" aria-pressed="true"><span class="mode-tag">FULL</span><span class="m">전체 모의고사</span><span class="s">Q1–Q11 · 약 11분</span></button>
-          <button type="button" class="mode-chip" data-mode="1" aria-pressed="false"><span class="mode-tag">P1</span><span class="m">Part 1 집중</span><span class="s">Q1–Q2 · 지문 읽기 · 3분</span></button>
-          <button type="button" class="mode-chip" data-mode="2" aria-pressed="false"><span class="mode-tag">P2</span><span class="m">Part 2 집중</span><span class="s">Q3–Q4 · 사진 묘사 · 2분&nbsp;30초</span></button>
-          <button type="button" class="mode-chip" data-mode="3" aria-pressed="false"><span class="mode-tag">P3</span><span class="m">Part 3 집중</span><span class="s">Q5–Q7 · 질문 응답 · 1분&nbsp;10초</span></button>
-          <button type="button" class="mode-chip" data-mode="4" aria-pressed="false"><span class="mode-tag">P4</span><span class="m">Part 4 집중</span><span class="s">Q8–Q10 · 도표 응답 · 2분</span></button>
-          <button type="button" class="mode-chip" data-mode="5" aria-pressed="false"><span class="mode-tag">P5</span><span class="m">Part 5 집중</span><span class="s">Q11 · 의견 제시 · 1분&nbsp;45초</span></button>
+          <button type="button" class="mode-chip" data-mode="full" aria-pressed="true"><span class="m">전체 모의고사</span><span class="s">Q1–Q11 · 약 11분</span></button>
+          <button type="button" class="mode-chip" data-mode="1" aria-pressed="false"><span class="m">Part 1 집중</span><span class="s">Q1–Q2 · 지문 읽기 · 3분</span></button>
+          <button type="button" class="mode-chip" data-mode="2" aria-pressed="false"><span class="m">Part 2 집중</span><span class="s">Q3–Q4 · 사진 묘사 · 2분 30초</span></button>
+          <button type="button" class="mode-chip" data-mode="3" aria-pressed="false"><span class="m">Part 3 집중</span><span class="s">Q5–Q7 · 질문 응답 · 1분 10초</span></button>
+          <button type="button" class="mode-chip" data-mode="4" aria-pressed="false"><span class="m">Part 4 집중</span><span class="s">Q8–Q10 · 도표 응답 · 2분</span></button>
+          <button type="button" class="mode-chip" data-mode="5" aria-pressed="false"><span class="m">Part 5 집중</span><span class="s">Q11 · 의견 제시 · 1분 45초</span></button>
         </div>
         <div class="drill-controls" id="drill-controls" hidden>
           <div class="drill-row">
@@ -1628,99 +722,108 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
           </div>
         </div>
       </section>
-    </div>
 
-    <div class="col col-b">
-      <div class="home-cta">
-        <button type="button" id="btn-start" class="btn-primary btn-xl">시험 시작</button>
-        <p id="start-summary" class="cta-summary">Set A · 비즈니스·일상 · 전체 모의고사 · Q1–Q11 · 약 11분</p>
-        <p class="hint-line">답변 시간이 되면 마이크로 자동 녹음돼요. 결과 화면에서 다시 듣고 내려받거나, Gemini AI 음성 자동 채점으로 발음·억양·유창성 피드백을 받을 수 있어요.</p>
-        <p class="hint-line" id="home-msg" role="status" hidden></p>
-      </div>
-
-      <section class="block">
-        <h2 class="block-title">마이크 녹음</h2>
-        <div class="options-card">
-          <div class="switch-row">
-            <div>
-              <div class="switch-label">답변 녹음</div>
-              <div class="switch-help">답변 시간에는 자동으로 녹음돼요. 시험 화면은 입력칸 없이 녹음만 진행해요.</div>
-            </div>
-            <span class="static-pill">자동</span>
+      <section class="block" id="block-mic">
+        <h2 class="block-title"><span class="step-no" aria-hidden="true">3</span>마이크 확인</h2>
+        <div class="mic-card">
+          <div class="mic-status-row">
+            <span class="status-badge" id="mic-badge" data-state="no">미허용</span>
+            <p class="mic-help" id="mic-help" data-state="">시험 시작 전에 한 번 허용해 두면 좋아요.</p>
           </div>
-          <div class="switch-row">
-            <div>
-              <div class="switch-label">마이크 권한</div>
-              <div class="switch-help" id="mic-help" data-state="">시험 시작 전에 한 번 허용해 두면 좋아요.</div>
-            </div>
-            <button type="button" id="btn-mic" class="btn-fill btn-small">마이크 권한 허용</button>
-          </div>
+          <button type="button" id="btn-mic" class="btn-secondary">마이크 권한 허용</button>
         </div>
       </section>
 
-      <section class="block">
-        <h2 class="block-title">진행 옵션</h2>
-        <div class="options-card">
-          <div class="switch-row">
-            <div>
-              <div class="switch-label">문제 읽어 주기 (TTS)</div>
-              <div class="switch-help" id="tts-help">영어 질문을 음성으로 읽어 줘요</div>
+      <details class="settings-acc" id="home-settings">
+        <summary>
+          <span class="settings-title">설정</span>
+          <span class="settings-hint" id="settings-hint">진행 옵션 · AI 자동 채점 · Gemini 키 없음</span>
+        </summary>
+        <div class="settings-body">
+          <div class="settings-group">
+            <h3 class="settings-sub">진행 옵션</h3>
+            <div class="switch-row">
+              <div>
+                <div class="switch-label">문제 읽어 주기 (TTS)</div>
+                <div class="switch-help" id="tts-help">영어 질문을 음성으로 읽어 줘요</div>
+              </div>
+              <button type="button" class="switch" id="sw-tts" role="switch" aria-checked="true" aria-label="문제 읽어 주기"><span class="track"><span class="knob"></span></span></button>
             </div>
-            <button type="button" class="switch" id="sw-tts" role="switch" aria-checked="true" aria-label="문제 읽어 주기"><span class="track"><span class="knob"></span></span></button>
+            <div class="switch-row">
+              <div>
+                <div class="switch-label">비프음</div>
+                <div class="switch-help">답변 시작 신호음을 재생해요</div>
+              </div>
+              <button type="button" class="switch" id="sw-beep" role="switch" aria-checked="true" aria-label="비프음"><span class="track"><span class="knob"></span></span></button>
+            </div>
+            <div class="switch-row">
+              <div>
+                <div class="switch-label">시험 끝나면 바로 AI 자동 채점</div>
+                <div class="switch-help" id="gem-auto-help">Gemini API 키를 저장하면 켤 수 있어요</div>
+              </div>
+              <button type="button" class="switch" id="sw-gem-auto" role="switch" aria-checked="false" aria-label="시험 끝나면 바로 AI 자동 채점" disabled><span class="track"><span class="knob"></span></span></button>
+            </div>
           </div>
-          <div class="switch-row">
-            <div>
-              <div class="switch-label">비프음</div>
-              <div class="switch-help">답변 시작 신호음을 재생해요</div>
-            </div>
-            <button type="button" class="switch" id="sw-beep" role="switch" aria-checked="true" aria-label="비프음"><span class="track"><span class="knob"></span></span></button>
-          </div>
-          <div class="switch-row">
-            <div>
-              <div class="switch-label">시험 끝나면 바로 AI 자동 채점</div>
-              <div class="switch-help" id="gem-auto-help">Gemini API 키를 저장하면 켤 수 있어요</div>
-            </div>
-            <button type="button" class="switch" id="sw-gem-auto" role="switch" aria-checked="false" aria-label="시험 끝나면 바로 AI 자동 채점" disabled><span class="track"><span class="knob"></span></span></button>
+          <div class="settings-group">
+            <h3 class="settings-sub">AI 자동 채점</h3>
+            <details class="gem-card" id="gem-card">
+              <summary class="gem-summary">
+                <span class="gem-summary-main">Gemini AI 자동 채점</span>
+                <span class="gem-key-pill" id="gem-key-pill" data-state="">키 없음</span>
+              </summary>
+              <div class="gem-body">
+                <label class="gem-label" for="gem-key-input">Gemini API 키</label>
+                <div class="gem-key-row">
+                  <input id="gem-key-input" class="gem-input" type="password" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="gem-key-note">
+                  <button type="button" class="btn-secondary gem-mini" id="gem-key-toggle" aria-pressed="false" aria-label="API 키 보기">보기</button>
+                  <button type="button" class="btn-secondary gem-mini gem-save" id="gem-key-save">저장</button>
+                  <button type="button" class="btn-secondary gem-mini danger" id="gem-key-delete">삭제</button>
+                </div>
+                <p class="gem-note" id="gem-key-note">무료 티어 키 발급(1분) · 내 브라우저에만 저장돼요. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">키 발급 받기 ↗</a></p>
+                <label class="gem-label" for="gem-model">모델</label>
+                <select id="gem-model" class="gem-select" aria-label="Gemini 모델 선택">
+                  <option value="gemini-3.8-flash">Gemini 3.8 Flash · 최신 Flash (기본)</option>
+                  <option value="gemini-3.6-flash">Gemini 3.6 Flash · 안정 대안</option>
+                  <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite · 빠름·가벼움</option>
+                </select>
+                <div class="gem-actions">
+                  <button type="button" class="btn-secondary btn-small" id="gem-test-btn">연결 테스트</button>
+                </div>
+                <p class="gem-status" id="gem-status" role="status"></p>
+              </div>
+            </details>
           </div>
         </div>
-      </section>
+      </details>
 
-      <section class="block">
-        <h2 class="block-title">AI 자동 채점</h2>
-        <details class="gem-card" id="gem-card">
-          <summary class="gem-summary">
-            <span class="gem-summary-main">AI 자동 채점 (Gemini)</span>
-            <span class="gem-summary-side"><span class="gem-key-pill" id="gem-key-pill" data-state="">키 없음</span></span>
-          </summary>
-          <div class="gem-body">
-            <label class="gem-label" for="gem-key-input">Gemini API 키</label>
-            <div class="gem-key-row">
-              <input id="gem-key-input" class="gem-input" type="password" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="gem-key-note">
-              <button type="button" class="btn-fill gem-mini" id="gem-key-toggle" aria-pressed="false" aria-label="API 키 보기">보기</button>
-              <button type="button" class="btn-primary gem-mini" id="gem-key-save">저장</button>
-              <button type="button" class="btn-fill gem-mini danger" id="gem-key-delete">삭제</button>
-            </div>
-            <p class="gem-note" id="gem-key-note">무료 티어 키 발급(1분) · 내 브라우저에만 저장돼요. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">키 발급 받기 ↗</a></p>
-            <label class="gem-label" for="gem-model">모델</label>
-            <select id="gem-model" class="gem-select" aria-label="Gemini 모델 선택">
-              <option value="gemini-3.8-flash">Gemini 3.8 Flash · 최신 Flash (기본)</option>
-              <option value="gemini-3.6-flash">Gemini 3.6 Flash · 안정 대안</option>
-              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite · 빠름·가벼움</option>
-            </select>
-            <div class="gem-actions">
-              <button type="button" class="btn-fill btn-small" id="gem-test-btn">연결 테스트</button>
-            </div>
-            <p class="gem-status" id="gem-status" role="status"></p>
-          </div>
-        </details>
-      </section>
-
-      <section class="block">
+      <section class="block" id="block-recent">
         <h2 class="block-title">최근 응시 기록</h2>
         <div id="recent-list" class="recent-list"></div>
         <p id="recent-empty" class="empty-line">아직 응시 기록이 없어요.</p>
       </section>
+
+      <section class="block" id="eval-home-block" hidden>
+        <h2 class="block-title">공식 기준 채점 결과</h2>
+        <div id="eval-home-card"></div>
+      </section>
     </div>
+
+    <aside class="col col-b" aria-label="선택 요약">
+      <div class="summary-card">
+        <h2 class="summary-title">선택 요약</h2>
+        <dl class="summary-list">
+          <div><dt>시험 세트</dt><dd id="sum-set">Set A · 비즈니스·일상</dd></div>
+          <div><dt>응시 범위</dt><dd id="sum-range">전체 모의고사</dd></div>
+          <div><dt>문항 수</dt><dd id="sum-count">11문항</dd></div>
+          <div><dt>예상 시간</dt><dd id="sum-duration">약 11분</dd></div>
+          <div><dt>마이크</dt><dd><span class="status-badge" id="sum-mic" data-state="no">미허용</span></dd></div>
+        </dl>
+        <button type="button" id="btn-start" class="btn-primary btn-xl">시험 시작</button>
+        <p id="start-summary" class="cta-summary">Set A · 비즈니스·일상 · 전체 모의고사 · Q1–Q11 · 약 11분</p>
+        <p class="hint-line">답변 시간이 되면 자동으로 녹음돼요. 결과 화면에서 다시 듣고 내려받거나 AI 채점을 받을 수 있어요.</p>
+        <p class="hint-line" id="home-msg" role="status" hidden></p>
+      </div>
+    </aside>
   </div>
 </section>
 
@@ -1736,85 +839,103 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     <button type="button" class="ed-mode-btn" id="ed-mode-part" data-ed-mode="part" aria-pressed="false">파트별 여러 문제 추가</button>
   </div>
 
-  <div id="ed-full">
-  <div class="editor-card">
-    <label class="editor-label" for="cs-name">세트 이름</label>
-    <input id="cs-name" class="editor-input" type="text" maxlength="40" placeholder="예: 해커스 1회, 실전 2회" autocomplete="off">
-  </div>
+  <div id="ed-full" class="ed-full-wrap">
+    <nav class="ed-nav" id="ed-nav" aria-label="파트 이동">
+      <button type="button" class="ed-nav-item" data-ed-jump="1">Part 1 (0/2)</button>
+      <button type="button" class="ed-nav-item" data-ed-jump="2">Part 2 (0/2)</button>
+      <button type="button" class="ed-nav-item" data-ed-jump="3">Part 3 (0/3)</button>
+      <button type="button" class="ed-nav-item" data-ed-jump="4">Part 4 (0/3)</button>
+      <button type="button" class="ed-nav-item" data-ed-jump="5">Part 5 (0/1)</button>
+    </nav>
 
-  <div class="editor-card">
-    <h2 class="editor-part">Part 1 · 지문 읽기</h2>
-    <label class="editor-label" for="cs-q1">Q1 지문 (영어)</label>
-    <textarea id="cs-q1" class="editor-textarea" rows="4" placeholder="읽을 지문을 붙여넣어 주세요"></textarea>
-    <label class="editor-label" for="cs-q2">Q2 지문 (영어)</label>
-    <textarea id="cs-q2" class="editor-textarea" rows="4" placeholder="읽을 지문을 붙여넣어 주세요"></textarea>
-  </div>
+    <div class="ed-col">
+      <section class="editor-card" id="ed-sec-0">
+        <label class="editor-label" for="cs-name">세트 이름</label>
+        <input id="cs-name" class="editor-input" type="text" maxlength="40" placeholder="예: 해커스 1회, 실전 2회" autocomplete="off">
+      </section>
 
-  <div class="editor-card">
-    <h2 class="editor-part">Part 2 · 사진 묘사</h2>
-    <label class="editor-label" for="cs-q3-file">Q3 사진</label>
-    <div class="photo-field" data-photo="q3">
-      <img class="photo-preview" id="cs-q3-preview" alt="Q3 사진 미리보기" hidden>
-      <label class="upload-zone upload-zone-sm" for="cs-q3-file">
-        <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.4-2.2A1.5 1.5 0 0 1 10.7 3h2.6a1.5 1.5 0 0 1 1.3.8L16 6"/><circle cx="12" cy="13" r="3.6"/></svg></span>
-        <span class="upload-text"><span class="upload-title">+ 사진 선택하기</span><span class="upload-sub">긴 변 900px 자동 최적화</span></span>
-        <input id="cs-q3-file" class="photo-file" type="file" accept="image/*" data-photo-input="q3">
-      </label>
-      <button type="button" class="btn-quiet btn-small photo-del" data-photo-del="q3" hidden>사진 삭제</button>
+      <section class="editor-card" id="ed-sec-1">
+        <h2 class="editor-part">Part 1 · 지문 읽기</h2>
+        <label class="editor-label" for="cs-q1">Q1 지문 (영어)</label>
+        <textarea id="cs-q1" class="editor-textarea" rows="4" placeholder="읽을 지문을 붙여넣어 주세요"></textarea>
+        <label class="editor-label" for="cs-q2">Q2 지문 (영어)</label>
+        <textarea id="cs-q2" class="editor-textarea" rows="4" placeholder="읽을 지문을 붙여넣어 주세요"></textarea>
+      </section>
+
+      <section class="editor-card" id="ed-sec-2">
+        <h2 class="editor-part">Part 2 · 사진 묘사</h2>
+        <label class="editor-label" for="cs-q3-file">Q3 사진</label>
+        <div class="photo-field" data-photo="q3">
+          <img class="photo-preview" id="cs-q3-preview" alt="Q3 사진 미리보기" hidden>
+          <label class="upload-zone upload-zone-sm" for="cs-q3-file" data-drop="q3">
+            <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.4-2.2A1.5 1.5 0 0 1 10.7 3h2.6a1.5 1.5 0 0 1 1.3.8L16 6"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+            <span class="upload-text"><span class="upload-title">사진 선택하기</span><span class="upload-sub">끌어다 놓거나 눌러서 선택 · 긴 변 900px 자동 최적화</span></span>
+            <input id="cs-q3-file" class="photo-file" type="file" accept="image/*" data-photo-input="q3">
+          </label>
+          <button type="button" class="icon-btn danger-hover photo-del" data-photo-del="q3" hidden aria-label="Q3 사진 삭제" title="Q3 사진 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <label class="editor-label" for="cs-q4-file">Q4 사진</label>
+        <div class="photo-field" data-photo="q4">
+          <img class="photo-preview" id="cs-q4-preview" alt="Q4 사진 미리보기" hidden>
+          <label class="upload-zone upload-zone-sm" for="cs-q4-file" data-drop="q4">
+            <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.4-2.2A1.5 1.5 0 0 1 10.7 3h2.6a1.5 1.5 0 0 1 1.3.8L16 6"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+            <span class="upload-text"><span class="upload-title">사진 선택하기</span><span class="upload-sub">끌어다 놓거나 눌러서 선택 · 긴 변 900px 자동 최적화</span></span>
+            <input id="cs-q4-file" class="photo-file" type="file" accept="image/*" data-photo-input="q4">
+          </label>
+          <button type="button" class="icon-btn danger-hover photo-del" data-photo-del="q4" hidden aria-label="Q4 사진 삭제" title="Q4 사진 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </section>
+
+      <section class="editor-card" id="ed-sec-3">
+        <h2 class="editor-part">Part 3 · 질문 응답</h2>
+        <label class="editor-label" for="cs-q5">Q5 질문 (영어)</label>
+        <textarea id="cs-q5" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
+        <label class="editor-label" for="cs-q6">Q6 질문 (영어)</label>
+        <textarea id="cs-q6" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
+        <label class="editor-label" for="cs-q7">Q7 질문 (영어)</label>
+        <textarea id="cs-q7" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
+      </section>
+
+      <section class="editor-card" id="ed-sec-4">
+        <h2 class="editor-part">Part 4 · 도표 응답</h2>
+        <div class="mat-tabs" role="tablist" aria-label="Q8~Q10 자료 입력 방식">
+          <button type="button" class="mat-tab" id="mat-tab-text" data-mat-tab="text" role="tab" aria-selected="true" aria-controls="mat-panel-text">텍스트 입력</button>
+          <button type="button" class="mat-tab" id="mat-tab-image" data-mat-tab="image" role="tab" aria-selected="false" aria-controls="mat-panel-image">사진 업로드</button>
+        </div>
+        <div class="mat-panel" id="mat-panel-text" role="tabpanel" aria-labelledby="mat-tab-text">
+          <label class="editor-label" for="cs-material-text">Q8~Q10 공통 자료 (텍스트)</label>
+          <textarea id="cs-material-text" class="editor-textarea" rows="4" placeholder="도표·일정표 내용을 텍스트로 붙여넣어 주세요"></textarea>
+        </div>
+        <div class="mat-panel" id="mat-panel-image" role="tabpanel" aria-labelledby="mat-tab-image" hidden>
+          <label class="editor-label" for="cs-material-file">Q8~Q10 공통 자료 (사진)</label>
+          <div class="photo-field" data-photo="material">
+            <img class="photo-preview" id="cs-material-preview" alt="도표 자료 미리보기" hidden>
+            <label class="upload-zone upload-zone-sm" for="cs-material-file" data-drop="material">
+              <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.4-2.2A1.5 1.5 0 0 1 10.7 3h2.6a1.5 1.5 0 0 1 1.3.8L16 6"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+              <span class="upload-text"><span class="upload-title">도표 사진 선택하기</span><span class="upload-sub">끌어다 놓거나 눌러서 선택 · 긴 변 900px 자동 최적화</span></span>
+              <input id="cs-material-file" class="photo-file" type="file" accept="image/*" data-photo-input="material">
+            </label>
+            <button type="button" class="icon-btn danger-hover photo-del" data-photo-del="material" hidden aria-label="도표 사진 삭제" title="도표 사진 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>
+        <label class="editor-label" for="cs-q8">Q8 질문 (영어)</label>
+        <textarea id="cs-q8" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
+        <label class="editor-label" for="cs-q9">Q9 질문 (영어)</label>
+        <textarea id="cs-q9" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
+        <label class="editor-label" for="cs-q10">Q10 질문 (영어)</label>
+        <textarea id="cs-q10" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
+      </section>
+
+      <section class="editor-card" id="ed-sec-5">
+        <h2 class="editor-part">Part 5 · 의견 제시</h2>
+        <label class="editor-label" for="cs-q11">Q11 질문 (영어)</label>
+        <textarea id="cs-q11" class="editor-textarea" rows="3" placeholder="영어 질문을 입력해 주세요"></textarea>
+      </section>
     </div>
-    <label class="editor-label" for="cs-q4-file">Q4 사진</label>
-    <div class="photo-field" data-photo="q4">
-      <img class="photo-preview" id="cs-q4-preview" alt="Q4 사진 미리보기" hidden>
-      <label class="upload-zone upload-zone-sm" for="cs-q4-file">
-        <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.4-2.2A1.5 1.5 0 0 1 10.7 3h2.6a1.5 1.5 0 0 1 1.3.8L16 6"/><circle cx="12" cy="13" r="3.6"/></svg></span>
-        <span class="upload-text"><span class="upload-title">+ 사진 선택하기</span><span class="upload-sub">긴 변 900px 자동 최적화</span></span>
-        <input id="cs-q4-file" class="photo-file" type="file" accept="image/*" data-photo-input="q4">
-      </label>
-      <button type="button" class="btn-quiet btn-small photo-del" data-photo-del="q4" hidden>사진 삭제</button>
-    </div>
-  </div>
-
-  <div class="editor-card">
-    <h2 class="editor-part">Part 3 · 질문 응답</h2>
-    <label class="editor-label" for="cs-q5">Q5 질문 (영어)</label>
-    <textarea id="cs-q5" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
-    <label class="editor-label" for="cs-q6">Q6 질문 (영어)</label>
-    <textarea id="cs-q6" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
-    <label class="editor-label" for="cs-q7">Q7 질문 (영어)</label>
-    <textarea id="cs-q7" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
-  </div>
-
-  <div class="editor-card">
-    <h2 class="editor-part">Part 4 · 도표 응답</h2>
-    <label class="editor-label" for="cs-material-text">Q8~Q10 공통 자료 (텍스트)</label>
-    <textarea id="cs-material-text" class="editor-textarea" rows="4" placeholder="도표·일정표 내용을 텍스트로 붙여넣어 주세요"></textarea>
-    <label class="editor-label" for="cs-material-file">또는 도표 사진</label>
-    <div class="photo-field" data-photo="material">
-      <img class="photo-preview" id="cs-material-preview" alt="도표 자료 미리보기" hidden>
-      <label class="upload-zone upload-zone-sm" for="cs-material-file">
-        <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.4-2.2A1.5 1.5 0 0 1 10.7 3h2.6a1.5 1.5 0 0 1 1.3.8L16 6"/><circle cx="12" cy="13" r="3.6"/></svg></span>
-        <span class="upload-text"><span class="upload-title">+ 도표 사진 선택하기</span><span class="upload-sub">긴 변 900px 자동 최적화</span></span>
-        <input id="cs-material-file" class="photo-file" type="file" accept="image/*" data-photo-input="material">
-      </label>
-      <button type="button" class="btn-quiet btn-small photo-del" data-photo-del="material" hidden>사진 삭제</button>
-    </div>
-    <label class="editor-label" for="cs-q8">Q8 질문 (영어)</label>
-    <textarea id="cs-q8" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
-    <label class="editor-label" for="cs-q9">Q9 질문 (영어)</label>
-    <textarea id="cs-q9" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
-    <label class="editor-label" for="cs-q10">Q10 질문 (영어 · 두 번 재생)</label>
-    <textarea id="cs-q10" class="editor-textarea" rows="2" placeholder="영어 질문을 입력해 주세요"></textarea>
-  </div>
-
-  <div class="editor-card">
-    <h2 class="editor-part">Part 5 · 의견 제시</h2>
-    <label class="editor-label" for="cs-q11">Q11 질문 (영어)</label>
-    <textarea id="cs-q11" class="editor-textarea" rows="3" placeholder="영어 질문을 입력해 주세요"></textarea>
-  </div>
   </div>
 
   <div id="ed-part" hidden>
-    <div class="editor-card">
+    <section class="editor-card">
       <label class="editor-label" for="dp-name">모음 이름 (선택)</label>
       <input id="dp-name" class="editor-input" type="text" maxlength="40" placeholder="예: 내 Part 2 모음" autocomplete="off">
       <div class="editor-label">파트</div>
@@ -1825,16 +946,16 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
         <button type="button" class="part-chip" data-dp-part="4" aria-pressed="false">Part 4</button>
         <button type="button" class="part-chip" data-dp-part="5" aria-pressed="false">Part 5</button>
       </div>
-    </div>
+    </section>
 
-    <div id="dp-p2" class="editor-card">
+    <section id="dp-p2" class="editor-card">
+      <h2 class="editor-part">Part 2 · 사진 여러 장</h2>
       <div class="dp-p2-side">
-        <h2 class="editor-part">Part 2 · 사진 여러 장</h2>
-        <label class="upload-zone" for="dp-photos">
+        <label class="upload-zone" for="dp-photos" data-drop="dp">
           <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.4-2.2A1.5 1.5 0 0 1 10.7 3h2.6a1.5 1.5 0 0 1 1.3.8L16 6"/><circle cx="12" cy="13" r="3.6"/></svg></span>
           <span class="upload-text">
-            <span class="upload-title">+ 사진 여러 장 선택하기</span>
-            <span class="upload-sub">여러 장 한 번에 가능 · 긴 변 900px 자동 최적화</span>
+            <span class="upload-title">사진 여러 장 선택하기</span>
+            <span class="upload-sub">끌어다 놓거나 눌러서 선택 · 여러 장 한 번에 · 긴 변 900px 자동 최적화</span>
           </span>
           <input id="dp-photos" class="photo-file" type="file" accept="image/*" multiple>
         </label>
@@ -1842,27 +963,32 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
         <p class="dp-status" id="dp-photo-status" role="status"></p>
       </div>
       <div id="dp-photo-list" class="dp-list"></div>
-    </div>
+    </section>
 
-    <div id="dp-text" class="editor-card" hidden>
+    <section id="dp-text" class="editor-card" hidden>
       <h2 class="editor-part" id="dp-text-title">Part 1 · 지문 읽기</h2>
       <div id="dp-text-list" class="dp-list"></div>
-      <button type="button" id="dp-add-item" class="btn-fill dp-add-btn">+ 문항 추가</button>
-    </div>
+      <button type="button" id="dp-add-item" class="btn-secondary dp-add-btn">+ 문항 추가</button>
+    </section>
   </div>
 
-  <p id="editor-error" class="editor-error" role="alert" hidden></p>
-  <p class="editor-help">채운 문항만 골라 응시할 수 있어요. Q1~Q4는 기본 내장 음성으로 재생되고, 직접 넣은 Q5~Q11 질문은 지원 기기(크롬·엣지 등)에서 영어 음성으로 읽어 줘요. 사진은 긴 변 900px 이하로 자동 줄여 저장해요.</p>
+  <div class="ed-foot">
+    <p id="editor-error" class="editor-error" role="alert" hidden></p>
+    <p class="editor-help">채운 문항만 골라 응시할 수 있어요. Q1~Q4는 기본 내장 음성으로 재생되고, 직접 넣은 Q5~Q11 질문은 지원 기기(크롬·엣지 등)에서 영어 음성으로 읽어 줘요. 사진은 긴 변 900px 이하로 자동 줄여 저장해요.</p>
+  </div>
 
-  <div class="test-actions">
-    <button type="button" id="btn-editor-save" class="btn-primary btn-xl">저장하기</button>
+  <div class="save-bar" id="editor-save-bar">
+    <div class="save-bar-inner">
+      <span class="save-bar-note">채운 문항만 저장돼요</span>
+      <button type="button" id="btn-editor-save" class="btn-primary btn-lg">저장하기</button>
+    </div>
   </div>
 </section>
 
 <!-- ===================== TEST ===================== -->
-<section id="screen-test" class="screen" hidden>
+<section id="screen-test" class="screen screen-test" hidden>
   <header class="test-top">
-    <div>
+    <div class="test-top-info">
       <span id="q-position" class="q-pos">Q1 / 11</span>
       <span id="q-part" class="q-partlabel">Part 1 · 지문 읽기</span>
     </div>
@@ -1871,37 +997,36 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
       <button type="button" id="btn-stop" class="btn-quiet btn-small">중단</button>
     </div>
   </header>
-  <div class="progress" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
 
-  <div class="phase-card">
+  <div class="phase-card" id="phase-card">
     <div class="phase-top">
       <span id="phase-badge" class="phase-badge" aria-live="polite">준비 시간</span>
       <span id="phase-note" class="phase-note"></span>
     </div>
     <div id="timer" class="timer" role="timer" aria-live="off">00:45</div>
     <div class="phase-track" aria-hidden="true"><div id="phase-fill" class="phase-fill"></div></div>
+    <div id="answer-area" class="answer-area" hidden>
+      <div class="rec-card" id="rec-card" data-state="idle" data-mode="wait" aria-live="polite">
+        <div class="rec-wait" id="rec-wait">
+          <span class="rec-wait-dot" aria-hidden="true"></span>
+          <span id="rec-wait-text">준비 중 · 잠시 후 자동 녹음돼요</span>
+        </div>
+        <div class="rec-live" id="rec-live">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span class="rec-state" id="rec-state">녹음 중</span>
+          <span class="rec-elapsed" id="rec-elapsed">00:00</span>
+        </div>
+        <div class="rec-level" aria-hidden="true"><i id="rec-level-fill"></i></div>
+        <p class="rec-note" id="rec-note">말하면 자동으로 녹음돼요 · 시간이 끝나거나 다음을 누르면 저장돼요</p>
+      </div>
+    </div>
   </div>
 
   <section id="question-card" class="card question-card"></section>
 
-  <div id="answer-area" class="answer-area" hidden>
-    <div class="rec-card" id="rec-card" data-state="idle" data-mode="wait" aria-live="polite">
-      <div class="rec-wait" id="rec-wait">
-        <span class="rec-wait-dot" aria-hidden="true"></span>
-        <span id="rec-wait-text">준비 중 · 잠시 후 자동 녹음돼요</span>
-      </div>
-      <div class="rec-live" id="rec-live">
-        <span class="rec-dot" aria-hidden="true"></span>
-        <span class="rec-state" id="rec-state">녹음 중</span>
-        <span class="rec-elapsed" id="rec-elapsed">00:00</span>
-      </div>
-      <div class="rec-level" aria-hidden="true"><i id="rec-level-fill"></i></div>
-      <p class="rec-note" id="rec-note">말하면 자동으로 녹음돼요 · 시간이 끝나거나 다음을 누르면 저장돼요</p>
-    </div>
-  </div>
-
   <div class="test-actions">
-    <button type="button" id="btn-primary" class="btn-primary btn-xl">바로 답변 시작</button>
+    <button type="button" id="btn-primary" class="btn-secondary btn-xl">바로 답변 시작</button>
   </div>
 
   <div id="pause-overlay" class="overlay" hidden>
@@ -1914,12 +1039,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     </div>
   </div>
 
-  <div id="stop-modal" class="overlay overlay-sheet" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stop-title">
-      <h2 id="stop-title" class="sheet-title">시험을 중단할까요?</h2>
-      <p class="sheet-text">지금까지 작성한 답안은 저장되고 결과 화면에서 확인할 수 있어요. 남은 문항은 미응답으로 처리돼요.</p>
-      <button type="button" id="btn-stop-confirm" class="btn-danger btn-lg">중단하고 결과 보기</button>
-      <button type="button" id="btn-stop-cancel" class="btn-fill btn-lg">계속 풀기</button>
+  <div id="stop-modal" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stop-title">
+      <h2 id="stop-title" class="modal-title">시험을 중단할까요?</h2>
+      <p class="modal-text">지금까지 작성한 답안은 저장되고 결과 화면에서 확인할 수 있어요. 남은 문항은 미응답으로 처리돼요.</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-stop-cancel" class="btn-secondary btn-lg">계속 풀기</button>
+        <button type="button" id="btn-stop-confirm" class="btn-danger btn-lg">중단하고 결과 보기</button>
+      </div>
     </div>
   </div>
 </section>
@@ -1927,75 +1054,75 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 <!-- ===================== RESULT ===================== -->
 <section id="screen-result" class="screen" hidden>
   <header class="result-top">
-    <button type="button" id="btn-result-home" class="btn-quiet btn-small">홈으로</button>
+    <button type="button" id="btn-result-home" class="icon-btn" aria-label="홈으로" title="홈으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
     <span class="result-top-title">응시 결과</span>
   </header>
 
-  <div class="result-grid">
-  <div class="result-left">
-  <div id="result-head" class="card result-head"></div>
-  <div id="result-gemini"></div>
-  <div id="result-eval"></div>
-  <div class="result-actions">
-    <button type="button" id="btn-retry" class="btn-primary btn-lg">같은 세트로 다시 풀기</button>
-    <button type="button" id="btn-other" class="btn-fill btn-lg">홈으로 · 다른 세트 선택</button>
-  </div>
-  </div>
-
-  <div class="result-right">
-  <section class="block result-questions-block" style="margin-top:22px">
-    <h2 class="block-title">문항별 답안 · 모범답안</h2>
-    <div id="result-questions" class="qlist"></div>
-  </section>
-
-  <section class="card submit-card" id="submit-card">
-    <h2 class="block-title" style="margin-bottom:0">채점용 결과 복사</h2>
-    <p class="submit-text">세트 정보와 문항별 지문·질문·답변 텍스트를 마크다운으로 복사해요. 하리보 채팅에 붙여넣으면 ETS 공식 기준 채점을 받을 수 있어요.</p>
-    <button type="button" class="btn-primary btn-xl" id="btn-copy-result">채점용 결과 복사</button>
-    <p class="copy-status" id="copy-status" role="status"></p>
-    <details class="copy-preview"><summary>복사될 텍스트 미리 보기</summary><textarea id="copy-preview-text" readonly aria-label="채점용 결과 텍스트"></textarea></details>
-    <p class="submit-meta">응시 ID <span id="submit-attempt-id"></span></p>
-  </section>
-
-  <section class="card criteria-card">
-    <h2 class="criteria-title" style="font-size:15px;font-weight:700">ETS 토익스피킹 공식 채점 기준</h2>
-    <table class="crit">
-      <colgroup><col class="c-part"><col class="c-q"><col><col class="c-score"></colgroup>
-      <thead><tr><th>파트</th><th>문항</th><th>평가 기준</th><th>배점</th></tr></thead>
-      <tbody>
-        <tr><td>Part 1</td><td>Q1–2</td><td>지문 읽기 · 발음, 억양·강세</td><td>각 0–3점</td></tr>
-        <tr><td>Part 2</td><td>Q3–4</td><td>사진 묘사 · 위 항목 + 문법·어휘·응집성</td><td>각 0–3점</td></tr>
-        <tr><td>Part 3</td><td>Q5–7</td><td>질문 응답 · 위 항목 + 내용 관련성·완성도</td><td>각 0–3점</td></tr>
-        <tr><td>Part 4</td><td>Q8–10</td><td>자료 기반 응답 · 위 항목 + 정보 정확성</td><td>각 0–3점</td></tr>
-        <tr><td>Part 5</td><td>Q11</td><td>의견 제시 · 위 항목 + 논리·전개·유창성</td><td>0–5점</td></tr>
-      </tbody>
-    </table>
-    <p class="criteria-note">문항 점수 합계(원점수 0–35)를 ETS가 0–200점(10점 단위)으로 환산해요. ETS는 세부 환산표를 공개하지 않아 이 앱의 예상 점수는 원점수 비율로 계산한 추정값이에요.</p>
-    <h3 class="subhead">등급 구간 (한국토익위원회 기준)</h3>
-    <div class="grade-bands">
-      <span><b>AH</b> 200</span>
-      <span><b>AM</b> 180–190</span>
-      <span><b>AL</b> 160–170</span>
-      <span><b>IH</b> 140–150</span>
-      <span><b>IM3</b> 130</span>
-      <span><b>IM2</b> 120</span>
-      <span><b>IM1</b> 110</span>
-      <span><b>IL</b> 90–100</span>
-      <span><b>NH</b> 60–80</span>
-      <span><b>NM·NL</b> 0–50</span>
+  <div class="result-wrap">
+    <div id="result-head" class="card result-head"></div>
+    <div id="result-eval"></div>
+    <div id="result-gemini"></div>
+    <div class="result-actions">
+      <button type="button" id="btn-retry" class="btn-secondary btn-lg">다시 풀기</button>
+      <button type="button" id="btn-other" class="btn-secondary btn-lg">홈으로</button>
     </div>
-    <p class="criteria-note">Gemini AI 음성 채점은 실제 녹음을 듣고 발음·억양·휴지 속도까지 반영해요. 음성 인식 텍스트 기반 채점(채점용 결과 복사)은 발음·억양·휴지 속도를 제외하고 내용·문법·어휘·논리·완성도 기준으로 추정 평가해요.</p>
-  </section>
-  </div>
+
+    <section class="block result-questions-block">
+      <h2 class="block-title">문항별 답안</h2>
+      <div id="result-questions" class="qlist"></div>
+    </section>
+
+    <section class="card submit-card" id="submit-card">
+      <div class="submit-head">
+        <h2 class="block-title">채점용 결과 복사</h2>
+        <button type="button" class="btn-secondary btn-copy" id="btn-copy-result">채점용 결과 복사</button>
+      </div>
+      <p class="submit-text">세트 정보와 문항별 지문·질문·답변 텍스트를 마크다운으로 복사해요. AI 채팅에 붙여넣으면 ETS 공식 기준 채점을 받을 수 있어요.</p>
+      <p class="copy-status" id="copy-status" role="status"></p>
+      <details class="copy-preview"><summary>복사될 텍스트 미리 보기</summary><textarea id="copy-preview-text" readonly aria-label="채점용 결과 텍스트"></textarea></details>
+      <p class="submit-meta">응시 ID <span id="submit-attempt-id"></span></p>
+    </section>
+
+    <section class="card criteria-card">
+      <h2 class="criteria-title" style="font-size:15px;font-weight:700">ETS 토익스피킹 공식 채점 기준</h2>
+      <table class="crit">
+        <colgroup><col class="c-part"><col class="c-q"><col><col class="c-score"></colgroup>
+        <thead><tr><th>파트</th><th>문항</th><th>평가 기준</th><th>배점</th></tr></thead>
+        <tbody>
+          <tr><td>Part 1</td><td>Q1–2</td><td>지문 읽기 · 발음, 억양·강세</td><td>각 0–3점</td></tr>
+          <tr><td>Part 2</td><td>Q3–4</td><td>사진 묘사 · 위 항목 + 문법·어휘·응집성</td><td>각 0–3점</td></tr>
+          <tr><td>Part 3</td><td>Q5–7</td><td>질문 응답 · 위 항목 + 내용 관련성·완성도</td><td>각 0–3점</td></tr>
+          <tr><td>Part 4</td><td>Q8–10</td><td>자료 기반 응답 · 위 항목 + 정보 정확성</td><td>각 0–3점</td></tr>
+          <tr><td>Part 5</td><td>Q11</td><td>의견 제시 · 위 항목 + 논리·전개·유창성</td><td>0–5점</td></tr>
+        </tbody>
+      </table>
+      <p class="criteria-note">문항 점수 합계(원점수 0–35)를 ETS가 0–200점(10점 단위)으로 환산해요. ETS는 세부 환산표를 공개하지 않아 이 앱의 예상 점수는 원점수 비율로 계산한 추정값이에요.</p>
+      <h3 class="subhead">등급 구간 (한국토익위원회 기준)</h3>
+      <div class="grade-bands">
+        <span><b>AH</b> 200</span>
+        <span><b>AM</b> 180–190</span>
+        <span><b>AL</b> 160–170</span>
+        <span><b>IH</b> 140–150</span>
+        <span><b>IM3</b> 130</span>
+        <span><b>IM2</b> 120</span>
+        <span><b>IM1</b> 110</span>
+        <span><b>IL</b> 90–100</span>
+        <span><b>NH</b> 60–80</span>
+        <span><b>NM·NL</b> 0–50</span>
+      </div>
+      <p class="criteria-note">Gemini AI 음성 채점은 실제 녹음을 듣고 발음·억양·휴지 속도까지 반영해요. 음성 인식 텍스트 기반 채점(채점용 결과 복사)은 발음·억양·휴지 속도를 제외하고 내용·문법·어휘·논리·완성도 기준으로 추정 평가해요.</p>
+    </section>
   </div>
 </section>
 
-<div id="custom-del-modal" class="overlay overlay-sheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="custom-del-title">
-    <h2 id="custom-del-title" class="sheet-title">내 모의고사를 삭제할까요?</h2>
-    <p class="sheet-text">「<span id="custom-del-name"></span>」 <span id="custom-del-kind">세트</span>가 삭제돼요. 이미 본 응시 기록과 채점 결과는 그대로 남아요.</p>
-    <button type="button" id="btn-custom-del-confirm" class="btn-danger btn-lg">삭제하기</button>
-    <button type="button" id="btn-custom-del-cancel" class="btn-fill btn-lg">취소</button>
+<div id="custom-del-modal" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="custom-del-title">
+    <h2 id="custom-del-title" class="modal-title">내 모의고사를 삭제할까요?</h2>
+    <p class="modal-text">「<span id="custom-del-name"></span>」 <span id="custom-del-kind">세트</span>가 삭제돼요. 이미 본 응시 기록과 채점 결과는 그대로 남아요.</p>
+    <div class="modal-actions">
+      <button type="button" id="btn-custom-del-cancel" class="btn-secondary btn-lg">취소</button>
+      <button type="button" id="btn-custom-del-confirm" class="btn-danger btn-lg">삭제하기</button>
+    </div>
   </div>
 </div>
 
@@ -2007,7 +1134,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
      저장 키 (localStorage)
        ts_attempts_index      : [{id,set,mode,started_at,finished_at,status,answered,total}]
        ts_attempt_<id>        : {id,set,mode,started_at,finished_at,status,total_seconds,questions:[...]}
-       ts_eval_<id>           : 채점 결과 JSON (하리보 공식 채점 또는 engine:'gemini' AI 음성 채점)
+       ts_eval_<id>           : 채점 결과 JSON (공식 채점 또는 engine:'gemini' AI 음성 채점)
        ts_gemini_api_key      : Gemini API 키 (이 브라우저에만 저장, x-goog-api-key 헤더로만 전송)
        ts_gemini_model        : 선택한 Gemini 모델명 (기본 gemini-3.8-flash)
        ts_latest_attempt_id   : 최신 응시 ID
@@ -2863,7 +1990,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     return `Question ${q.q}. ${q.prompt}`;
   }
   function speakQuestion(q, onDone) {
-    playQuestionAudio(q, { repeat: q.ttsTwice ? 2 : 1, onDone: onDone });
+    // Part 4(Q8~Q10)는 실제 시험처럼 질문을 화면에 보여 주지 않고 한 번만 들려준다
+    const twice = (q.type === 'chart') ? false : !!q.ttsTwice;
+    playQuestionAudio(q, { repeat: twice ? 2 : 1, onDone: onDone });
   }
   /* 커스텀 세트 Q5~Q11은 내장 MP3가 없어 speechSynthesis가 지원될 때만 읽어 준다 */
   function usesSynth(q) { return !!(q && q.custom && !q.file && q.type !== 'read' && q.type !== 'picture'); }
@@ -2951,6 +2080,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     if (s.indexOf('wav') >= 0) return 'wav';
     return 'webm';
   }
+  function setMicBadge(stateName) {
+    const st = stateName === 'ok' ? 'ok' : (stateName === 'err' ? 'err' : 'no');
+    const label = st === 'ok' ? '허용됨' : (st === 'err' ? '허용 필요' : '미허용');
+    ['mic-badge', 'sum-mic'].forEach(function (id) {
+      const b = $(id); if (!b) return;
+      b.dataset.state = st;
+      b.textContent = label;
+    });
+  }
   function setMicState(stateName, text) {
     const el = $('mic-help');
     if (el) {
@@ -2958,7 +2096,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
       if (text) el.textContent = text;
     }
     const btn = $('btn-mic');
-    if (btn) btn.textContent = stateName === 'ok' ? '권한 허용됨' : '마이크 권한 허용';
+    if (btn) {
+      btn.textContent = stateName === 'ok' ? '권한 허용됨' : '마이크 권한 허용';
+      btn.dataset.state = stateName === 'ok' ? 'ok' : '';
+    }
+    setMicBadge(stateName === 'ok' ? 'ok' : (stateName === 'err' ? 'err' : ''));
   }
   function hasLiveStream() {
     return !!(micStream && micStream.getAudioTracks && micStream.getAudioTracks().some(function (t) { return t.readyState === 'live'; }));
@@ -3268,7 +2410,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
   function copyResultText() {
     const text = buildGradeCopyText();
     const status = $('copy-status');
-    function ok() { if (status) status.textContent = '복사했어요. 하리보 채팅에 붙여넣으면 ETS 기준 채점을 받을 수 있어요.'; }
+    function ok() { if (status) status.textContent = '복사했어요. AI 채팅에 붙여넣으면 ETS 기준 채점을 받을 수 있어요.'; }
     function fail() { if (status) status.textContent = '복사에 실패했어요. 미리 보기를 열어 텍스트를 직접 복사해 주세요.'; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(ok).catch(function () { if (legacyCopy(text)) ok(); else fail(); });
@@ -3314,8 +2456,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
           <span class="set-desc">${esc(c.count || 0)}문항 · 직접 추가</span>
         </button>
         <span class="custom-actions">
-          <button type="button" class="custom-mini" data-custom-edit="${esc(c.id)}">편집</button>
-          <button type="button" class="custom-mini danger" data-custom-del="${esc(c.id)}">삭제</button>
+          <button type="button" class="icon-btn" data-custom-edit="${esc(c.id)}" aria-label="편집" title="편집"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+          <button type="button" class="icon-btn danger-hover" data-custom-del="${esc(c.id)}" aria-label="삭제" title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
         </span>
       </div>`;
     }).join('');
@@ -3339,8 +2481,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
           <span class="set-desc">${esc(count)}문항 · ${esc(shortName)}</span>
         </button>
         <span class="custom-actions">
-          <button type="button" class="custom-mini" data-pack-edit="${esc(p.id)}">편집</button>
-          <button type="button" class="custom-mini danger" data-pack-del="${esc(p.id)}">삭제</button>
+          <button type="button" class="icon-btn" data-pack-edit="${esc(p.id)}" aria-label="편집" title="편집"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+          <button type="button" class="icon-btn danger-hover" data-pack-del="${esc(p.id)}" aria-label="삭제" title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
         </span>
       </div>`;
     }).join('');
@@ -3403,10 +2545,37 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     } else {
       $('start-summary').textContent = `Set ${state.set} · ${def.name} · ${modeLabel(m)} · ${modeRange(m)} · ${modeMinutes(m)}`;
     }
+    updateHomeSummary(def, isPart, avail);
     $('sw-tts').setAttribute('aria-checked', state.tts ? 'true' : 'false');
     $('sw-beep').setAttribute('aria-checked', state.beep ? 'true' : 'false');
     renderGemAutoUI();
     updateRecPill();
+  }
+
+  function fmtEstimate(sec) {
+    sec = Math.max(0, Math.round(sec));
+    if (sec >= 300) return '약 ' + Math.round(sec / 60) + '분';
+    return fmtDuration(sec);
+  }
+  function updateHomeSummary(def, isPart, avail) {
+    if (!def) return;
+    const m = state.mode;
+    const setEl = $('sum-set'), rangeEl = $('sum-range'), countEl = $('sum-count'), durEl = $('sum-duration');
+    if (setEl) setEl.textContent = def.pack ? ('Part ' + def.part + ' 모음 · ' + def.name) : (isCustomKey(state.set) ? def.name : `Set ${state.set} · ${def.name}`);
+    if (rangeEl) rangeEl.textContent = isPart ? (modeLabel(m) + (state.pool === 'all' ? ' · 모든 세트 합치기' : '')) : modeLabel(m);
+    let chosen, sec;
+    if (isPart) {
+      const part = Number(m);
+      chosen = state.count === 'all' ? avail : Math.min(Number(state.count), avail);
+      const perQ = { 1: 90, 2: 75, 3: 23, 4: 36, 5: 105 }[part] || 30;
+      sec = chosen * perQ;
+    } else {
+      const qs = def.questions || [];
+      chosen = qs.length;
+      sec = qs.reduce(function (a, q) { return a + (Number(q.prep) || 0) + (Number(q.answer) || 0) + (Number(q.read) || 0); }, 0);
+    }
+    if (countEl) countEl.textContent = chosen + '문항';
+    if (durEl) durEl.textContent = sec > 0 ? fmtEstimate(sec) : '-';
   }
 
   function getIndex() {
@@ -3588,9 +2757,34 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     state.session = session;
     closeOverlays();
     clearHash();
+    buildProgressSegments(list.length);
     showScreen('test');
     updateTestUI();
     beginQuestion(0);
+  }
+
+  function buildProgressSegments(n) {
+    const wrap = $('progress'); if (!wrap) return;
+    wrap.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const seg = document.createElement('div');
+      seg.className = 'progress-seg';
+      const fill = document.createElement('i');
+      seg.appendChild(fill);
+      wrap.appendChild(seg);
+    }
+  }
+  function updateProgressSegments(idx, frac) {
+    const wrap = $('progress'); if (!wrap) return;
+    const segs = wrap.children;
+    for (let i = 0; i < segs.length; i++) {
+      const el = segs[i];
+      const f = el.firstElementChild;
+      if (!f) continue;
+      if (i < idx) { el.classList.add('is-done'); el.classList.remove('is-current'); f.style.width = '100%'; }
+      else if (i === idx) { el.classList.remove('is-done'); el.classList.add('is-current'); f.style.width = Math.max(0, Math.min(100, frac * 100)) + '%'; }
+      else { el.classList.remove('is-done'); el.classList.remove('is-current'); f.style.width = '0%'; }
+    }
   }
 
   function beginQuestion(i) {
@@ -3875,9 +3069,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
       else if (q.materialImage) html += `<img class="photo" src="${esc(q.materialImage)}" alt="도표 자료" width="1344" height="756">`;
       else if (q.materialText) html += `<div class="material-text">${esc(q.materialText)}</div>`;
       if (reading) {
-        html += `<p class="reading-hint">위 자료를 45초 동안 읽고 준비하세요. 시간이 끝나면 ${q.drill ? '질문' : 'Q8 질문'}이 시작돼요.</p>`;
+        html += `<p class="reading-hint">위 자료를 45초 동안 읽고 준비하세요. 시간이 끝나면 질문이 재생돼요.</p>`;
       } else {
-        html += `<div class="q-prompt-wrap"><div class="q-instruction">${q.drill ? '질문' : 'Q' + esc(q.q)} · 질문에 답하세요 · 준비 ${q.prep}초 → 답변 ${q.answer}초</div><p class="prompt-en">${esc(q.prompt)}</p></div>`;
+        const ph = s.phase === 'question' ? '질문을 듣고 있어요' : (s.phase === 'answer' ? '답변을 녹음하세요' : '질문을 듣고 답변하세요');
+        html += `<div class="q-prompt-wrap"><div class="q-instruction">${q.drill ? '질문' : 'Q' + esc(q.q)} · ${ph} · 준비 ${q.prep}초 → 답변 ${q.answer}초</div></div>`;
       }
     } else if (q.type === 'opinion') {
       html += `<div class="q-instruction">의견 제시 · 준비 ${q.prep}초 → 답변 ${q.answer}초</div>`;
@@ -3887,7 +3082,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
       html += `<p class="prompt-en">${esc(q.prompt)}</p>`;
     }
 
-    if (q.part >= 3 && !reading && state.tts && AUDIO_OK && canSpeakQuestion(q) && s.phase !== 'question') {
+    if (q.part >= 3 && q.type !== 'chart' && !reading && state.tts && AUDIO_OK && canSpeakQuestion(q) && s.phase !== 'question') {
       html += `<div class="q-tools"><button type="button" class="q-tool" id="btn-replay">질문 다시 듣기</button></div>`;
     }
 
@@ -3926,7 +3121,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     const q = s.q;
     if (!q) return { badge: '', note: '' };
     if (s.phase === 'reading') return { badge: '자료 읽기', note: `${q.read}초 동안 도표를 읽어요` };
-    if (s.phase === 'question') return { badge: '문제 듣기', note: q.ttsTwice ? '질문을 두 번 들려줘요' : '질문을 듣고 준비해요' };
+    if (s.phase === 'question') return { badge: '문제 듣기', note: (q.type === 'chart') ? '질문은 한 번만 재생돼요 · 화면에 표시되지 않아요' : (q.ttsTwice ? '질문을 두 번 들려줘요' : '질문을 듣고 준비해요') };
     if (s.phase === 'prep') return { badge: '준비 시간', note: `${q.prep}초` };
     if (s.phase === 'answer') return { badge: '답변 시간', note: `${q.answer}초` };
     return { badge: '', note: '' };
@@ -3982,7 +3177,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     else if ((s.phase === 'prep' || s.phase === 'reading') && s.phaseTotal) frac = 0.5 * (1 - (currentRemaining() / s.phaseTotal));
     else if (s.phase === 'question') frac = 0.1;
     const pct = Math.max(0, Math.min(100, ((s.idx + frac) / s.list.length) * 100));
-    $('progress-fill').style.width = pct + '%';
+    const wrap = $('progress');
+    if (wrap && wrap.children.length !== s.list.length) buildProgressSegments(s.list.length);
+    updateProgressSegments(s.idx, frac);
+    if (wrap) wrap.dataset.pct = String(Math.round(pct));
   }
 
   /* =========================================================
@@ -4190,21 +3388,22 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     const packAttempt = isPackKey(attempt.set);
     const drillPart = attempt.drill_part ? Number(attempt.drill_part) : null;
     const isGem = !!(ev && ev.engine === 'gemini');
+    const gradeLabel = ev ? (isGem ? 'AI 채점 완료' : '채점 완료') : '채점 전';
 
-    // header
+    // summary card
     $('result-head').innerHTML = `
       <div class="result-set">${(customAttempt || packAttempt) ? esc(setDef.name) : `Set ${esc(attempt.set)} · ${esc(setDef.name)}`}</div>
       <div class="result-meta">${esc(modeLabel(String(attempt.mode)))}${drillPart ? ` · 연속 ${total}문항` : ''} · ${esc(fmtDate(attempt.started_at))} · ${esc(statusLabel)}</div>
       <div class="result-stats">
-        <div><div class="stat-num">${answered}<small> / ${total}</small></div><div class="stat-label">응답 문항</div></div>
-        <div><div class="stat-num">${esc(fmtDuration(attempt.total_seconds || 0))}</div><div class="stat-label">총 응시 시간</div></div>
-        ${ev && ev.score !== null ? `<div><div class="stat-num">${esc(ev.score)}<small> / 200</small></div><div class="stat-label">예상 환산 점수</div></div>` : ''}
+        <div><div class="stat-label">응답 문항</div><div class="stat-num">${answered}<small> / ${total}</small></div></div>
+        <div><div class="stat-label">총 시간</div><div class="stat-num">${esc(fmtDuration(attempt.total_seconds || 0))}</div></div>
+        <div><div class="stat-label">채점 상태</div><div class="stat-num">${esc(gradeLabel)}</div></div>
       </div>
       ${customAttempt ? `<div class="result-audio-note">직접 넣은 Q5~Q11 음성은 지원 기기에서만 재생돼요.</div>` : ''}`;
 
     renderGemRunUI();
 
-    // eval block
+    // eval block — graded score + part feedback right under the summary
     const evalWrap = $('result-eval');
     if (ev) {
       let html = `<div class="eval-block">`;
@@ -4241,16 +3440,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
         });
         html += `</div>`;
       }
-      html += `<p class="eval-note">${isGem ? 'Gemini가 실제 녹음 음성을 듣고 ETS 2022 개정 기준으로 추정 채점했어요. 예상 환산 점수는 10점 단위 추정값이에요.' : '음성 인식 텍스트 기반 채점이라 발음·억양·휴지 속도는 제외하고, 내용·문법·어휘·논리·완성도 기준으로 추정 평가했어요.'}</p>`;
-      if (isGem && ev.model) html += `<p class="eval-note">모델: ${esc(ev.model)}${ev.graded_at ? ' · ' + esc(fmtDate(ev.graded_at)) : ''}</p>`;
-      if (!isGem && ev.note) html += `<p class="eval-note">${esc(ev.note)}</p>`;
+      const note = (isGem ? 'Gemini가 실제 녹음을 듣고 ETS 2022 개정 기준으로 추정 채점했어요' : '음성 인식 텍스트 기반 채점이라 발음·억양·휴지 속도는 제외했어요') + '. 예상 환산 점수는 10점 단위 추정값이에요.';
+      html += `<p class="eval-note">${esc(note)}${isGem && ev.model ? ' 모델: ' + esc(ev.model) : ''}${ev.graded_at ? ' · ' + esc(fmtDate(ev.graded_at)) : ''}</p>`;
       html += `</div>`;
       evalWrap.innerHTML = html;
     } else {
-      evalWrap.innerHTML = `<div class="pregrade"><div class="pregrade-title">AI 채점 전이에요</div><p class="pregrade-text">위 <b>AI 음성 자동 채점 시작</b>을 누르면 Gemini가 실제 녹음을 듣고 발음·억양·유창성을 평가해요. <b>채점용 결과 복사</b>로 전사·메모를 마크다운으로 복사해 하리보 채팅에 붙여넣을 수도 있어요.</p></div>`;
+      evalWrap.innerHTML = '';
     }
 
-    // per-question cards
+    // per-question accordion rows
     const qlist = $('result-questions');
     qlist.innerHTML = attempt.questions.map(function (aq, i) {
       const qdef = resolveQdef(attempt, aq, setDef) || { model: [], template: [], tips: [], type: aq.type, partName: aq.partName || '' };
@@ -4260,17 +3458,20 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
         ? `<span class="score-badge">${esc(evq.score)} / ${esc(evq.max || aq.max || qMaxDefault(aq.q))}</span>` : '';
       const recBucket = recordings[attempt.id] || {};
       const rec = recBucket[i];
+      const recMs = rec ? (rec.ms || 0) : (aq.rec_ms != null ? aq.rec_ms : null);
+      const recSec = recMs != null ? Math.max(1, Math.round(recMs / 1000)) : null;
+      const durText = recMs != null ? ('녹음 ' + recSec + '초') : '녹음 없음';
+      const shortWarn = (recMs != null && recMs < 3000) ? `<span class="warn-badge">녹음이 너무 짧아요</span>` : '';
       let status;
-      if (rec) status = '녹음 ' + Math.max(1, Math.round((rec.ms || 0) / 1000)) + '초';
-      else if (aq.answer && aq.answer.trim()) status = '메모 ' + aq.answer.trim().length + '자';
-      else if (aq.recorded) status = '녹음됨';
+      if (aq.answer && aq.answer.trim()) status = '메모 ' + aq.answer.trim().length + '자';
+      else if (rec || aq.recorded) status = '녹음됨';
       else status = '미응답';
       let audioHTML = '';
       if (rec) {
         const ext = extForMime(rec.mime);
         const fname = (drillPart ? ('P' + drillPart + '_' + aq.q) : ('Q' + aq.q)) + '.' + ext;
         audioHTML = `<div class="qcard-audio">
-          <div class="qcard-audio-row"><span class="qcard-audio-label">내 녹음 듣기 · ${Math.max(1, Math.round((rec.ms || 0) / 1000))}초 · ${Math.max(1, Math.round((rec.size || 0) / 1024))}KB</span><a class="dl-link" href="${rec.url}" download="${esc(fname)}">${esc(fname)} 다운로드</a></div>
+          <div class="qcard-audio-row"><span class="qcard-audio-label">내 녹음 듣기 · ${recSec}초</span><a class="icon-btn dl-icon" href="${rec.url}" download="${esc(fname)}" aria-label="녹음 다운로드" title="녹음 다운로드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a></div>
           <audio controls preload="metadata" src="${rec.url}"></audio>
         </div>`;
       } else if (aq.recorded) {
@@ -4279,12 +3480,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 
       let promptHTML = '';
       if (aq.type === 'read') {
-        promptHTML = `<div class="qcard-prompt-label">지문</div><p class="qcard-prompt quote">${esc(aq.prompt || '')}</p>`;
+        promptHTML = `<div><div class="qcard-prompt-label">지문</div><p class="qcard-prompt quote">${esc(aq.prompt || '')}</p></div>`;
       } else if (aq.type === 'picture') {
         promptHTML = `<img class="qcard-photo" src="${esc(aq.image || '')}" alt="${esc(qdef.imageAlt || aq.prompt || '')}" loading="lazy">`;
       } else {
-        promptHTML = `<p class="qcard-prompt quote">${esc(aq.prompt || '')}</p>`;
-        if (aq.type === 'chart' && aq.image) promptHTML += `<img class="qcard-photo" src="${esc(aq.image)}" alt="도표 자료" loading="lazy">`;
+        promptHTML = `<div><div class="qcard-prompt-label">질문</div><p class="qcard-prompt quote">${esc(aq.prompt || '')}</p></div>`;
+        if (aq.type === 'chart') {
+          if (qdef.table) promptHTML += renderTableHTML(qdef.table);
+          if (aq.image) promptHTML += `<img class="qcard-photo" src="${esc(aq.image)}" alt="도표 자료" loading="lazy">`;
+        }
       }
 
       let fbHTML = '';
@@ -4316,22 +3520,24 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
       }
       const summaryText = aq.type === 'read' ? '모범 읽기 · 체크포인트' : '모범답안 · AL 템플릿';
 
-      return `<article class="qcard" data-qi="${i}">
-        <div class="qcard-head">
+      return `<details class="qcard" data-qi="${i}">
+        <summary class="qcard-head">
           <span class="qcard-q">${esc(qlabel)}</span>
           <span class="qcard-part">${esc((qdef.partName || '').split(' · ')[0] || ('Part ' + aq.part))}</span>
-          ${scoreBadge}
+          <span class="qcard-dur">${esc(durText)}</span>
           <span class="qcard-status">${esc(status)}</span>
+          ${shortWarn}
+          ${scoreBadge}
+          <span class="qcard-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+        </summary>
+        <div class="qcard-body">
+          ${promptHTML}
+          ${audioHTML}
+          ${fbHTML}
+          <details class="qcard-memo"><summary>답변 메모 다듬기 (선택)</summary><textarea class="qcard-edit" data-edit="${i}" rows="3" placeholder="직접 메모하거나 고쳐 쓸 답변을 여기에 적어요" aria-label="${esc(qlabel)} 답변 메모">${esc(aq.answer || '')}</textarea></details>
+          ${studyBody ? `<details class="study"><summary>${summaryText}</summary><div class="study-body">${studyBody}</div></details>` : ''}
         </div>
-        ${promptHTML}
-        ${audioHTML}
-        ${fbHTML}
-        <details class="qcard-memo"><summary>답변 메모 다듬기 (선택)</summary><textarea class="qcard-edit" data-edit="${i}" rows="3" placeholder="직접 메모하거나 고쳐 쓸 답변을 여기에 적어요" aria-label="${esc(qlabel)} 답변 메모">${esc(aq.answer || '')}</textarea></details>
-        ${studyBody ? `<details class="study">
-          <summary>${summaryText}</summary>
-          <div class="study-body">${studyBody}</div>
-        </details>` : ''}
-      </article>`;
+      </details>`;
     }).join('');
 
     $('submit-attempt-id').textContent = attempt.id;
@@ -4390,6 +3596,30 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
       if (zone) zone.hidden = !!val;
     }
     if (del) del.hidden = !val;
+    updateEditorProgress();
+  }
+
+  /* 편집 진행 상태: Part 1~5 별로 채운 문항 수를 네비게이션에 실시간 표시 */
+  function filledCount(ids) {
+    return ids.filter(function (id) { const el = $(id); return el && String(el.value || '').trim().length > 0; }).length;
+  }
+  function updateEditorProgress() {
+    const nav = $('ed-nav'); if (!nav) return;
+    const d = editorDraft; if (!d) return;
+    const counts = {
+      1: filledCount(['cs-q1', 'cs-q2']),
+      2: (d.photos[3] ? 1 : 0) + (d.photos[4] ? 1 : 0),
+      3: filledCount(['cs-q5', 'cs-q6', 'cs-q7']),
+      4: filledCount(['cs-q8', 'cs-q9', 'cs-q10']),
+      5: filledCount(['cs-q11'])
+    };
+    const totals = { 1: 2, 2: 2, 3: 3, 4: 3, 5: 1 };
+    nav.querySelectorAll('[data-ed-jump]').forEach(function (b) {
+      const p = Number(b.dataset.edJump);
+      const c = counts[p] || 0;
+      b.textContent = 'Part ' + p + ' (' + c + '/' + totals[p] + ')';
+      b.classList.toggle('is-done', c >= totals[p]);
+    });
   }
 
   function fillEditorUI() {
@@ -4403,6 +3633,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     ['q3', 'q4', 'material'].forEach(renderPhotoPreview);
     document.querySelectorAll('[data-photo-input]').forEach(function (inp) { try { inp.value = ''; } catch (e) {} });
     hideEditorError();
+    updateEditorProgress();
   }
 
   function updateEditorTitle() {
@@ -4419,6 +3650,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     });
     hideEditorError();
     updateEditorTitle();
+    if (edMode === 'full') updateEditorProgress();
   }
 
   function openEditor(id, opts) {
@@ -4500,7 +3732,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
         <img class="dp-thumb" src="${esc(it.image || '')}" alt="사진 ${i + 1} 미리보기">
         <div class="dp-photo-side">
           <input type="text" class="editor-input" data-dp-caption="${i}" maxlength="80" placeholder="설명 메모 (선택)" value="${esc(it.caption || '')}" aria-label="사진 ${i + 1} 설명 메모">
-          <button type="button" class="btn-quiet btn-small dp-del" data-dp-del="${i}">삭제</button>
+          <button type="button" class="icon-btn danger-hover dp-del" data-dp-del="${i}" aria-label="사진 ${i + 1} 삭제" title="사진 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
       </div>`;
     }).join('');
@@ -4524,10 +3756,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
               <option value="30"${Number(it.answer) === 30 ? ' selected' : ''}>30초</option>
             </select></div>`;
       } else if (part === 4) {
+        const matImg = it.materialImage;
         body += `<label class="dp-item-label">자료 (텍스트)</label>
           <textarea class="editor-textarea" rows="3" data-dp-field="materialText" data-dp-i="${i}" placeholder="도표·일정표 내용을 텍스트로 붙여넣어 주세요">${esc(it.materialText || '')}</textarea>
           <label class="dp-item-label">또는 자료 사진</label>
-          ${it.materialImage ? `<img class="dp-mat-preview" src="${esc(it.materialImage)}" alt="자료 사진 미리보기"><button type="button" class="btn-quiet btn-small dp-del" data-dp-mat-del="${i}">자료 사진 삭제</button>` : `<input class="photo-file" type="file" accept="image/*" data-dp-mat-file="${i}">`}
+          ${matImg ? `<div class="photo-field"><img class="dp-mat-preview" src="${esc(matImg)}" alt="자료 사진 미리보기"><button type="button" class="icon-btn danger-hover photo-del" data-dp-mat-del="${i}" aria-label="자료 사진 삭제" title="자료 사진 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` : `<label class="upload-zone upload-zone-sm" data-drop="dp-mat" data-drop-item="${i}">
+            <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.4-2.2A1.5 1.5 0 0 1 10.7 3h2.6a1.5 1.5 0 0 1 1.3.8L16 6"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+            <span class="upload-text"><span class="upload-title">자료 사진 선택하기</span><span class="upload-sub">끌어다 놓거나 눌러서 선택</span></span>
+            <input class="photo-file" type="file" accept="image/*" data-dp-mat-file="${i}">
+          </label>`}
           <label class="dp-item-label">질문 (영어)</label>
           <textarea class="editor-textarea" rows="2" data-dp-field="prompt" data-dp-i="${i}" placeholder="영어 질문을 입력해 주세요">${esc(it.prompt || '')}</textarea>
           <div class="dp-inline"><label>답변 시간</label>
@@ -4540,7 +3777,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
           <textarea class="editor-textarea" rows="3" data-dp-field="prompt" data-dp-i="${i}" placeholder="의견 제시 질문 (영어)">${esc(it.prompt || '')}</textarea>`;
       }
       return `<div class="dp-item" data-dp-item="${i}">
-        <div class="dp-item-head"><span class="dp-item-no">${i + 1}번</span><button type="button" class="btn-quiet btn-small dp-del" data-dp-del="${i}">삭제</button></div>
+        <div class="dp-item-head"><span class="dp-item-no">${i + 1}번</span><button type="button" class="icon-btn danger-hover dp-del" data-dp-del="${i}" aria-label="${i + 1}번 문항 삭제" title="문항 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div>
         ${body}
       </div>`;
     }).join('');
@@ -4838,6 +4075,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     sw.setAttribute('aria-checked', state.gemAuto ? 'true' : 'false');
     const help = $('gem-auto-help');
     if (help) help.textContent = has ? '결과 화면에서 Gemini가 실제 녹음을 듣고 바로 채점해요' : 'Gemini API 키를 저장하면 켤 수 있어요';
+    const hint = $('settings-hint');
+    if (hint) hint.textContent = '진행 옵션 · AI 자동 채점 · ' + (has ? 'Gemini 키 저장됨' : 'Gemini 키 없음');
   }
   function renderGemUI(loadValue) {
     const pill = $('gem-key-pill');
@@ -4888,6 +4127,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     setGemStatus('모델을 ' + m + '(으)로 바꿨어요.', '');
   }
   function openGemCard(focus) {
+    const outer = $('home-settings'); if (outer) outer.open = true;
     const card = $('gem-card'); if (!card) return;
     card.open = true;
     try { card.scrollIntoView({ block: 'center' }); } catch (e) {}
@@ -5401,24 +4641,20 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     } else {
       sub = 'Gemini가 녹음된 실제 목소리를 듣고 발음·억양·유창성을 평가해요.';
     }
-    let btnLabel = running ? '녹음 분석 중…' : (isGem ? '다시 AI 채점하기' : 'AI 음성 자동 채점 시작');
-    if (!hasKey && !running) btnLabel = 'AI 음성 자동 채점 시작 · 키 입력';
+    let btnLabel = running ? '채점 중…' : (isGem ? '다시 AI 채점' : 'AI 채점 시작');
     const disabled = running || (hasKey && !hasRec && (isGem || !hasMemo));
     let statusText = '', statusState = '';
     if (running) { statusText = gemState.status || 'Gemini가 실제 녹음을 듣고 채점하고 있어요…'; }
     else if (gemState.error) { statusText = gemState.error; statusState = 'err'; }
-    else if (isGem) { statusText = hasRec ? '채점 결과는 새로고침해도 유지돼요.' : '채점 결과는 새로고침해도 유지돼요. 녹음 파일은 새로고침하면 사라져 다시 채점하려면 같은 세트로 다시 풀어 주세요.'; statusState = 'ok'; }
-    else if (hasKey && hasRec) { statusText = 'AI 음성 자동 채점을 누르면 발음·억양·유창성 평가와 함께 실제 들린 전사가 채워져요.'; }
-    else if (hasKey && hasMemo && !isGem) { statusText = 'AI 음성 자동 채점을 누르면 메모한 텍스트 답변으로 채점해요.'; }
-    else if (hasKey && !hasRec) { statusText = '녹음 파일이 없어 다시 채점할 수 없어요.'; }
-    wrap.innerHTML = `<section class="card gem-run-card" id="gem-run-card">
+    else if (hasKey && !hasRec && !isGem && !hasMemo) { statusText = '녹음 파일이 없어 다시 채점할 수 없어요.'; }
+    wrap.innerHTML = `<section class="card gem-run-card${isGem ? ' is-graded' : ''}" id="gem-run-card">
       <div class="gem-run-head">
         <div>
-          <div class="gem-run-title">AI 음성 자동 채점 (Gemini)</div>
+          <div class="gem-run-title">AI 채점</div>
           <div class="gem-run-sub" id="gem-run-sub">${esc(sub)}</div>
         </div>
         <span class="gem-run-pill" id="gem-run-pill" data-state="${pillState}">${esc(pill)}</span></div>
-      <button type="button" class="btn-primary btn-lg" id="btn-gem-grade"${disabled ? ' disabled' : ''} aria-busy="${running ? 'true' : 'false'}">${esc(btnLabel)}</button>
+      <button type="button" class="btn-primary ${isGem ? 'btn-small' : 'btn-lg'}" id="btn-gem-grade"${disabled ? ' disabled' : ''} aria-busy="${running ? 'true' : 'false'}">${esc(btnLabel)}</button>
       <p class="gem-run-status" id="gem-run-status" data-state="${statusState}" role="status">${esc(statusText)}</p>
     </section>`;
   }
@@ -5653,6 +4889,76 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
         renderPhotoPreview(key);
       });
     });
+    // editor: live progress, part-jump nav, Part 4 material tabs
+    const edFullEl = $('ed-full');
+    if (edFullEl) edFullEl.addEventListener('input', function () { updateEditorProgress(); });
+    const edNavEl = $('ed-nav');
+    if (edNavEl) edNavEl.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-ed-jump]'); if (!b) return;
+      const sec = document.getElementById('ed-sec-' + b.dataset.edJump); if (!sec) return;
+      edNavEl.querySelectorAll('[data-ed-jump]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+      try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (er) { try { sec.scrollIntoView(); } catch (er2) {} }
+    });
+    document.querySelectorAll('[data-mat-tab]').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        const which = tab.dataset.matTab === 'image' ? 'image' : 'text';
+        document.querySelectorAll('[data-mat-tab]').forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+        const pt = $('mat-panel-text'), pi = $('mat-panel-image');
+        if (pt) pt.hidden = which !== 'text';
+        if (pi) pi.hidden = which !== 'image';
+      });
+    });
+    function handleDroppedFiles(zone, files) {
+      if (!files || !files.length) return;
+      const key = zone.dataset.drop;
+      if (key === 'dp') { handleDrillPhotos(files); return; }
+      if (key === 'dp-mat') {
+        const i = Number(zone.dataset.dropItem);
+        readImageFile(files[0], function (err, dataUrl) {
+          if (err) { showEditorError(err.message || '사진을 읽을 수 없어요.'); return; }
+          const it = partItems(4)[i]; if (!it) return;
+          it.materialImage = dataUrl;
+          hideEditorError();
+          renderPartTextList();
+        });
+        return;
+      }
+      const file = files[0];
+      if (!file || !editorDraft) return;
+      readImageFile(file, function (err, dataUrl) {
+        if (err) { showEditorError(err.message || '사진을 읽을 수 없어요.'); return; }
+        if (!editorDraft) return;
+        if (key === 'material') editorDraft.materialImage = dataUrl;
+        else editorDraft.photos[Number(String(key).replace('q', ''))] = dataUrl;
+        hideEditorError();
+        renderPhotoPreview(key);
+      });
+    }
+    function dropZoneOf(e) {
+      const t = e.target;
+      return (t && t.closest) ? t.closest('.upload-zone') : null;
+    }
+    document.addEventListener('dragenter', function (e) {
+      const z = dropZoneOf(e); if (!z) return;
+      e.preventDefault(); z.classList.add('is-drag');
+    });
+    document.addEventListener('dragover', function (e) {
+      const z = dropZoneOf(e); if (!z) return;
+      e.preventDefault();
+      try { if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; } catch (er) {}
+      z.classList.add('is-drag');
+    });
+    document.addEventListener('dragleave', function (e) {
+      const z = dropZoneOf(e); if (!z) return;
+      if (e.relatedTarget && z.contains(e.relatedTarget)) return;
+      z.classList.remove('is-drag');
+    });
+    document.addEventListener('drop', function (e) {
+      const z = dropZoneOf(e); if (!z) return;
+      e.preventDefault(); z.classList.remove('is-drag');
+      const files = (e.dataTransfer && e.dataTransfer.files) ? e.dataTransfer.files : null;
+      handleDroppedFiles(z, files);
+    });
     $('btn-custom-del-cancel').addEventListener('click', closeCustomDelete);
     $('btn-custom-del-confirm').addEventListener('click', confirmCustomDelete);
 
@@ -5739,14 +5045,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
     setupRecUI();
     renderGemUI(true);
     const gcard = $('gem-card');
-    if (gcard) gcard.open = !hasGemKey();
+    if (gcard) gcard.open = true;
     if (!hasGemKey()) { state.gemAuto = false; }
     renderHome();
     window.addEventListener('pagehide', function () { try { releaseMic(); } catch (e) {} });
     try {
       if (navigator.permissions && navigator.permissions.query) {
         navigator.permissions.query({ name: 'microphone' }).then(function (st) {
-          if (st && st.state === 'denied') setMicState('err', '마이크 권한이 거부돼 있어요. 주소창의 자물쇠에서 마이크를 허용으로 바꾼 뒤 다시 시도해 주세요.');
+          if (st && st.state === 'granted') setMicState('ok', '마이크 권한이 허용돼 있어요. 시험 시작을 누르면 바로 녹음해요.');
+          else if (st && st.state === 'denied') setMicState('err', '마이크 권한이 거부돼 있어요. 주소창의 자물쇠에서 마이크를 허용으로 바꾼 뒤 다시 시도해 주세요.');
         }).catch(function () {});
       }
     } catch (e) {}
